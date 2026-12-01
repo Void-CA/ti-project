@@ -15,6 +15,7 @@ flowchart LR
   end
   subgraph Datos
     DB[("PostgreSQL 16<br/>Prisma")]
+    ROLL[("ReadingRollup<br/>buckets de 15 min")]
   end
   subgraph Aplicación
     WEB["React + Vite<br/>dashboard + plano"]
@@ -22,7 +23,10 @@ flowchart LR
   subgraph Seguridad
     SEC["Cookie HttpOnly<br/>RBAC + auditoría"]
   end
-  SIM --> HTTP --> API --> DB --> WEB
+  SIM --> HTTP --> API --> DB
+  API --> ROLL
+  DB --> ROLL
+  ROLL --> WEB
   SEC -.-> API
   SEC -.-> WEB
 ```
@@ -37,15 +41,18 @@ flowchart LR
 | `apps/api`            | Ingesta, validación, reglas, auth, consultas, export, auditoría          |
 | `apps/web`            | Dashboard, plano SVG, histórico, alertas, admin                          |
 | PostgreSQL            | Fuente de verdad de lecturas, alertas, umbrales, usuarios y auditoría    |
+| `ReadingRollup`       | Tabla derivada: buckets de 15 min por ubicacion y variable; sirve `/summary` |
+| `prisma/fixtures/`    | Fixture denso de volumen, reconstruccion y verificacion del rollup        |
 
 ## Flujo de una lectura
 
 1. El simulador genera un lote de 9 lecturas (2 zonas ambientales, 4 puestos, 1 medidor).
 2. La API valida la clave `x-ingest-key`, el esquema Zod, la unidad, el rango físico y el timestamp.
 3. Inserta con `createMany` y `skipDuplicates`; la restriccion `UNIQUE(location, variable, ts)` garantiza idempotencia.
-4. Evalua las últimas 3 lecturas por flujo.
-5. Abre, actualiza o auto-resuelve alertas segun la regla.
-6. El dashboard consulta `/summary` cada 5 s y `/alerts` cada 5 s.
+4. Recalcula desde `"Reading"` los buckets de 15 minutos afectados en `ReadingRollup` (suma, conteo, minimo, maximo, primero, ultimo y horas-watt para POWER).
+5. Evalua las últimas 3 lecturas por flujo.
+6. Abre, actualiza o auto-resuelve alertas segun la regla.
+7. El dashboard consulta `/summary` cada 5 s —servido desde el rollup— y `/alerts` cada 5 s.
 
 ## Decisiones principales
 
