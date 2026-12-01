@@ -1,0 +1,26 @@
+
+> ciberlab-vital@0.1.0 db:seed .
+> pnpm --filter @ciberlab/api prisma:seed
+
+
+> @ciberlab/api@0.1.0 prisma:seed ./apps/api
+> dotenv -e ../../.env -- tsx prisma/seed.ts
+
+Limpiando datos previos...
+Creando ubicaciones y usuarios...
+Creando umbrales y horarios...
+Generando 7 dias de lecturas sinteticas...
+  lecturas insertadas: 2000  lecturas insertadas: 4000  lecturas insertadas: 6000  lecturas insertadas: 8000  lecturas insertadas: 10000  lecturas insertadas: 12000  lecturas insertadas: 14000  lecturas insertadas: 16000  lecturas insertadas: 18000  lecturas insertadas: 20000  lecturas insertadas: 20187
+Reconstruyendo alertas historicas...
+
+Seed completado:
+  ubicaciones : 7
+  usuarios    : 3
+  lecturas    : 20187
+  alertas     : 8
+
+Credenciales de demo:
+  ADMIN        admin@ciberlab.local / Admin123!
+  COORDINATOR  coordinador@ciberlab.local / Coord123!
+  VIEWER       viewer@ciberlab.local / Viewer123!
+duracion_ms=2776

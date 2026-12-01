@@ -1,0 +1,7 @@
+scenario,location,variable,start_offset,end_offset,description
+heatwave,Z01,TEMPERATURE,+5dT10:00,+5dT16:00,Ola de calor simulada en la zona de electronica
+heatwave,Z01,HUMIDITY,+5dT10:00,+5dT16:00,Descenso de humedad asociado al calor
+heatwave,LAB,POWER,+5dT10:00,+5dT16:00,Mayor demanda del aire acondicionado
+humidity,Z02,HUMIDITY,+4dT14:00,+4dT18:00,Pico de humedad en la zona de computo
+power-spike,LAB,POWER,+6dT15:00,+6dT15:20,Pico de consumo por carga simultanea
+after-hours,P02,OCCUPANCY,+4dT22:30,+4dT23:00,Ocupacion fuera del horario autorizado

@@ -1,0 +1,148 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  COORDINATOR
+  VIEWER
+}
+
+enum Variable {
+  TEMPERATURE
+  HUMIDITY
+  OCCUPANCY
+  POWER
+}
+
+enum Quality {
+  VALID
+  SUSPECT
+}
+
+enum AlertStatus {
+  OPEN
+  ACKNOWLEDGED
+  RESOLVED
+}
+
+enum Severity {
+  INFO
+  WARNING
+  CRITICAL
+}
+
+enum LocationType {
+  LAB
+  ZONE
+  WORKSTATION
+}
+
+model Location {
+  id        String       @id @default(cuid())
+  code      String       @unique
+  name      String
+  type      LocationType
+  x         Float
+  y         Float
+  readings  Reading[]
+  alerts    Alert[]
+  createdAt DateTime     @default(now())
+}
+
+model Reading {
+  id         Int      @id @default(autoincrement())
+  locationId String
+  location   Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  variable   Variable
+  value      Float
+  unit       String
+  ts         DateTime
+  quality    Quality  @default(VALID)
+  source     String   @default("simulator")
+  receivedAt DateTime @default(now())
+
+  @@unique([locationId, variable, ts])
+  @@index([variable, ts])
+  @@index([ts])
+}
+
+model Threshold {
+  id          String   @id @default(cuid())
+  variable    Variable @unique
+  min         Float?
+  max         Float?
+  severity    Severity @default(WARNING)
+  updatedAt   DateTime @updatedAt
+  updatedById String?
+}
+
+model Schedule {
+  id          String @id @default(cuid())
+  dayOfWeek   Int
+  startMinute Int
+  endMinute   Int
+  capacity    Int    @default(20)
+
+  @@unique([dayOfWeek, startMinute, endMinute])
+}
+
+model Alert {
+  id                String      @id @default(cuid())
+  ruleCode          String
+  locationId        String
+  location          Location    @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  variable          Variable
+  status            AlertStatus @default(OPEN)
+  severity          Severity
+  value             Float
+  thresholdSnapshot Json
+  firstSeenAt       DateTime
+  lastSeenAt        DateTime
+  acknowledgedById  String?
+  acknowledgedBy    User?       @relation("AcknowledgedAlerts", fields: [acknowledgedById], references: [id])
+  acknowledgedAt    DateTime?
+  resolvedAt        DateTime?
+  notes             String?
+  createdAt         DateTime    @default(now())
+
+  @@index([status, firstSeenAt])
+  @@index([ruleCode, locationId, variable, status])
+}
+
+model User {
+  id                 String     @id @default(cuid())
+  email              String     @unique
+  name               String
+  passwordHash       String
+  role               Role
+  isActive           Boolean    @default(true)
+  createdAt          DateTime   @default(now())
+  acknowledgedAlerts Alert[]    @relation("AcknowledgedAlerts")
+  auditLogs          AuditLog[]
+}
+
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String
+  entity    String
+  entityId  String?
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model IngestError {
+  id        Int      @id @default(autoincrement())
+  raw       Json
+  reason    String
+  createdAt DateTime @default(now())
+}

@@ -1,0 +1,11 @@
+
+> ciberlab-vital@0.1.0 benchmark .
+> node scripts/benchmark.mjs
+
+CiberLab Vital · benchmark
+  endpoint : GET /api/summary
+  requests : 100
+  min      : 40.2 ms
+  avg      : 45.5 ms
+  p95      : 50.4 ms
+  max      : 59.4 ms

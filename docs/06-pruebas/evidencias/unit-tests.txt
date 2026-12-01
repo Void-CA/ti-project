@@ -1,0 +1,28 @@
+
+> ciberlab-vital@0.1.0 test .
+> pnpm -r test
+
+Scope: 5 of 6 workspace projects
+packages/simulation test$ vitest run
+apps/web test$ vitest run --passWithNoTests
+packages/simulation test:  RUN  v2.1.9 ./packages/simulation
+apps/web test:  RUN  v2.1.9 ./apps/web
+apps/web test: include: **/*.{test,spec}.?(c|m)[jt]s?(x)
+apps/web test: exclude:  **/node_modules/**, **/dist/**, **/cypress/**, **/.{idea,git,cache,output,temp}/**, **/{karma,rollup,webpack,vite,vitest,jest,ava,babel,nyc,cypress,tsup,build,eslint,prettier}.config.*
+apps/web test: No test files found, exiting with code 0
+apps/web test: Done
+packages/simulation test:  ✓ src/simulation.test.ts (4 tests) 22ms
+packages/simulation test:  Test Files  1 passed (1)
+packages/simulation test:       Tests  4 passed (4)
+packages/simulation test:    Start at  18:54:18
+packages/simulation test:    Duration  581ms (transform 64ms, setup 0ms, collect 71ms, tests 22ms, environment 0ms, prepare 65ms)
+packages/simulation test: Done
+apps/api test$ vitest run
+apps/api test:  RUN  v2.1.9 ./apps/api
+apps/api test:  ✓ tests/rules.test.ts (7 tests) 6ms
+apps/api test:  ✓ tests/metrics.test.ts (7 tests) 8ms
+apps/api test:  Test Files  2 passed (2)
+apps/api test:       Tests  14 passed (14)
+apps/api test:    Start at  18:54:19
+apps/api test:    Duration  505ms (transform 82ms, setup 0ms, collect 94ms, tests 14ms, environment 0ms, prepare 151ms)
+apps/api test: Done

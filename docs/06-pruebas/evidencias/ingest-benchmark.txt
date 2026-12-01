@@ -1,0 +1,7 @@
+CiberLab Vital · benchmark de ingesta
+  endpoint : POST /api/ingest (9 lecturas)
+  lotes    : 60
+  min      : 17.7 ms
+  avg      : 22.6 ms
+  p95      : 23.7 ms
+  max      : 163.6 ms

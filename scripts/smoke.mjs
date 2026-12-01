@@ -1,0 +1,169 @@
+#!/usr/bin/env node
+/**
+ * Smoke test E2E sin navegador:
+ * login -> ingesta -> alerta -> duplicado -> acknowledge -> auto-resolucion -> export -> RBAC.
+ *
+ * Requiere la API y la base de datos activas:
+ *   docker compose up -d db
+ *   pnpm db:deploy && pnpm db:seed
+ *   pnpm dev:api
+ *   node scripts/smoke.mjs
+ */
+
+const API_URL = process.env.API_URL ?? 'http://localhost:3001';
+const INGEST_API_KEY = process.env.INGEST_API_KEY ?? 'dev-ingest-key-change-me';
+
+function ok(message) {
+  console.log(`  OK  ${message}`);
+}
+
+function fail(message) {
+  console.error(`  FAIL ${message}`);
+  process.exitCode = 1;
+  throw new Error(message);
+}
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function login(email, password) {
+  const response = await fetch(`${API_URL}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password }),
+  });
+  const body = await response.json().catch(() => ({}));
+  const setCookie = response.headers.get('set-cookie');
+  if (!response.ok || !setCookie) {
+    fail(`login ${email}: ${response.status} ${JSON.stringify(body)}`);
+  }
+  return setCookie.split(';')[0];
+}
+
+async function ingest(readings) {
+  const response = await fetch(`${API_URL}/api/ingest`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-ingest-key': INGEST_API_KEY,
+    },
+    body: JSON.stringify({ readings }),
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) fail(`ingesta: ${response.status} ${JSON.stringify(body)}`);
+  return body;
+}
+
+async function findAlert(cookie, id) {
+  const response = await fetch(`${API_URL}/api/alerts?status=ALL&limit=100`, {
+    headers: { cookie },
+  });
+  const alerts = await response.json();
+  return id ? alerts.find((item) => item.id === id) : alerts;
+}
+
+async function main() {
+  console.log('CiberLab Vital · smoke test');
+  console.log(`API: ${API_URL}\n`);
+
+  const health = await fetch(`${API_URL}/api/health`);
+  if (!health.ok) fail(`health respondio ${health.status}`);
+  ok('API y base de datos responden');
+
+  const cookie = await login('coordinador@ciberlab.local', 'Coord123!');
+  ok('login de coordinador');
+
+  const now = Date.now();
+  const highReadings = [0, 1, 2].map((index) => ({
+    locationCode: 'P03',
+    variable: 'OCCUPANCY',
+    value: 25,
+    unit: 'personas',
+    ts: new Date(now - (2 - index) * 1_000).toISOString(),
+    source: 'smoke',
+  }));
+
+  const firstIngest = await ingest(highReadings);
+  if ((firstIngest.inserted ?? 0) < 1) fail('la ingesta no inserto lecturas nuevas');
+  ok(`ingesta de 3 lecturas (insertadas: ${firstIngest.inserted})`);
+
+  const duplicateIngest = await ingest(highReadings);
+  if ((duplicateIngest.inserted ?? 0) !== 0 || (duplicateIngest.duplicates ?? 0) < 1) {
+    fail('la idempotencia no detecto el lote duplicado');
+  }
+  ok(`idempotencia: ${duplicateIngest.duplicates} lecturas duplicadas no se insertaron`);
+
+  let alert = null;
+  for (let attempt = 0; attempt < 12; attempt += 1) {
+    const alerts = await findAlert(cookie);
+    alert = alerts.find(
+      (item) =>
+        item.ruleCode === 'OCC_CAPACITY' && item.status === 'OPEN' && item.location.code === 'P03',
+    );
+    if (alert) break;
+    await sleep(1_000);
+  }
+
+  if (!alert) fail('no hay una alerta OCC_CAPACITY abierta');
+  ok(`alerta OCC_CAPACITY disponible (${alert.id.slice(0, 8)}...)`);
+
+  const ack = await fetch(`${API_URL}/api/alerts/${alert.id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', cookie },
+    body: JSON.stringify({ action: 'ack', note: 'Smoke test automatico' }),
+  });
+  if (!ack.ok) fail(`acknowledge: ${ack.status} ${await ack.text()}`);
+  ok('alerta reconocida por el coordinador');
+
+  const normalReadings = [0, 1, 2].map((index) => ({
+    locationCode: alert.location.code,
+    variable: 'OCCUPANCY',
+    value: 3,
+    unit: 'personas',
+    ts: new Date(now + 1_000 + index * 1_000).toISOString(),
+    source: 'smoke',
+  }));
+  await ingest(normalReadings);
+
+  let resolved = null;
+  for (let attempt = 0; attempt < 12; attempt += 1) {
+    resolved = await findAlert(cookie, alert.id);
+    if (resolved?.status === 'RESOLVED') break;
+    await sleep(1_000);
+  }
+  if (resolved?.status !== 'RESOLVED') fail('la alerta no se auto-resolvio');
+  ok('auto-resolucion tras 3 lecturas normales');
+
+  const exportResponse = await fetch(`${API_URL}/api/export?variable=TEMPERATURE`, {
+    headers: { cookie },
+  });
+  const csv = await exportResponse.text();
+  if (!exportResponse.ok || !csv.startsWith('timestamp,location,variable')) {
+    fail(`export CSV invalido: ${exportResponse.status}`);
+  }
+  ok(`export CSV con ${csv.split('\n').length - 1} filas`);
+
+  const summaryResponse = await fetch(`${API_URL}/api/summary`, { headers: { cookie } });
+  const summary = await summaryResponse.json();
+  if (!summaryResponse.ok || !summary.variables?.TEMPERATURE) {
+    fail('summary invalido');
+  }
+  ok(`summary con ${summary.locations?.length ?? 0} ubicaciones`);
+
+  const viewerCookie = await login('viewer@ciberlab.local', 'Viewer123!');
+  const forbidden = await fetch(`${API_URL}/api/thresholds/TEMPERATURE`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', cookie: viewerCookie },
+    body: JSON.stringify({ min: 10, max: 40, severity: 'WARNING' }),
+  });
+  if (forbidden.status !== 403) fail(`RBAC: se esperaba 403, se obtuvo ${forbidden.status}`);
+  ok('RBAC bloquea a viewer al editar umbrales');
+
+  console.log('\nSmoke test completado correctamente.');
+}
+
+main().catch((error) => {
+  console.error(`\nSmoke test fallo: ${error.message}`);
+  process.exit(1);
+});

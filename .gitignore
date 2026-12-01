@@ -1,0 +1,33 @@
+# Dependencias y artefactos
+node_modules/
+dist/
+build/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# Entorno y secretos
+.env
+.env.*
+!.env.example
+
+# Logs y sistema
+*.log
+.DS_Store
+Thumbs.db
+
+# Editores
+.vscode/
+.idea/
+
+# Base de datos local y backups
+apps/api/prisma/*.db
+backups/*
+!backups/.gitkeep
+
+# Datos generados (los seed viven en prisma/seed.ts)
+data/generated/
+
+# Reportes y videos grandes
+*.mp4
+*.mov

@@ -1,0 +1,22 @@
+{
+  "name": "@ciberlab/simulator",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "build": "tsup src/index.ts --format esm --out-dir dist --clean",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ciberlab/contracts": "workspace:*",
+    "@ciberlab/simulation": "workspace:*",
+    "dotenv": "^16.4.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2",
+    "tsup": "^8.3.5",
+    "typescript": "^5.7.2"
+  }
+}

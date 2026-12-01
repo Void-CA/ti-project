@@ -1,0 +1,10 @@
+node_modules
+dist
+pnpm-lock.yaml
+docs/08-informe
+docs/referencia
+data
+backups
+*.docx
+*.pdf
+*.mp4

@@ -1,0 +1,8 @@
+# Reemplacen los placeholders por los usuarios reales de GitHub.
+# CODEOWNERS requiere que los usuarios/equipos existan en el repositorio.
+#
+# /apps/api/            @usuario-a
+# /apps/web/            @usuario-b
+# /simulator/           @usuario-c
+# /packages/contracts/  @usuario-a @usuario-c
+# /docs/                @usuario-a @usuario-b @usuario-c

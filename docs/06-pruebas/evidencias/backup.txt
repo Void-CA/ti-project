@@ -1,0 +1,7 @@
+
+> ciberlab-vital@0.1.0 backup .
+> bash scripts/backup.sh
+
+Generando backup de ciberlab...
+Backup creado: backups/ciberlab_20261130_185425.dump
+Checksum    : backups/ciberlab_20261130_185425.dump.sha256

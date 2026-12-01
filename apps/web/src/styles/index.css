@@ -1,0 +1,120 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+
+  body {
+    @apply bg-ink-950 font-sans text-slate-200 antialiased;
+    background-image:
+      radial-gradient(circle at 12% -5%, rgba(34, 211, 238, 0.1), transparent 34%),
+      radial-gradient(circle at 88% 8%, rgba(167, 139, 250, 0.07), transparent 30%),
+      linear-gradient(180deg, #04070d 0%, #050910 60%, #04070d 100%);
+  }
+
+  ::selection {
+    @apply bg-accent/30 text-white;
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    @apply outline-none;
+  }
+
+  ::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-ink-600;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-ink-700;
+  }
+}
+
+@layer components {
+  .panel {
+    @apply rounded-2xl border border-white/[0.06] bg-ink-900/80 shadow-panel backdrop-blur;
+  }
+
+  .panel-header {
+    @apply flex flex-wrap items-start justify-between gap-4 border-b border-white/[0.05] px-5 py-4;
+  }
+
+  .label {
+    @apply text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500;
+  }
+
+  .mono {
+    @apply font-mono tabular-nums;
+  }
+
+  .focus-ring {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950;
+  }
+
+  .grid-bg {
+    background-image:
+      linear-gradient(rgba(148, 163, 184, 0.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 163, 184, 0.055) 1px, transparent 1px);
+    background-size: 38px 38px;
+  }
+
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: #1c2b42 transparent;
+  }
+
+  .recharts-wrapper:focus,
+  .recharts-surface:focus {
+    outline: none;
+  }
+
+  .recharts-cartesian-axis-tick-value {
+    fill: #64748b;
+    font-size: 11px;
+  }
+
+  .recharts-legend-item-text {
+    color: #94a3b8 !important;
+    font-size: 12px;
+  }
+}
+
+@keyframes scanline {
+  0% {
+    transform: translateY(-5%);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateY(620px);
+    opacity: 0;
+  }
+}
+
+.scanline {
+  animation: scanline 7s linear infinite;
+}

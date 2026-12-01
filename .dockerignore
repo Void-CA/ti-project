@@ -1,0 +1,13 @@
+node_modules
+**/node_modules
+dist
+**/dist
+.git
+.github
+docs
+backups
+data/generated
+.env
+.env.*
+*.log
+*.mp4

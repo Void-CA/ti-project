@@ -1,0 +1,68 @@
+name: ciberlab-vital
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-ciberlab}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ciberlab_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-ciberlab}
+      TZ: ${TZ:-America/Mexico_City}
+    ports:
+      - '5432:5432'
+    volumes:
+      - ciberlab_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-ciberlab} -d ${POSTGRES_DB:-ciberlab}']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      DATABASE_URL: postgresql://${POSTGRES_USER:-ciberlab}:${POSTGRES_PASSWORD:-ciberlab_dev}@db:5432/${POSTGRES_DB:-ciberlab}?schema=public
+      JWT_SECRET: ${JWT_SECRET:-dev-only-change-me-please-32-chars-min}
+      INGEST_API_KEY: ${INGEST_API_KEY:-dev-ingest-key-change-me}
+      CORS_ORIGIN: http://localhost:8080,http://localhost:5173
+      COOKIE_SECURE: 'false'
+      ENERGY_TARIFF: ${ENERGY_TARIFF:-2.8}
+      CURRENCY: ${CURRENCY:-MXN}
+      TZ: ${TZ:-America/Mexico_City}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - '3001:3001'
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - '8080:80'
+
+  simulator:
+    build:
+      context: .
+      dockerfile: simulator/Dockerfile
+    profiles: ['demo']
+    environment:
+      API_URL: http://api:3001
+      INGEST_API_KEY: ${INGEST_API_KEY:-dev-ingest-key-change-me}
+      SIM_SCENARIO: ${SIM_SCENARIO:-normal}
+      SIM_INTERVAL: ${SIM_INTERVAL:-5}
+      TZ: ${TZ:-America/Mexico_City}
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  ciberlab_pg:

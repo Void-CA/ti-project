@@ -1,0 +1,270 @@
+# CiberLab Vital
+
+**Sistema inteligente de monitoreo del Laboratorio de Cibernética Electrónica (ULSA) — simulación documentada.**
+
+Dashboard operativo de temperatura, humedad, ocupación y consumo eléctrico, con historial de 7 días, alertas por umbral, ciclo de vida de alertas, roles y auditoría.
+
+[![CI](https://github.com/OWNER/ciberlab-vital/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/ciberlab-vital/actions/workflows/ci.yml)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178c6)
+![Fastify](https://img.shields.io/badge/Fastify-5.x-000000)
+![React](https://img.shields.io/badge/React-19-61dafb)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791)
+![License](https://img.shields.io/badge/license-MIT-green)
+
+## Vista previa
+
+| Resumen operativo                                      | Plano vivo                                        |
+| ------------------------------------------------------ | ------------------------------------------------- |
+| ![Resumen](docs/06-pruebas/evidencias/02-overview.png) | ![Plano](docs/06-pruebas/evidencias/03-plano.png) |
+
+| Histórico                                                 | Alertas                                               |
+| --------------------------------------------------------- | ----------------------------------------------------- |
+| ![Histórico](docs/06-pruebas/evidencias/04-historico.png) | ![Alertas](docs/06-pruebas/evidencias/05-alertas.png) |
+
+---
+
+## Que resuelve
+
+El laboratorio no cuenta con un registro histórico de sus condiciones ambientales y su consumo eléctrico. **CiberLab Vital** convierte esa necesidad en un flujo completo:
+
+```text
+Simulador TS  ->  API Fastify  ->  PostgreSQL  ->  Dashboard React
+                       |                              |
+                       +--> motor de alertas ---------+
+```
+
+- **Captura:** simulador determinista con perfiles diarios y escenarios (`heatwave`, `humidity`, `power-spike`, `after-hours`).
+- **Validación:** Zod, unidades, rangos fisicos, timestamps y clave de dispositivo.
+- **Datos:** PostgreSQL + Prisma, 7+ días de histórico a intervalos de 5 minutos.
+- **Alertas:** temperatura, humedad, ocupación fuera de horario, aforo y consumo; con debounce de 3 lecturas y auto-resolución.
+- **Operación:** acknowledge, resolve, notas, runbook por regla y auditoría.
+- **Seguridad:** sesión HttpOnly, Argon2id, RBAC de 3 roles, rate limit y backups.
+- **Reproducibilidad:** Docker Compose, seed automatico, smoke test y CI.
+
+> Todos los datos son sinteticos. No se usan camaras, nombres de estudiantes ni datos personales.
+
+---
+
+## Stack
+
+| Capa          | Tecnología                                             |
+| ------------- | ------------------------------------------------------ |
+| Frontend      | React 19 + TypeScript + Vite + Tailwind CSS + Recharts |
+| Backend       | Fastify 5 + TypeScript + Zod                           |
+| Base de datos | PostgreSQL 16 + Prisma ORM                             |
+| Autenticación | JWT en cookie HttpOnly + Argon2id + RBAC               |
+| Simulación    | TypeScript puro, contrato JSON compartido              |
+| Infra         | Docker Compose + pnpm workspaces + GitHub Actions      |
+| Pruebas       | Vitest + smoke test E2E con Node `fetch`               |
+
+**Decisión de alcance:** el MVP usa HTTP/REST para la ingesta porque el documento permite explicitamente esa alternativa y reduce piezas moviles en una entrega de una semana. El contrato JSON esta preparado para un adaptador MQTT futuro; ver `docs/adr/0003-http-vs-mqtt.md`.
+
+---
+
+## Inicio rapido (local)
+
+### Requisitos
+
+- Node.js 22+
+- pnpm 10+
+- Docker + Docker Compose
+
+### 1. Configurar entorno
+
+```bash
+cp .env.example .env
+```
+
+### 2. Instalar, levantar PostgreSQL, migrar y sembrar
+
+```bash
+pnpm install
+make setup
+```
+
+`make setup` ejecuta:
+
+1. `pnpm install`
+2. build de los paquetes compartidos
+3. `docker compose up -d db`
+4. migraciones de Prisma
+5. seed de 7 días + alertas historicas
+
+### 3. Levantar API y dashboard
+
+```bash
+make dev
+```
+
+- Dashboard: <http://localhost:5173>
+- API: <http://localhost:3001>
+- Health: <http://localhost:3001/api/health>
+
+### 4. Iniciar el simulador en otra terminal
+
+```bash
+pnpm sim
+```
+
+O con un escenario:
+
+```bash
+pnpm sim:heatwave
+pnpm sim:power
+pnpm sim:humidity
+pnpm sim:after-hours
+```
+
+### 5. Smoke test E2E
+
+```bash
+pnpm smoke
+```
+
+---
+
+## Docker: demo completa con un comando
+
+```bash
+docker compose up --build
+```
+
+Abre <http://localhost:8080>. La API corre migraciones y, si la base esta vacia, ejecuta el seed automaticamente.
+
+Para incluir el simulador en vivo:
+
+```bash
+docker compose --profile demo up --build
+```
+
+Para cambiar el escenario del simulador en Docker:
+
+```bash
+SIM_SCENARIO=heatwave docker compose --profile demo up --build
+```
+
+> En local se usa HTTP y `COOKIE_SECURE=false`. En un despliegue con HTTPS, cambia `COOKIE_SECURE=true`.
+
+---
+
+## Credenciales de demostración
+
+| Rol           | Correo                       | Contraseña   | Puede                                        |
+| ------------- | ---------------------------- | ------------ | -------------------------------------------- |
+| Administrador | `admin@ciberlab.local`       | `Admin123!`  | Todo: umbrales, usuarios, auditoría, alertas |
+| Coordinador   | `coordinador@ciberlab.local` | `Coord123!`  | Dashboard, acknowledge/resolve, exportar     |
+| Consulta      | `viewer@ciberlab.local`      | `Viewer123!` | Solo lectura                                 |
+
+Las contrasenas se almacenan con Argon2id. Estas cuentas son **solo para la demo academica**; no deben reutilizarse en produccion.
+
+---
+
+## Guion de demo (5 minutos)
+
+| Tiempo | Acción                                                              |
+| ------ | ------------------------------------------------------------------- |
+| 0:00   | Login como coordinador y recorrido del resumen                      |
+| 0:45   | Abrir `Plano vivo`, seleccionar Z01 y explicar el contrato de datos |
+| 1:30   | `pnpm sim:heatwave`; esperar 3 lecturas; mostrar alerta TEMP_OUT    |
+| 2:30   | Reconocer la alerta con una nota; mostrar la auditoría              |
+| 3:00   | `pnpm sim:power`; mostrar alerta POWER_HIGH y runbook               |
+| 3:45   | Histórico de 7 días, mínimos/máximos, exportacion CSV               |
+| 4:30   | Cambiar a viewer: no puede editar umbrales; evidencia RBAC          |
+| 5:00   | Cierre: métricas, limitaciones y trabajo futuro                     |
+
+Guion ampliado en [`docs/09-defensa/guion-demo.md`](docs/09-defensa/guion-demo.md).
+
+> La alerta `OCC_SCHEDULE` se demuestra con la alerta histórica ya sembrada en el centro de alertas, o ejecutando la demo fuera del horario autorizado. El horario es de solo lectura en esta versión.
+
+---
+
+## Estructura del repositorio
+
+```text
+.
+├── apps/
+│   ├── api/                 # Fastify + Prisma + motor de reglas
+│   └── web/                 # React + Vite + dashboard
+├── packages/
+│   ├── contracts/           # Zod schemas, tipos y reglas de dominio compartidas
+│   └── simulation/          # perfiles, escenarios y generador histórico
+├── simulator/               # CLI que publica lecturas por HTTP
+├── scripts/                 # smoke test, backup y restore
+├── data/                    # dataset card, muestra de 20 lecturas y etiquetas
+├── docs/                    # problema, requisitos, arquitectura, pruebas, defensa
+├── docker-compose.yml
+├── Makefile
+└── .github/workflows/ci.yml
+```
+
+---
+
+## Comandos utiles
+
+| Comando                             | Descripción                                              |
+| ----------------------------------- | -------------------------------------------------------- |
+| `make setup`                        | Instala, migra y siembra la base                         |
+| `make dev`                          | API + frontend en modo desarrollo                        |
+| `pnpm sim`                          | Simulador en vivo                                        |
+| `pnpm smoke`                        | Prueba E2E de login, ingesta, alerta, ack, export y RBAC |
+| `pnpm benchmark`                    | Benchmark de `/api/summary`                              |
+| `pnpm test`                         | Pruebas unitarias de reglas y métricas                   |
+| `pnpm build`                        | Build de todos los paquetes                              |
+| `pnpm backup`                       | `pg_dump` comprimido + checksum                          |
+| `pnpm restore backups/archivo.dump` | Restauracion en una base de prueba                       |
+| `docker compose up --build`         | Demo completa en Docker                                  |
+
+---
+
+## Documentación
+
+- [Problema y contexto](docs/01-problema.md)
+- [Requisitos y criterios de aceptacion](docs/02-requisitos.md)
+- [Arquitectura y decisiones](docs/03-arquitectura.md)
+- [Modelo de datos y calidad](docs/04-datos.md)
+- [Seguridad y respaldo](docs/05-seguridad.md)
+- [Plan de pruebas](docs/06-pruebas.md)
+- [Impacto, costos y sostenibilidad](docs/07-impacto.md)
+- [Guia del informe Word + APA 7](docs/08-informe/README.md)
+- [Guion de defensa](docs/09-defensa/guion-demo.md)
+- [Preguntas frecuentes de defensa](docs/09-defensa/qa.md)
+- [ADRs](docs/adr/)
+- [Referencias APA 7](docs/referencias.md)
+
+---
+
+## Métricas que reporta el proyecto
+
+| Metrica               | Como se obtiene                             |
+| --------------------- | ------------------------------------------- |
+| Latencia de ingesta   | `autocannon` o logs de `receivedAt` vs `ts` |
+| p95 de `/api/summary` | `autocannon` con datos sembrados            |
+| Tiempo de seed        | salida de `pnpm db:seed`                    |
+| Arranque en frio      | `docker compose up --build` + healthcheck   |
+| Cobertura funcional   | pruebas unitarias + smoke + tabla de casos  |
+
+Los resultados reales deben registrarse en [`docs/06-pruebas.md`](docs/06-pruebas.md) antes de la entrega.
+
+---
+
+## Equipo
+
+| Persona | Rol                             | Contacto    |
+| ------- | ------------------------------- | ----------- |
+| A       | Backend / datos / seguridad     | por definir |
+| B       | Frontend / UX / plano           | por definir |
+| C       | Simulación / QA / documentación | por definir |
+
+Actualiza esta tabla antes de publicar el repositorio.
+
+---
+
+## Uso de IA
+
+Este proyecto puede apoyarse en herramientas de IA para ideacion, scaffolding, revisión de código y redaccion. El equipo debe declarar las herramientas usadas y verificar cada afirmacion tecnica. Ver la seccion de declaracion en el informe y `docs/08-informe/README.md`.
+
+---
+
+## Licencia
+
+Código bajo licencia MIT. Documentación y figuras bajo CC BY 4.0, salvo que se indique lo contrario.

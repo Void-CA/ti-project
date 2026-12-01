@@ -1,0 +1,11 @@
+Restaurando backups/ciberlab_20261130_185425.dump en la base ciberlab_restore...
+NOTICE:  database "ciberlab_restore" does not exist, skipping
+Conteo de filas restauradas:
+   tabla   | count 
+-----------+-------
+ locations |     7
+ readings  | 20190
+ alerts    |     8
+(3 rows)
+
+Restauracion completada en ciberlab_restore.
