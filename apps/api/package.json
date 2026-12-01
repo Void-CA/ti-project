@@ -13,6 +13,10 @@
     "prisma:migrate": "dotenv -e ../../.env -- prisma migrate dev",
     "prisma:deploy": "dotenv -e ../../.env -- prisma migrate deploy",
     "prisma:seed": "dotenv -e ../../.env -- tsx prisma/seed.ts",
+    "prisma:fixture:dense": "dotenv -e ../../.env -- tsx prisma/fixtures/dense-24h.ts",
+    "prisma:rollup:rebuild": "dotenv -e ../../.env -- tsx prisma/fixtures/rebuild-rollup.ts",
+    "prisma:rollup:verify": "dotenv -e ../../.env -- tsx prisma/fixtures/verify-rollup.ts",
+    "prisma:rollup:write": "dotenv -e ../../.env -- tsx prisma/fixtures/bench-rollup-write.ts",
     "prisma:reset": "dotenv -e ../../.env -- prisma migrate reset --force"
   },
   "prisma": {
@@ -37,8 +41,8 @@
     "dotenv-cli": "^7.4.4",
     "pino-pretty": "^13.0.0",
     "prisma": "^6.1.0",
-    "tsx": "^4.19.2",
     "tsup": "^8.3.5",
+    "tsx": "^4.19.2",
     "typescript": "^5.7.2",
     "vitest": "^2.1.8"
   }
