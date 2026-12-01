@@ -31,3 +31,6 @@ data/generated/
 # Reportes y videos grandes
 *.mp4
 *.mov
+
+# Capturas del harness de rendimiento (scripts/perf/equivalence.mjs)
+scripts/perf/.cache/

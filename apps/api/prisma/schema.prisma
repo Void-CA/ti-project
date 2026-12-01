@@ -51,6 +51,7 @@ model Location {
   x         Float
   y         Float
   readings  Reading[]
+  rollups   ReadingRollup[]
   alerts    Alert[]
   createdAt DateTime     @default(now())
 }
@@ -70,6 +71,41 @@ model Reading {
   @@unique([locationId, variable, ts])
   @@index([variable, ts])
   @@index([ts])
+}
+
+/// Rollup incremental de 15 minutos.
+///
+/// `sum` y `count` son la fuente de verdad del promedio: AVG NO es aditivo,
+/// un rango se compone como sum(sum) / sum(count). El rollup se guarda por
+/// ubicacion (nunca pre-sumado entre ubicaciones) para poder componer
+/// OCCUPANCY como suma de promedios por ubicacion.
+model ReadingRollup {
+  id            String   @id @default(cuid())
+  locationId    String
+  location      Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  variable      Variable
+  bucketStart   DateTime
+  bucketMinutes Int
+  sum           Float
+  count         Int
+  min           Float
+  max           Float
+  first         Float
+  last          Float
+  firstTs       DateTime
+  lastTs        DateTime
+  /// Integral trapezoidal INTERNA al bucket, en watt-hora, sobre los valores
+  /// por timestamp exacto ya redondeados a `VARIABLE_META.POWER.decimals` (0).
+  ///
+  /// Solo se llena para `variable = POWER` (unica variable con integral de
+  /// energia); en el resto queda NULL para no inventar ceros que parezcan datos.
+  /// Junto con `first`/`last`/`firstTs`/`lastTs` permite recomponer
+  /// `energy.kwhToday` sin leer las lecturas crudas: ver `routes/summary/index.ts`.
+  internalWh    Float?
+  updatedAt     DateTime @updatedAt
+
+  @@unique([locationId, variable, bucketStart, bucketMinutes])
+  @@index([variable, bucketStart])
 }
 
 model Threshold {

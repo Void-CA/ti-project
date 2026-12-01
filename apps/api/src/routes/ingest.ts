@@ -10,6 +10,7 @@ import type { FastifyPluginAsync } from 'fastify';
 import { prisma } from '../db';
 import { env } from '../env';
 import { evaluateAlerts, type IncomingReading } from '../lib/alerts';
+import { recomputeBuckets } from '../lib/rollup';
 
 function isValidIngestKey(provided: string | string[] | undefined): boolean {
   if (typeof provided !== 'string') return false;
@@ -116,6 +117,11 @@ const ingestRoutes: FastifyPluginAsync = async (app) => {
         skipDuplicates: true,
       });
       inserted = result.count;
+
+      // Rollup incremental: se recalcula el bucket completo desde
+      // la tabla cruda, no se incrementa ningun contador, de modo que el
+      // reintento de un lote (skipDuplicates) no puede duplicar nada.
+      await recomputeBuckets(valid);
 
       const incoming: IncomingReading[] = valid.map((reading) => ({
         locationId: reading.locationId,
