@@ -268,3 +268,4 @@ Este proyecto puede apoyarse en herramientas de IA para ideacion, scaffolding, r
 ## Licencia
 
 Código bajo licencia MIT. Documentación y figuras bajo CC BY 4.0, salvo que se indique lo contrario.
+# ti-project
