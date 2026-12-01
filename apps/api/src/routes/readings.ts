@@ -1,27 +1,9 @@
-import {
-  VARIABLE_META,
-  variableSchema,
-  type ReadingsResponse,
-  type SummaryResponse,
-  type ThresholdDto,
-  type Variable,
-  type VariableSummary,
-} from '@ciberlab/contracts';
+import { VARIABLE_META, variableSchema, type ReadingsResponse } from '@ciberlab/contracts';
 import type { FastifyPluginAsync } from 'fastify';
 import { z } from 'zod';
 import { prisma } from '../db';
-import { env } from '../env';
-import {
-  aggregatePoints,
-  integrateKwh,
-  latestValue,
-  pointStats,
-  startOfLocalDay,
-  statusForValue,
-  trendPercent,
-} from '../lib/metrics';
-import { worstStatus, type ScheduleWindow, type ThresholdLike } from '../lib/rules';
-import { serializeThreshold } from '../lib/serializers';
+import { aggregatePoints, pointStats } from '../lib/metrics';
+import { summaryHandler } from './summary/index';
 
 const readingsQuerySchema = z.object({
   variable: variableSchema,
@@ -32,112 +14,7 @@ const readingsQuerySchema = z.object({
 });
 
 const readingsRoutes: FastifyPluginAsync = async (app) => {
-  app.get('/summary', { preHandler: app.authenticate }, async () => {
-    const now = new Date();
-    const since = new Date(now.getTime() - 24 * 60 * 60_000);
-
-    const [readings, thresholds, schedules, locations, activeAlerts] = await Promise.all([
-      prisma.reading.findMany({
-        where: { ts: { gte: since } },
-        include: { location: true },
-        orderBy: { ts: 'asc' },
-      }),
-      prisma.threshold.findMany(),
-      prisma.schedule.findMany(),
-      prisma.location.findMany({ orderBy: { code: 'asc' } }),
-      prisma.alert.count({ where: { status: { in: ['OPEN', 'ACKNOWLEDGED'] } } }),
-    ]);
-
-    const scheduleWindows = schedules as ScheduleWindow[];
-    const thresholdMap = new Map(thresholds.map((threshold) => [threshold.variable, threshold]));
-    const variables = {} as Record<Variable, VariableSummary>;
-
-    for (const variable of Object.keys(VARIABLE_META) as Variable[]) {
-      const series = aggregatePoints(readings, variable, 15);
-      const latest = latestValue(readings, variable);
-      const threshold = thresholdMap.get(variable) as ThresholdLike | undefined;
-      const stats = pointStats(series);
-
-      variables[variable] = {
-        variable,
-        current: latest?.value ?? null,
-        unit: VARIABLE_META[variable].unit,
-        min24h: stats.min,
-        max24h: stats.max,
-        avg24h: stats.avg,
-        status: statusForValue({
-          variable,
-          value: latest?.value ?? null,
-          at: latest?.ts ?? null,
-          threshold,
-          schedules: scheduleWindows,
-        }),
-        trend: trendPercent(series),
-        series,
-      };
-    }
-
-    const locationSummaries = locations.map((location) => {
-      const locationReadings = readings.filter((reading) => reading.locationId === location.id);
-      const values: Partial<Record<Variable, number>> = {};
-      const statuses: string[] = [];
-
-      for (const variable of Object.keys(VARIABLE_META) as Variable[]) {
-        const latest = latestValue(locationReadings, variable);
-        if (!latest) continue;
-
-        values[variable] = latest.value;
-        const threshold = thresholdMap.get(variable) as ThresholdLike | undefined;
-        statuses.push(
-          statusForValue({
-            variable,
-            value: latest.value,
-            at: latest.ts,
-            threshold,
-            schedules: scheduleWindows,
-          }),
-        );
-      }
-
-      return {
-        id: location.id,
-        code: location.code,
-        name: location.name,
-        type: location.type,
-        x: location.x,
-        y: location.y,
-        values,
-        status: worstStatus(statuses),
-      };
-    });
-
-    const todayStart = startOfLocalDay(now);
-    const powerToday = aggregatePoints(
-      readings.filter((reading) => reading.variable === 'POWER' && reading.ts >= todayStart),
-      'POWER',
-      null,
-    );
-    const kwhToday = integrateKwh(powerToday);
-    const lastReadingAt =
-      readings.length > 0 ? readings[readings.length - 1].ts.toISOString() : null;
-
-    const response: SummaryResponse = {
-      generatedAt: now.toISOString(),
-      variables,
-      locations: locationSummaries,
-      energy: {
-        kwhToday,
-        costToday: Number((kwhToday * env.ENERGY_TARIFF).toFixed(2)),
-        tariff: env.ENERGY_TARIFF,
-        currency: env.CURRENCY,
-      },
-      activeAlerts,
-      lastReadingAt,
-      thresholds: thresholds.map(serializeThreshold) as ThresholdDto[],
-    };
-
-    return response;
-  });
+  app.get('/summary', { preHandler: app.authenticate }, summaryHandler());
 
   app.get('/readings', { preHandler: app.authenticate }, async (request, reply) => {
     const parsed = readingsQuerySchema.safeParse(request.query);
