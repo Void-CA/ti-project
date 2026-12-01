@@ -5,56 +5,52 @@ export default {
   theme: {
     extend: {
       colors: {
+        canvas: '#f3f5f7',
+        surface: '#ffffff',
+        line: '#d7dee6',
         ink: {
-          950: '#04070d',
-          900: '#070c15',
-          850: '#0a111d',
-          800: '#0d1624',
-          700: '#142032',
-          600: '#1c2b42',
+          DEFAULT: '#1f2937',
+          muted: '#5b6776',
+          soft: '#8a95a3',
+          strong: '#111827',
         },
-        accent: {
-          DEFAULT: '#22d3ee',
-          soft: '#67e8f9',
-          dim: '#0e7490',
+        brand: {
+          DEFAULT: '#1f4e79',
+          dark: '#173a5a',
+          light: '#e8f0f8',
+          border: '#bdd0e2',
         },
-        mint: '#34d399',
-        amber: '#fbbf24',
-        rose: '#fb7185',
-        violet: '#a78bfa',
+        ok: {
+          DEFAULT: '#15803d',
+          bg: '#f0fdf4',
+          border: '#bbf7d0',
+        },
+        warn: {
+          DEFAULT: '#b45309',
+          bg: '#fffbeb',
+          border: '#fde68a',
+        },
+        danger: {
+          DEFAULT: '#b91c1c',
+          bg: '#fef2f2',
+          border: '#fecaca',
+        },
+        info: {
+          DEFAULT: '#1d4ed8',
+          bg: '#eff6ff',
+          border: '#bfdbfe',
+        },
+        temp: '#b45309',
+        hum: '#0e7490',
+        occ: '#6d28d9',
+        power: '#1f4e79',
       },
       fontFamily: {
         sans: ['"Inter Variable"', 'Inter', 'system-ui', 'sans-serif'],
         mono: ['"JetBrains Mono Variable"', 'ui-monospace', 'monospace'],
       },
       boxShadow: {
-        panel: '0 24px 70px -35px rgba(0, 0, 0, 0.95)',
-        glow: '0 0 34px -12px rgba(34, 211, 238, 0.55)',
-      },
-      keyframes: {
-        pulseSlow: {
-          '0%, 100%': { opacity: '1', transform: 'scale(1)' },
-          '50%': { opacity: '0.55', transform: 'scale(1.35)' },
-        },
-        scan: {
-          '0%': { transform: 'translateY(-10%)', opacity: '0' },
-          '10%': { opacity: '0.7' },
-          '100%': { transform: 'translateY(720px)', opacity: '0' },
-        },
-        float: {
-          '0%, 100%': { transform: 'translateY(0)' },
-          '50%': { transform: 'translateY(-6px)' },
-        },
-        gridDrift: {
-          '0%': { backgroundPosition: '0 0, 0 0' },
-          '100%': { backgroundPosition: '38px 38px, 38px 38px' },
-        },
-      },
-      animation: {
-        'pulse-slow': 'pulseSlow 3.2s ease-in-out infinite',
-        scan: 'scan 7s linear infinite',
-        float: 'float 5s ease-in-out infinite',
-        'grid-drift': 'gridDrift 18s linear infinite',
+        card: '0 1px 2px rgba(15, 23, 42, 0.06)',
       },
     },
   },

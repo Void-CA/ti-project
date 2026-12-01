@@ -1,13 +1,12 @@
 import { VARIABLE_META, type LocationSummary, type Variable } from '@ciberlab/contracts';
-import { AlertTriangle, ArrowUpRight, MapPin, RefreshCw } from 'lucide-react';
+import { AlertTriangle, ArrowRight, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FloorPlan } from '@/components/FloorPlan';
-import { LiveDot, StatusBadge } from '@/components/StatusBadge';
 import { Button, Card, CardHeader, EmptyState, PageHeader, Skeleton } from '@/components/ui';
 import { VariableIcon } from '@/components/VariableIcon';
 import { cn } from '@/lib/cn';
-import { formatNumber, statusDotClass } from '@/lib/format';
+import { formatNumber, statusLabel, statusTextClass } from '@/lib/format';
 import { useSummary } from '@/lib/queries';
 
 const VARIABLE_ORDER: Variable[] = ['TEMPERATURE', 'HUMIDITY', 'OCCUPANCY', 'POWER'];
@@ -18,19 +17,6 @@ function typeLabel(type: LocationSummary['type']): string {
   return 'Medidor general';
 }
 
-function primaryValue(location: LocationSummary): string {
-  if (location.type === 'ZONE') {
-    const value = location.values.TEMPERATURE;
-    return value === undefined ? '--' : `${formatNumber(value, 1)} \u00b0C`;
-  }
-  if (location.type === 'WORKSTATION') {
-    const value = location.values.OCCUPANCY;
-    return value === undefined ? '--' : `${formatNumber(value, 0)} pers.`;
-  }
-  const value = location.values.POWER;
-  return value === undefined ? '--' : `${formatNumber(value, 0)} W`;
-}
-
 export default function FloorPlanPage() {
   const summary = useSummary();
   const [selectedCode, setSelectedCode] = useState<string | null>('Z01');
@@ -38,10 +24,10 @@ export default function FloorPlanPage() {
   if (summary.isLoading) {
     return (
       <div>
-        <Skeleton className="mb-6 h-16 w-2/3" />
-        <div className="grid gap-4 xl:grid-cols-[1.6fr_1fr]">
-          <Skeleton className="h-[560px]" />
-          <Skeleton className="h-[560px]" />
+        <Skeleton className="mb-5 h-14 w-2/3" />
+        <div className="grid gap-4 xl:grid-cols-[1.7fr_1fr]">
+          <Skeleton className="h-[520px]" />
+          <Skeleton className="h-[520px]" />
         </div>
       </div>
     );
@@ -51,7 +37,7 @@ export default function FloorPlanPage() {
     return (
       <Card className="mx-auto max-w-xl">
         <EmptyState
-          icon={<AlertTriangle className="h-8 w-8" />}
+          icon={<AlertTriangle className="h-7 w-7" />}
           title="No se pudo cargar el plano"
           description="La API no respondió. Verifica los contenedores y vuelve a intentarlo."
           action={
@@ -71,26 +57,19 @@ export default function FloorPlanPage() {
   const presentVariables = selected
     ? VARIABLE_ORDER.filter((variable) => selected.values[variable] !== undefined)
     : [];
-  const counts = {
-    normal: data.locations.filter((location) => location.status === 'NORMAL').length,
-    warning: data.locations.filter((location) => location.status === 'WARNING').length,
-    critical: data.locations.filter((location) => location.status === 'CRITICAL').length,
-  };
+  const outsideRange = data.locations.filter((location) => location.status !== 'NORMAL').length;
 
   return (
     <div>
       <PageHeader
         eyebrow="Vista espacial"
-        title="Plano vivo del laboratorio"
-        subtitle="Cada zona y puesto resume su estado actual. El plano es esquemático: fue diseñado para esta simulación y no representa medidas exactas."
+        title="Plano del laboratorio"
+        subtitle="Ubicación de sensores y puestos de trabajo. El esquema no está a escala y los valores corresponden a la última lectura disponible."
         actions={
           <>
-            <div className="flex items-center gap-2 rounded-full border border-mint/20 bg-mint/5 px-3 py-1.5">
-              <LiveDot />
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-mint">
-                En vivo
-              </span>
-            </div>
+            <span className="text-[11px] text-ink-muted">
+              {data.locations.length} ubicaciones · {outsideRange} fuera de rango
+            </span>
             <Button variant="secondary" size="sm" onClick={() => void summary.refetch()}>
               <RefreshCw className="h-3.5 w-3.5" />
               Actualizar
@@ -99,21 +78,21 @@ export default function FloorPlanPage() {
         }
       />
 
-      <div className="grid items-start gap-4 xl:grid-cols-[1.65fr_1fr]">
-        <Card className="overflow-hidden">
+      <div className="grid items-start gap-4 xl:grid-cols-[1.7fr_1fr]">
+        <Card>
           <CardHeader
-            title="Planta esquemática"
-            subtitle="Zona 01 electrónica · Zona 02 cómputo · cuatro puestos de trabajo"
+            title="Plano esquemático"
+            subtitle="Zona 01 electrónica · Zona 02 cómputo · puestos P01–P04 · medidor general"
             action={
-              <div className="flex items-center gap-3 text-[10px] text-slate-500">
+              <div className="flex flex-wrap items-center gap-3 text-[10px] text-ink-muted">
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-mint" /> Normal
+                  <span className="h-2 w-2 rounded-sm bg-ok" /> Normal
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-amber" /> Advertencia
+                  <span className="h-2 w-2 rounded-sm bg-warn" /> Advertencia
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-rose" /> Crítico
+                  <span className="h-2 w-2 rounded-sm bg-danger" /> Crítica
                 </span>
               </div>
             }
@@ -133,30 +112,39 @@ export default function FloorPlanPage() {
               <CardHeader
                 title={selected.name}
                 subtitle={`${selected.code} · ${typeLabel(selected.type)}`}
-                action={<StatusBadge status={selected.status} />}
+                action={
+                  <span
+                    className={cn(
+                      'inline-flex items-center gap-1.5 text-[11px] font-medium',
+                      statusTextClass(selected.status),
+                    )}
+                  >
+                    <span className="h-1.5 w-1.5 rounded-full bg-current" />
+                    {statusLabel(selected.status)}
+                  </span>
+                }
               />
-              <div className="space-y-2 p-5">
+              <div className="divide-y divide-line">
                 {presentVariables.length === 0 ? (
-                  <p className="text-xs text-slate-500">
+                  <p className="px-4 py-5 text-[12px] text-ink-muted">
                     Sin lecturas recientes en esta ubicación.
                   </p>
                 ) : (
                   presentVariables.map((variable) => {
                     const value = selected.values[variable];
                     if (value === undefined) return null;
-
                     return (
                       <div
                         key={variable}
-                        className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2.5"
+                        className="flex items-center justify-between gap-3 px-4 py-2.5"
                       >
-                        <span className="flex items-center gap-2.5 text-xs text-slate-400">
-                          <VariableIcon variable={variable} className="h-4 w-4 text-slate-500" />
+                        <span className="flex items-center gap-2 text-[12px] text-ink-muted">
+                          <VariableIcon variable={variable} className="h-3.5 w-3.5 text-ink-soft" />
                           {VARIABLE_META[variable].label}
                         </span>
-                        <span className="mono text-sm font-semibold text-white">
+                        <span className="mono text-[13px] font-medium text-ink-strong">
                           {formatNumber(value, VARIABLE_META[variable].decimals)}
-                          <span className="ml-1 text-[10px] font-normal text-slate-500">
+                          <span className="ml-1 text-[10px] font-normal text-ink-muted">
                             {VARIABLE_META[variable].unit}
                           </span>
                         </span>
@@ -164,33 +152,29 @@ export default function FloorPlanPage() {
                     );
                   })
                 )}
-
-                <div className="flex items-center gap-2 pt-2 text-[10px] text-slate-600">
-                  <MapPin className="h-3 w-3" />
-                  Posición en el plano: {selected.x}, {selected.y}
-                </div>
               </div>
             </Card>
           ) : null}
 
           <Card>
-            <CardHeader title="Estado del plano" subtitle="Resumen de ubicaciones monitoreadas" />
-            <div className="grid grid-cols-3 gap-2 p-4">
-              <div className="rounded-xl border border-mint/15 bg-mint/5 p-3 text-center">
-                <p className="mono text-2xl font-semibold text-mint">{counts.normal}</p>
-                <p className="label mt-1 text-[9px]">Normal</p>
-              </div>
-              <div className="rounded-xl border border-amber/15 bg-amber/5 p-3 text-center">
-                <p className="mono text-2xl font-semibold text-amber">{counts.warning}</p>
-                <p className="label mt-1 text-[9px]">Advertencia</p>
-              </div>
-              <div className="rounded-xl border border-rose/15 bg-rose/5 p-3 text-center">
-                <p className="mono text-2xl font-semibold text-rose">{counts.critical}</p>
-                <p className="label mt-1 text-[9px]">Crítico</p>
-              </div>
-            </div>
-            <div className="border-t border-white/[0.05] px-4 py-2.5 text-[10px] text-slate-500">
-              Los colores se actualizan cada 5 segundos con la última lectura recibida.
+            <CardHeader title="Convenciones" subtitle="Código de color para interpretar el plano" />
+            <div className="space-y-2 px-4 py-3 text-[12px] text-ink-muted">
+              <p className="flex items-center gap-2">
+                <span className="h-2.5 w-2.5 rounded-sm bg-ok" />
+                Dentro del rango configurado (borde gris).
+              </p>
+              <p className="flex items-center gap-2">
+                <span className="h-2.5 w-2.5 rounded-sm bg-warn" />
+                Advertencia (borde ámbar): 3 lecturas fuera de rango.
+              </p>
+              <p className="flex items-center gap-2">
+                <span className="h-2.5 w-2.5 rounded-sm bg-danger" />
+                Crítica (borde rojo): desviación severa o aforo excedido.
+              </p>
+              <p className="pt-1 text-[11px] text-ink-soft">
+                El plano es un esquema funcional, no un levantamiento arquitectónico. Los valores se
+                actualizan con cada lectura del simulador.
+              </p>
             </div>
           </Card>
         </div>
@@ -199,56 +183,86 @@ export default function FloorPlanPage() {
       <Card className="mt-4">
         <CardHeader
           title="Ubicaciones monitoreadas"
-          subtitle={`${data.locations.length} nodos en el plano`}
+          subtitle="Detalle de sensores y últimos valores por ubicación"
           action={
             <Link
               to="/alertas"
-              className="focus-ring inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-semibold text-accent hover:bg-accent/10"
+              className="focus-ring inline-flex items-center gap-1 rounded px-1.5 py-1 text-[11px] font-medium text-brand hover:bg-brand-light"
             >
-              Alertas
-              <ArrowUpRight className="h-3 w-3" />
+              Ver alertas
+              <ArrowRight className="h-3 w-3" />
             </Link>
           }
         />
-        <div className="grid gap-2 p-4 sm:grid-cols-2 xl:grid-cols-4">
-          {data.locations.map((location) => {
-            const active = location.code === selected?.code;
-            return (
-              <button
-                key={location.id}
-                type="button"
-                onClick={() => setSelectedCode(location.code)}
-                className={cn(
-                  'focus-ring rounded-xl border px-3 py-2.5 text-left transition',
-                  active
-                    ? 'border-accent/25 bg-accent/5'
-                    : 'border-white/[0.06] bg-white/[0.02] hover:border-white/15 hover:bg-white/[0.04]',
-                )}
-              >
-                <span className="flex items-center justify-between gap-2">
-                  <span className="flex min-w-0 items-center gap-2">
-                    <span
-                      className={cn(
-                        'h-2 w-2 shrink-0 rounded-full',
-                        statusDotClass(location.status),
+        <div className="overflow-x-auto">
+          <table className="table-base">
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Ubicación</th>
+                <th>Tipo</th>
+                <th>Variables</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.locations.map((location) => {
+                const variables = VARIABLE_ORDER.filter(
+                  (variable) => location.values[variable] !== undefined,
+                );
+                return (
+                  <tr
+                    key={location.id}
+                    className={cn(
+                      'cursor-pointer',
+                      selected?.code === location.code && 'bg-brand-light/60',
+                    )}
+                    onClick={() => setSelectedCode(location.code)}
+                  >
+                    <td className="mono font-medium">{location.code}</td>
+                    <td>{location.name}</td>
+                    <td className="text-ink-muted">{typeLabel(location.type)}</td>
+                    <td>
+                      <div className="flex flex-wrap gap-x-3 gap-y-1">
+                        {variables.map((variable) => (
+                          <span key={variable} className="mono text-[11px] text-ink-muted">
+                            {VARIABLE_META[variable].shortLabel}:{' '}
+                            <span className="text-ink">
+                              {formatNumber(
+                                location.values[variable] ?? null,
+                                VARIABLE_META[variable].decimals,
+                              )}{' '}
+                              {VARIABLE_META[variable].unit}
+                            </span>
+                          </span>
+                        ))}
+                      </div>
+                    </td>
+                    <td>
+                      {location.status === 'NORMAL' ? (
+                        <span className="text-[11px] text-ink-soft">—</span>
+                      ) : (
+                        <span
+                          className={cn(
+                            'inline-flex items-center gap-1.5 text-[11px] font-medium',
+                            statusTextClass(location.status),
+                          )}
+                        >
+                          <span className="h-1.5 w-1.5 rounded-full bg-current" />
+                          {statusLabel(location.status)}
+                        </span>
                       )}
-                    />
-                    <span className="mono text-[10px] text-slate-500">{location.code}</span>
-                    <span className="truncate text-[11px] font-semibold text-slate-200">
-                      {location.name}
-                    </span>
-                  </span>
-                  <span className="mono shrink-0 text-[10px] text-slate-400">
-                    {primaryValue(location)}
-                  </span>
-                </span>
-                <span className="mt-1 block pl-4 text-[10px] text-slate-500">
-                  {typeLabel(location.type)}
-                </span>
-              </button>
-            );
-          })}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
+        <p className="border-t border-line px-3 py-2 text-[10px] text-ink-soft">
+          — = dentro del rango configurado. El estado se muestra solo cuando la ubicación está fuera
+          de rango.
+        </p>
       </Card>
     </div>
   );

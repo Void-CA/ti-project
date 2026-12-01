@@ -3,550 +3,364 @@ import { cn } from '@/lib/cn';
 import { formatNumber, statusLabel } from '@/lib/format';
 
 const STATUS_COLOR: Record<Status, string> = {
-  NORMAL: '#34d399',
-  INFO: '#22d3ee',
-  WARNING: '#fbbf24',
-  CRITICAL: '#fb7185',
+  NORMAL: '#15803d',
+  INFO: '#1d4ed8',
+  WARNING: '#b45309',
+  CRITICAL: '#b91c1c',
 };
 
-function primaryDisplay(location: LocationSummary) {
+const BORDER_COLOR: Record<Status, string> = {
+  NORMAL: '#cbd5e1',
+  INFO: '#bfdbfe',
+  WARNING: '#b45309',
+  CRITICAL: '#b91c1c',
+};
+
+function sensorValues(location: LocationSummary) {
   if (location.type === 'ZONE') {
     return {
-      value: location.values.TEMPERATURE,
-      unit: '\u00b0C',
+      title: `${location.code} · ${location.name}`,
+      primary:
+        location.values.TEMPERATURE !== undefined
+          ? `${formatNumber(location.values.TEMPERATURE, 1)} °C`
+          : '—',
       secondary:
         location.values.HUMIDITY !== undefined
-          ? `HR ${formatNumber(location.values.HUMIDITY, 0)}%`
-          : undefined,
-      label: 'Temperatura',
+          ? `${formatNumber(location.values.HUMIDITY, 0)} % HR`
+          : 'Sin datos',
     };
   }
 
   if (location.type === 'WORKSTATION') {
+    const value = location.values.OCCUPANCY;
     return {
-      value: location.values.OCCUPANCY,
-      unit: 'pers.',
-      secondary: undefined,
-      label: 'Ocupación',
+      title: location.code,
+      primary: value !== undefined ? `${formatNumber(value, 0)} personas` : '—',
+      secondary: location.name,
     };
   }
 
   return {
-    value: location.values.POWER,
-    unit: 'W',
-    secondary: undefined,
-    label: 'Consumo',
+    title: 'Medidor general',
+    primary:
+      location.values.POWER !== undefined ? `${formatNumber(location.values.POWER, 0)} W` : '—',
+    secondary: location.code,
   };
+}
+
+function SensorCard({
+  location,
+  selected,
+  onSelect,
+  x,
+  y,
+  width,
+  height,
+}: {
+  location: LocationSummary;
+  selected: boolean;
+  onSelect?: (code: string) => void;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}) {
+  const values = sensorValues(location);
+  const abnormal = location.status !== 'NORMAL';
+
+  return (
+    <g
+      className={onSelect ? 'cursor-pointer' : undefined}
+      onClick={() => onSelect?.(location.code)}
+      role={onSelect ? 'button' : undefined}
+      tabIndex={onSelect ? 0 : undefined}
+      onKeyDown={(event) => {
+        if (onSelect && (event.key === 'Enter' || event.key === ' ')) {
+          event.preventDefault();
+          onSelect(location.code);
+        }
+      }}
+    >
+      <rect
+        x={x}
+        y={y}
+        width={width}
+        height={height}
+        rx="4"
+        fill="#ffffff"
+        stroke={selected ? '#1f4e79' : BORDER_COLOR[location.status]}
+        strokeWidth={selected ? 2 : 1}
+      />
+      <rect x={x} y={y} width="4" height={height} fill={STATUS_COLOR[location.status]} />
+      <text
+        x={x + 12}
+        y={y + 18}
+        fill="#334155"
+        fontSize="11"
+        fontFamily="Inter Variable, Inter, sans-serif"
+        fontWeight="600"
+      >
+        {values.title}
+      </text>
+      <text
+        x={x + 12}
+        y={y + 36}
+        fill="#0f172a"
+        fontSize="14"
+        fontFamily="JetBrains Mono Variable, monospace"
+      >
+        {values.primary}
+      </text>
+      <text
+        x={x + 12}
+        y={y + 51}
+        fill="#64748b"
+        fontSize="10"
+        fontFamily="Inter Variable, Inter, sans-serif"
+      >
+        {abnormal ? statusLabel(location.status) : values.secondary}
+      </text>
+      <title>
+        {location.name}: {values.primary} · {statusLabel(location.status)}
+      </title>
+    </g>
+  );
 }
 
 export function FloorPlan({
   locations,
   selectedCode,
   onSelect,
-  compact = false,
   className,
 }: {
   locations: LocationSummary[];
   selectedCode?: string | null;
   onSelect?: (code: string) => void;
-  compact?: boolean;
   className?: string;
 }) {
   const byCode = new Map(locations.map((location) => [location.code, location]));
-  const zone1 = byCode.get('Z01');
-  const zone2 = byCode.get('Z02');
-  const zone1Color = zone1 ? STATUS_COLOR[zone1.status] : '#22d3ee';
-  const zone2Color = zone2 ? STATUS_COLOR[zone2.status] : '#22d3ee';
+  const zones = locations.filter((location) => location.type === 'ZONE');
+  const workstations = locations.filter((location) => location.type === 'WORKSTATION');
+  const lab = locations.find((location) => location.type === 'LAB');
 
   return (
     <svg
       viewBox="0 0 1000 620"
       className={cn('h-auto w-full select-none', className)}
       role="img"
-      aria-label="Plano esquematico del Laboratorio de Cibernética Electrónica"
+      aria-label="Plano esquemático del Laboratorio de Cibernética Electrónica"
     >
-      <defs>
-        <pattern id="plan-grid" width="40" height="40" patternUnits="userSpaceOnUse">
-          <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(148,163,184,0.07)" strokeWidth="1" />
-        </pattern>
-        <radialGradient id="plan-vignette" cx="50%" cy="45%" r="70%">
-          <stop offset="0%" stopColor="#0b1a29" stopOpacity="0.9" />
-          <stop offset="100%" stopColor="#04070d" stopOpacity="1" />
-        </radialGradient>
-        <linearGradient id="plan-floor" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#08121d" />
-          <stop offset="100%" stopColor="#060c15" />
-        </linearGradient>
-        <filter id="plan-glow" x="-60%" y="-60%" width="220%" height="220%">
-          <feGaussianBlur stdDeviation="5" result="blur" />
-          <feMerge>
-            <feMergeNode in="blur" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-      </defs>
+      <rect width="1000" height="620" fill="#ffffff" />
 
-      <rect width="1000" height="620" fill="url(#plan-vignette)" />
-      <rect width="1000" height="620" fill="url(#plan-grid)" opacity="0.55" />
-
+      {/* Muros exteriores */}
       <rect
-        x="38"
-        y="34"
-        width="924"
-        height="548"
-        rx="26"
-        fill="url(#plan-floor)"
-        stroke="#173043"
+        x="50"
+        y="50"
+        width="900"
+        height="500"
+        fill="#fbfcfd"
+        stroke="#334155"
         strokeWidth="2"
-      />
-      <rect
-        x="52"
-        y="48"
-        width="896"
-        height="520"
-        rx="20"
-        fill="none"
-        stroke="#0e2233"
-        strokeWidth="1"
       />
 
       {/* Ventanas superiores */}
-      {[180, 410, 660].map((x) => (
+      {[170, 390, 610].map((x) => (
         <g key={x}>
-          <rect x={x} y="29" width="150" height="8" rx="4" fill="#0e7490" opacity="0.45" />
-          <rect x={x + 18} y="27" width="114" height="4" rx="2" fill="#22d3ee" opacity="0.35" />
+          <line x1={x} y1="50" x2={x + 130} y2="50" stroke="#2563eb" strokeWidth="5" />
+          <line x1={x + 8} y1="44" x2={x + 8} y2="56" stroke="#94a3b8" strokeWidth="1" />
+          <line x1={x + 122} y1="44" x2={x + 122} y2="56" stroke="#94a3b8" strokeWidth="1" />
         </g>
       ))}
 
-      {/* Zonas */}
-      <g>
-        <rect
-          x="72"
-          y="84"
-          width="410"
-          height="220"
-          rx="16"
-          fill={zone1Color}
-          fillOpacity="0.045"
-          stroke={zone1Color}
-          strokeOpacity="0.22"
-        />
-        <text
-          x="96"
-          y="114"
-          fill="#94a3b8"
-          fontSize="13"
-          fontFamily="JetBrains Mono Variable, monospace"
-          letterSpacing="2"
-        >
-          ZONA 01
-        </text>
-        {!compact ? (
-          <text x="96" y="134" fill="#475569" fontSize="9" letterSpacing="1.6">
-            ELECTRÓNICA / INSTRUMENTACIÓN
-          </text>
-        ) : null}
-        <path
-          d="M96 150h120"
-          stroke={zone1Color}
-          strokeOpacity="0.35"
-          strokeWidth="1"
-          strokeDasharray="2 6"
-        />
-      </g>
+      {/* Divisiones */}
+      <line x1="500" y1="50" x2="500" y2="310" stroke="#94a3b8" strokeWidth="1.5" />
+      <line x1="50" y1="310" x2="950" y2="310" stroke="#94a3b8" strokeWidth="1.5" />
 
-      <g>
-        <rect
-          x="518"
-          y="84"
-          width="410"
-          height="220"
-          rx="16"
-          fill={zone2Color}
-          fillOpacity="0.045"
-          stroke={zone2Color}
-          strokeOpacity="0.22"
-        />
-        <text
-          x="542"
-          y="114"
-          fill="#94a3b8"
-          fontSize="13"
-          fontFamily="JetBrains Mono Variable, monospace"
-          letterSpacing="2"
-        >
-          ZONA 02
-        </text>
-        {!compact ? (
-          <text x="542" y="134" fill="#475569" fontSize="9" letterSpacing="1.6">
-            CÓMPUTO / REDES / SERVIDORES
-          </text>
-        ) : null}
-        <path
-          d="M542 150h120"
-          stroke={zone2Color}
-          strokeOpacity="0.35"
-          strokeWidth="1"
-          strokeDasharray="2 6"
-        />
-      </g>
-
-      {/* Área de puestos */}
-      <rect
-        x="72"
-        y="326"
-        width="856"
-        height="226"
-        rx="16"
-        fill="#08121d"
-        fillOpacity="0.45"
-        stroke="#143044"
-        strokeOpacity="0.8"
-      />
-      <text
-        x="96"
-        y="354"
-        fill="#64748b"
-        fontSize="11"
-        fontFamily="JetBrains Mono Variable, monospace"
-        letterSpacing="2.4"
-      >
-        PUESTOS DE TRABAJO
+      {/* Zona 01 */}
+      <rect x="70" y="70" width="410" height="220" rx="3" fill="#f8fafc" stroke="#d7dee6" />
+      <text x="88" y="96" fill="#334155" fontSize="13" fontWeight="600">
+        Zona 01 · Electrónica
       </text>
-      {!compact ? (
-        <text x="96" y="371" fill="#3f4f63" fontSize="9" letterSpacing="1.4">
-          BANCOS 01-04 · CAPACIDAD 20 PERSONAS
-        </text>
-      ) : null}
+      <text x="88" y="113" fill="#94a3b8" fontSize="10">
+        Instrumentación y bancos de trabajo
+      </text>
+      {(byCode.get('Z01') ? [byCode.get('Z01')] : zones.slice(0, 1)).map((location) =>
+        location ? (
+          <SensorCard
+            key={location.id}
+            location={location}
+            selected={selectedCode === location.code}
+            onSelect={onSelect}
+            x={location.x - 92}
+            y={location.y - 34}
+            width={184}
+            height={68}
+          />
+        ) : null,
+      )}
 
-      {/* Rack de red */}
-      <g>
-        <rect x="848" y="112" width="60" height="150" rx="8" fill="#0a1622" stroke="#1e3a4a" />
-        {[0, 1, 2, 3].map((index) => (
-          <g key={index}>
-            <rect
-              x="856"
-              y={124 + index * 32}
-              width="44"
-              height="20"
-              rx="3"
-              fill="#0f2233"
-              stroke="#1e4a5a"
-            />
-            <circle cx="894" cy={134 + index * 32} r="2" fill="#34d399" opacity="0.8" />
-            <circle cx="887" cy={134 + index * 32} r="2" fill="#22d3ee" opacity="0.55" />
-          </g>
-        ))}
-        {!compact ? (
+      {/* Zona 02 */}
+      <rect x="520" y="70" width="410" height="220" rx="3" fill="#f8fafc" stroke="#d7dee6" />
+      <text x="538" y="96" fill="#334155" fontSize="13" fontWeight="600">
+        Zona 02 · Cómputo
+      </text>
+      <text x="538" y="113" fill="#94a3b8" fontSize="10">
+        Servidores, red y equipos de cómputo
+      </text>
+      {(byCode.get('Z02') ? [byCode.get('Z02')] : zones.slice(1, 2)).map((location) =>
+        location ? (
+          <SensorCard
+            key={location.id}
+            location={location}
+            selected={selectedCode === location.code}
+            onSelect={onSelect}
+            x={location.x - 92}
+            y={location.y - 34}
+            width={184}
+            height={68}
+          />
+        ) : null,
+      )}
+
+      {/* Rack */}
+      <rect x="850" y="86" width="64" height="130" rx="2" fill="#ffffff" stroke="#94a3b8" />
+      {[0, 1, 2, 3].map((index) => (
+        <g key={index}>
+          <rect
+            x="858"
+            y={96 + index * 28}
+            width="48"
+            height="20"
+            rx="1"
+            fill="#f1f5f9"
+            stroke="#cbd5e1"
+          />
+          <circle cx="896" cy={106 + index * 28} r="1.8" fill="#15803d" />
+        </g>
+      ))}
+      <text x="882" y="230" textAnchor="middle" fill="#64748b" fontSize="9">
+        Rack
+      </text>
+
+      {/* Puestos de trabajo */}
+      <rect x="70" y="330" width="860" height="200" rx="3" fill="#f8fafc" stroke="#d7dee6" />
+      <text x="88" y="356" fill="#334155" fontSize="13" fontWeight="600">
+        Puestos de trabajo
+      </text>
+      <text x="88" y="373" fill="#94a3b8" fontSize="10">
+        P01 a P04 · capacidad autorizada: 20 personas
+      </text>
+
+      {workstations.map((location) => (
+        <g key={location.id}>
+          <rect
+            x={location.x - 62}
+            y={location.y - 4}
+            width="124"
+            height="36"
+            rx="2"
+            fill="#ffffff"
+            stroke={selectedCode === location.code ? '#1f4e79' : '#cbd5e1'}
+            strokeWidth={selectedCode === location.code ? 2 : 1}
+          />
+          <rect
+            x={location.x - 20}
+            y={location.y - 26}
+            width="40"
+            height="16"
+            rx="1"
+            fill="#f1f5f9"
+            stroke="#94a3b8"
+          />
+          <line
+            x1={location.x - 12}
+            y1={location.y - 18}
+            x2={location.x + 12}
+            y2={location.y - 18}
+            stroke="#64748b"
+            strokeWidth="1.5"
+          />
+          <SensorCard
+            location={location}
+            selected={selectedCode === location.code}
+            onSelect={onSelect}
+            x={location.x - 58}
+            y={location.y - 78}
+            width={116}
+            height={48}
+          />
+        </g>
+      ))}
+
+      {/* Medidor general */}
+      {lab ? (
+        <g
+          className={onSelect ? 'cursor-pointer' : undefined}
+          onClick={() => onSelect?.(lab.code)}
+          role={onSelect ? 'button' : undefined}
+          tabIndex={onSelect ? 0 : undefined}
+          onKeyDown={(event) => {
+            if (onSelect && (event.key === 'Enter' || event.key === ' ')) {
+              event.preventDefault();
+              onSelect(lab.code);
+            }
+          }}
+        >
+          <rect
+            x={lab.x - 78}
+            y={lab.y - 38}
+            width="156"
+            height="38"
+            rx="3"
+            fill="#ffffff"
+            stroke={selectedCode === lab.code ? '#1f4e79' : BORDER_COLOR[lab.status]}
+            strokeWidth={selectedCode === lab.code ? 2 : 1}
+          />
+          <rect
+            x={lab.x - 78}
+            y={lab.y - 38}
+            width="4"
+            height="38"
+            fill={STATUS_COLOR[lab.status]}
+          />
           <text
-            x="878"
-            y="276"
-            textAnchor="middle"
-            fill="#475569"
-            fontSize="8"
-            fontFamily="JetBrains Mono Variable, monospace"
-            letterSpacing="1.6"
+            x={lab.x - 66}
+            y={lab.y - 23}
+            fill="#334155"
+            fontSize="10"
+            fontFamily="Inter Variable, Inter, sans-serif"
+            fontWeight="600"
           >
-            RACK
+            Medidor general
           </text>
-        ) : null}
-      </g>
-
-      {/* Red lógica desde el medidor */}
-      <g opacity="0.35" stroke="#164e63" strokeWidth="1" strokeDasharray="3 7">
-        <path d="M500 330 L255 215" />
-        <path d="M500 330 L745 215" />
-        <path d="M500 330 L230 465" />
-        <path d="M500 330 L800 465" />
-      </g>
-
-      {/* Puerta y ruta de acceso */}
-      <rect x="150" y="576" width="100" height="12" fill="#050911" />
-      <path
-        d="M150 582 A100 100 0 0 1 250 482"
-        stroke="#1e3a4a"
-        fill="none"
-        strokeDasharray="3 5"
-      />
-      {!compact ? (
-        <text x="200" y="612" textAnchor="middle" fill="#334155" fontSize="8" letterSpacing="2">
-          ACCESO
-        </text>
-      ) : null}
-
-      {/* Rosa de los vientos y escala */}
-      {!compact ? (
-        <g opacity="0.55">
-          <circle cx="918" cy="530" r="20" fill="none" stroke="#1e3a4a" />
-          <path d="M918 514v32M902 530h32" stroke="#334155" strokeWidth="1" />
-          <text x="918" y="509" textAnchor="middle" fill="#475569" fontSize="8">
-            N
-          </text>
-          <path d="M820 548h60M820 544v8M880 544v8" stroke="#334155" />
-          <text x="850" y="565" textAnchor="middle" fill="#475569" fontSize="8">
-            0 · 1 · 2 m
+          <text
+            x={lab.x - 66}
+            y={lab.y - 10}
+            fill="#0f172a"
+            fontSize="11"
+            fontFamily="JetBrains Mono Variable, monospace"
+          >
+            {lab.values.POWER !== undefined ? `${formatNumber(lab.values.POWER, 0)} W` : '—'}
           </text>
         </g>
       ) : null}
 
-      {/* Puestos */}
-      {locations
-        .filter((location) => location.type === 'WORKSTATION')
-        .map((location) => {
-          const color = STATUS_COLOR[location.status];
-          const display = primaryDisplay(location);
-          const selected = selectedCode === location.code;
+      {/* Acceso */}
+      <line x1="430" y1="550" x2="530" y2="550" stroke="#ffffff" strokeWidth="7" />
+      <path
+        d="M430 550 A100 100 0 0 1 530 450"
+        fill="none"
+        stroke="#94a3b8"
+        strokeDasharray="4 4"
+      />
+      <text x="480" y="580" textAnchor="middle" fill="#64748b" fontSize="10">
+        Acceso
+      </text>
 
-          return (
-            <g key={location.id}>
-              <rect
-                x={location.x - 70}
-                y={location.y - 6}
-                width="140"
-                height="48"
-                rx="10"
-                fill="#0a1724"
-                stroke={selected ? '#e2e8f0' : '#1e3a4a'}
-                strokeWidth={selected ? 1.6 : 1}
-              />
-              <rect
-                x={location.x - 24}
-                y={location.y - 42}
-                width="48"
-                height="28"
-                rx="4"
-                fill="#08111c"
-                stroke={color}
-                strokeOpacity="0.5"
-              />
-              <line
-                x1={location.x - 15}
-                y1={location.y - 28}
-                x2={location.x + 15}
-                y2={location.y - 28}
-                stroke={color}
-                strokeOpacity="0.7"
-                strokeWidth="2"
-              />
-              <circle cx={location.x} cy={location.y + 60} r="11" fill="#0b1a27" stroke="#1e3a4a" />
-              <circle cx={location.x} cy={location.y + 18} r="4" fill={color} />
-
-              <g
-                className={onSelect ? 'cursor-pointer' : undefined}
-                onClick={() => onSelect?.(location.code)}
-                role={onSelect ? 'button' : undefined}
-                tabIndex={onSelect ? 0 : undefined}
-                onKeyDown={(event) => {
-                  if (onSelect && (event.key === 'Enter' || event.key === ' ')) {
-                    event.preventDefault();
-                    onSelect(location.code);
-                  }
-                }}
-              >
-                <rect
-                  x={location.x - 38}
-                  y={location.y - 78}
-                  width="76"
-                  height="24"
-                  rx="7"
-                  fill="#071019"
-                  stroke={selected ? '#e2e8f0' : color}
-                  strokeOpacity={selected ? 1 : 0.55}
-                />
-                <text
-                  x={location.x - 26}
-                  y={location.y - 62}
-                  fill="#e2e8f0"
-                  fontSize="9"
-                  fontFamily="JetBrains Mono Variable, monospace"
-                  fontWeight="600"
-                >
-                  {location.code}
-                </text>
-                <text
-                  x={location.x + 28}
-                  y={location.y - 62}
-                  textAnchor="end"
-                  fill={color}
-                  fontSize="9"
-                  fontFamily="JetBrains Mono Variable, monospace"
-                >
-                  {display.value ?? '--'}
-                </text>
-                <title>
-                  {location.name}: {display.value ?? '--'} {display.unit} ·{' '}
-                  {statusLabel(location.status)}
-                </title>
-              </g>
-            </g>
-          );
-        })}
-
-      {/* Zonas ambientales */}
-      {locations
-        .filter((location) => location.type === 'ZONE')
-        .map((location) => {
-          const color = STATUS_COLOR[location.status];
-          const display = primaryDisplay(location);
-          const selected = selectedCode === location.code;
-
-          return (
-            <g
-              key={location.id}
-              className={onSelect ? 'cursor-pointer' : undefined}
-              onClick={() => onSelect?.(location.code)}
-              role={onSelect ? 'button' : undefined}
-              tabIndex={onSelect ? 0 : undefined}
-              onKeyDown={(event) => {
-                if (onSelect && (event.key === 'Enter' || event.key === ' ')) {
-                  event.preventDefault();
-                  onSelect(location.code);
-                }
-              }}
-            >
-              <circle cx={location.x} cy={location.y} r="46" fill={color} opacity="0.05" />
-              <circle cx={location.x} cy={location.y} r="28" fill={color} opacity="0.08" />
-              <circle
-                cx={location.x}
-                cy={location.y}
-                r="20"
-                fill="none"
-                stroke={color}
-                strokeOpacity="0.35"
-                strokeDasharray="2 4"
-              />
-              <circle cx={location.x} cy={location.y} r="6" fill={color} filter="url(#plan-glow)" />
-              <circle
-                cx={location.x}
-                cy={location.y}
-                r="13"
-                fill="none"
-                stroke={color}
-                strokeOpacity="0.4"
-                className="animate-pulse-slow"
-              />
-
-              <rect
-                x={location.x - 58}
-                y={location.y + 34}
-                width="116"
-                height="42"
-                rx="10"
-                fill="#071019"
-                stroke={selected ? '#e2e8f0' : color}
-                strokeOpacity={selected ? 1 : 0.5}
-              />
-              <text
-                x={location.x}
-                y={location.y + 51}
-                textAnchor="middle"
-                fill="#e2e8f0"
-                fontSize="14"
-                fontFamily="JetBrains Mono Variable, monospace"
-                fontWeight="700"
-              >
-                {display.value !== undefined ? formatNumber(display.value, 1) : '--'}
-                <tspan fill={color} fontSize="9">
-                  {' '}
-                  {display.unit}
-                </tspan>
-              </text>
-              <text
-                x={location.x}
-                y={location.y + 66}
-                textAnchor="middle"
-                fill="#64748b"
-                fontSize="8"
-                fontFamily="JetBrains Mono Variable, monospace"
-              >
-                {display.secondary ?? location.code}
-              </text>
-              <title>
-                {location.name}: {display.value ?? '--'} {display.unit} ·{' '}
-                {statusLabel(location.status)}
-              </title>
-            </g>
-          );
-        })}
-
-      {/* Medidor general */}
-      {locations
-        .filter((location) => location.type === 'LAB')
-        .map((location) => {
-          const color = STATUS_COLOR[location.status];
-          const display = primaryDisplay(location);
-          const selected = selectedCode === location.code;
-
-          return (
-            <g
-              key={location.id}
-              className={onSelect ? 'cursor-pointer' : undefined}
-              onClick={() => onSelect?.(location.code)}
-              role={onSelect ? 'button' : undefined}
-              tabIndex={onSelect ? 0 : undefined}
-              onKeyDown={(event) => {
-                if (onSelect && (event.key === 'Enter' || event.key === ' ')) {
-                  event.preventDefault();
-                  onSelect(location.code);
-                }
-              }}
-            >
-              <circle cx={location.x} cy={location.y} r="34" fill={color} opacity="0.06" />
-              <circle
-                cx={location.x}
-                cy={location.y}
-                r="25"
-                fill="#071019"
-                stroke={selected ? '#e2e8f0' : color}
-                strokeWidth="1.5"
-              />
-              <path
-                d="M500 318l8 14h-5l8 14-14-9v-8l-8-11z"
-                transform={`translate(${location.x - 500} ${location.y - 330})`}
-                fill={color}
-              />
-              <text
-                x={location.x}
-                y={location.y + 44}
-                textAnchor="middle"
-                fill="#64748b"
-                fontSize="8"
-                fontFamily="JetBrains Mono Variable, monospace"
-                letterSpacing="1.6"
-              >
-                MEDIDOR
-              </text>
-              <text
-                x={location.x}
-                y={location.y + 58}
-                textAnchor="middle"
-                fill={color}
-                fontSize="10"
-                fontFamily="JetBrains Mono Variable, monospace"
-                fontWeight="600"
-              >
-                {display.value !== undefined ? formatNumber(display.value, 0) : '--'} W
-              </text>
-              <title>
-                {location.name}: {display.value ?? '--'} W · {statusLabel(location.status)}
-              </title>
-            </g>
-          );
-        })}
-
-      {!compact ? (
-        <text
-          x="500"
-          y="67"
-          textAnchor="middle"
-          fill="#334155"
-          fontSize="8"
-          fontFamily="JetBrains Mono Variable, monospace"
-          letterSpacing="3"
-        >
-          CIBERLAB · ELECTRONICS LAB · PLANTA ESQUEMÁTICA
-        </text>
-      ) : null}
+      {/* Nota de escala */}
+      <text x="938" y="540" textAnchor="end" fill="#94a3b8" fontSize="9">
+        Esquema sin escala
+      </text>
     </svg>
   );
 }

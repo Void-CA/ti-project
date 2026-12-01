@@ -13,7 +13,7 @@ Dashboard operativo de temperatura, humedad, ocupación y consumo eléctrico, co
 
 ## Vista previa
 
-| Resumen operativo                                      | Plano vivo                                        |
+| Resumen operativo                                      | Plano del laboratorio                             |
 | ------------------------------------------------------ | ------------------------------------------------- |
 | ![Resumen](docs/06-pruebas/evidencias/02-overview.png) | ![Plano](docs/06-pruebas/evidencias/03-plano.png) |
 

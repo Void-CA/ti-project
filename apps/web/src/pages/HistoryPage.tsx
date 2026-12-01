@@ -1,27 +1,27 @@
 import { VARIABLE_META, type Variable } from '@ciberlab/contracts';
-import { Activity, CalendarRange, Download, RefreshCw } from 'lucide-react';
+import { Download, RefreshCw } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { HistoryChart } from '@/components/charts';
 import {
-  EmptyState,
   Button,
   Card,
   CardHeader,
+  EmptyState,
   PageHeader,
   Select,
   Skeleton,
 } from '@/components/ui';
-import { cn } from '@/lib/cn';
 import { exportUrl } from '@/lib/api';
-import { formatDateTime, formatNumber, formatVariableValue } from '@/lib/format';
+import { cn } from '@/lib/cn';
+import { formatDateTime, formatNumber, formatTableDate, formatVariableValue } from '@/lib/format';
 import { useReadings, useSummary } from '@/lib/queries';
 
 type RangeKey = '24h' | '7d' | '30d';
 
 const RANGES: Array<{ key: RangeKey; label: string; hours: number }> = [
-  { key: '24h', label: '24 h', hours: 24 },
-  { key: '7d', label: '7 días', hours: 7 * 24 },
-  { key: '30d', label: '30 días', hours: 30 * 24 },
+  { key: '24h', label: 'Últimas 24 h', hours: 24 },
+  { key: '7d', label: 'Últimos 7 días', hours: 7 * 24 },
+  { key: '30d', label: 'Últimos 30 días', hours: 30 * 24 },
 ];
 
 const VARIABLES: Variable[] = ['TEMPERATURE', 'HUMIDITY', 'OCCUPANCY', 'POWER'];
@@ -62,26 +62,10 @@ export default function HistoryPage() {
   });
 
   const statItems = [
-    {
-      label: 'Mínimo',
-      display: formatVariableValue(variable, stats?.min ?? null),
-      className: 'text-mint',
-    },
-    {
-      label: 'Máximo',
-      display: formatVariableValue(variable, stats?.max ?? null),
-      className: 'text-rose',
-    },
-    {
-      label: 'Promedio',
-      display: formatVariableValue(variable, stats?.avg ?? null),
-      className: 'text-accent',
-    },
-    {
-      label: 'Puntos',
-      display: formatNumber(stats?.count ?? 0, 0),
-      className: 'text-slate-200',
-    },
+    { label: 'Mínimo', value: formatVariableValue(variable, stats?.min ?? null) },
+    { label: 'Máximo', value: formatVariableValue(variable, stats?.max ?? null) },
+    { label: 'Promedio', value: formatVariableValue(variable, stats?.avg ?? null) },
+    { label: 'Puntos de la serie', value: formatNumber(stats?.count ?? 0, 0) },
   ];
 
   return (
@@ -89,7 +73,7 @@ export default function HistoryPage() {
       <PageHeader
         eyebrow="Análisis de datos"
         title="Histórico de variables"
-        subtitle="Consulta series agregadas, mínimos, máximos y promedios; exporta los datos para mantenimiento o análisis externo."
+        subtitle="Consulta las series agregadas por intervalo, revisa mínimos, máximos y promedios, y exporta los datos para mantenimiento o análisis externo."
         actions={
           <>
             <Button
@@ -103,7 +87,7 @@ export default function HistoryPage() {
             <a
               href={downloadUrl}
               download
-              className="focus-ring inline-flex h-8 items-center gap-2 rounded-xl bg-accent px-3 text-xs font-semibold text-ink-950 shadow-glow transition hover:bg-accent-soft"
+              className="focus-ring inline-flex h-8 items-center gap-1.5 rounded-md bg-brand px-3 text-[11px] font-medium text-white hover:bg-brand-dark"
             >
               <Download className="h-3.5 w-3.5" />
               Exportar CSV
@@ -115,7 +99,7 @@ export default function HistoryPage() {
       <Card className="mb-4">
         <div className="grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-4">
           <label className="block">
-            <span className="label mb-2 block">Variable</span>
+            <span className="mb-1.5 block text-[11px] font-medium text-ink-muted">Variable</span>
             <Select
               value={variable}
               onChange={(event) => setVariable(event.target.value as Variable)}
@@ -129,9 +113,9 @@ export default function HistoryPage() {
           </label>
 
           <label className="block">
-            <span className="label mb-2 block">Ubicación</span>
+            <span className="mb-1.5 block text-[11px] font-medium text-ink-muted">Ubicación</span>
             <Select value={locationCode} onChange={(event) => setLocationCode(event.target.value)}>
-              <option value="">Todas (agregado del laboratorio)</option>
+              <option value="">Laboratorio completo</option>
               {locations.map((location) => (
                 <option key={location.id} value={location.code}>
                   {location.code} · {location.name}
@@ -141,18 +125,18 @@ export default function HistoryPage() {
           </label>
 
           <div>
-            <span className="label mb-2 block">Rango</span>
-            <div className="flex rounded-xl border border-white/10 bg-ink-950/70 p-1">
+            <span className="mb-1.5 block text-[11px] font-medium text-ink-muted">Rango</span>
+            <div className="flex rounded-md border border-line bg-surface p-0.5">
               {RANGES.map((item) => (
                 <button
                   key={item.key}
                   type="button"
                   onClick={() => setRange(item.key)}
                   className={cn(
-                    'focus-ring flex-1 rounded-lg px-2 py-2 text-[11px] font-semibold transition',
+                    'focus-ring flex-1 rounded px-1.5 py-1.5 text-[11px] font-medium transition',
                     range === item.key
-                      ? 'bg-accent/15 text-accent'
-                      : 'text-slate-500 hover:text-slate-200',
+                      ? 'bg-brand text-white'
+                      : 'text-ink-muted hover:bg-slate-50 hover:text-ink',
                   )}
                 >
                   {item.label}
@@ -162,7 +146,7 @@ export default function HistoryPage() {
           </div>
 
           <label className="block">
-            <span className="label mb-2 block">Resolución</span>
+            <span className="mb-1.5 block text-[11px] font-medium text-ink-muted">Resolución</span>
             <Select value={bucket} onChange={(event) => setBucket(event.target.value)}>
               <option value="raw">Cada lectura</option>
               <option value="15m">Cada 15 minutos</option>
@@ -171,85 +155,83 @@ export default function HistoryPage() {
             </Select>
           </label>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.05] px-4 py-2.5 text-[10px] text-slate-500">
-          <span className="flex items-center gap-1.5">
-            <CalendarRange className="h-3 w-3" />
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-2 text-[11px] text-ink-muted">
+          <span>
             {formatDateTime(from)} — {formatDateTime(to)}
           </span>
-          <span className="font-mono">
-            {stats?.count ?? 0} puntos · {locationCode || 'laboratorio completo'}
+          <span>
+            {locationCode || 'Agregado del laboratorio'} · {stats?.count ?? 0} puntos
           </span>
         </div>
       </Card>
 
       <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {statItems.map((item) => (
-          <div key={item.label} className="panel p-4">
-            <p className="label text-[9px]">{item.label}</p>
-            <p className={cn('mono mt-1.5 text-lg', item.className)}>{item.display}</p>
-          </div>
+          <Card key={item.label} className="px-4 py-3">
+            <p className="text-[10px] font-medium uppercase tracking-wide text-ink-muted">
+              {item.label}
+            </p>
+            <p className="mono mt-1 text-[18px] font-semibold text-ink-strong">{item.value}</p>
+          </Card>
         ))}
       </div>
 
-      <div className="grid items-start gap-4 xl:grid-cols-[1.7fr_1fr]">
-        <Card>
-          <CardHeader
-            title={`${meta.label} · ${locationCode || 'agregado del laboratorio'}`}
-            subtitle={`Serie de ${meta.label.toLowerCase()} en ${meta.unit}`}
-            action={
-              <span className="flex items-center gap-1.5 text-[10px] text-slate-500">
-                <Activity className="h-3 w-3 text-accent" />
-                {readings.isFetching ? 'Consultando...' : 'Serie cargada'}
-              </span>
-            }
-          />
-          <div className="p-4">
-            {readings.isLoading ? (
-              <Skeleton className="h-[320px]" />
-            ) : points.length === 0 ? (
-              <EmptyState
-                icon={<Activity className="h-8 w-8" />}
-                title="Sin datos en el rango"
-                description="Prueba con otra variable, ubicación o rango de fechas. Recuerda que las lecturas históricas se generan cada 5 minutos."
-              />
-            ) : (
-              <HistoryChart variable={variable} points={points} />
-            )}
-          </div>
-        </Card>
+      <Card>
+        <CardHeader
+          title={`${meta.label} · ${locationCode || 'agregado del laboratorio'}`}
+          subtitle={`Serie en ${meta.unit} · ${bucket === 'raw' ? 'cada lectura' : bucket === '15m' ? 'intervalos de 15 minutos' : bucket === '1h' ? 'intervalos de 1 hora' : 'intervalos diarios'}`}
+        />
+        <div className="p-4">
+          {readings.isLoading ? (
+            <Skeleton className="h-[340px]" />
+          ) : points.length === 0 ? (
+            <EmptyState
+              icon={<Download className="h-7 w-7" />}
+              title="Sin datos en el rango seleccionado"
+              description="Prueba con otra variable, ubicación o rango de fechas."
+            />
+          ) : (
+            <HistoryChart variable={variable} points={points} />
+          )}
+        </div>
+      </Card>
 
-        <Card>
-          <CardHeader title="Últimos registros" subtitle="Los 20 puntos más recientes" />
-          <div className="max-h-[430px] overflow-auto scrollbar-thin">
-            <table className="w-full text-left text-[11px]">
-              <thead className="sticky top-0 bg-ink-900/95">
-                <tr className="border-b border-white/[0.06]">
-                  <th className="px-4 py-2 font-medium text-slate-500">Fecha</th>
-                  <th className="px-4 py-2 text-right font-medium text-slate-500">Valor</th>
+      <Card className="mt-4">
+        <CardHeader
+          title="Últimos registros"
+          subtitle="Los 20 puntos más recientes de la serie seleccionada"
+        />
+        <div className="max-h-[420px] overflow-auto">
+          <table className="table-base">
+            <thead className="sticky top-0 bg-slate-50">
+              <tr>
+                <th>Fecha y hora</th>
+                <th>Ubicación</th>
+                <th className="text-right">Valor</th>
+              </tr>
+            </thead>
+            <tbody>
+              {tableRows.length === 0 ? (
+                <tr>
+                  <td colSpan={3} className="py-8 text-center text-ink-soft">
+                    Sin registros
+                  </td>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-white/[0.04]">
-                {tableRows.length === 0 ? (
-                  <tr>
-                    <td colSpan={2} className="px-4 py-8 text-center text-slate-600">
-                      Sin registros
+              ) : (
+                tableRows.map((point) => (
+                  <tr key={point.ts}>
+                    <td className="text-ink-muted">{formatTableDate(point.ts)}</td>
+                    <td>{locationCode || 'Laboratorio completo'}</td>
+                    <td className="mono text-right">
+                      {formatVariableValue(variable, point.value)}
                     </td>
                   </tr>
-                ) : (
-                  tableRows.map((point) => (
-                    <tr key={point.ts} className="hover:bg-white/[0.02]">
-                      <td className="px-4 py-2 text-slate-400">{formatDateTime(point.ts)}</td>
-                      <td className="mono px-4 py-2 text-right text-slate-200">
-                        {formatVariableValue(variable, point.value)}
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </Card>
-      </div>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </Card>
     </div>
   );
 }

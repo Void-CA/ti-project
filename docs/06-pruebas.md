@@ -67,6 +67,7 @@ Archivos en `docs/06-pruebas/evidencias/`:
 
 - `01-login.png` — pantalla de acceso.
 - `02-overview.png` — resumen operativo.
+- `02b-overview-charts.png` — gráficas de las cuatro variables.
 - `03-plano.png` — plano vivo.
 - `04-historico.png` — histórico y estadísticas.
 - `05-alertas.png` — centro de alertas y runbook.

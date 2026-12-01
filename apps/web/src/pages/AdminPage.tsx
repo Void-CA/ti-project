@@ -64,41 +64,41 @@ function ThresholdRow({
   const invalidRange = minValue !== null && maxValue !== null && minValue >= maxValue;
 
   return (
-    <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
-      <div className="mb-3 flex items-center justify-between gap-3">
+    <div className="rounded-md border border-line p-3">
+      <div className="mb-3 flex items-center justify-between gap-2">
         <div>
-          <p className="text-xs font-semibold text-slate-200">{meta.label}</p>
-          <p className="label mt-0.5 text-[9px]">{meta.unit}</p>
+          <p className="text-[12px] font-medium text-ink">{meta.label}</p>
+          <p className="mt-0.5 text-[10px] text-ink-muted">{meta.unit}</p>
         </div>
-        <span className="font-mono text-[9px] text-slate-600">
-          {formatRelative(threshold.updatedAt)}
+        <span className="text-[10px] text-ink-soft">
+          Actualizado {formatRelative(threshold.updatedAt)}
         </span>
       </div>
       <div className="grid grid-cols-2 gap-2">
         <label className="block">
-          <span className="label mb-1.5 block text-[9px]">Mínimo</span>
+          <span className="mb-1 block text-[10px] text-ink-muted">Mínimo</span>
           <Input
             type="number"
             step={threshold.variable === 'POWER' ? 50 : 0.1}
             value={min}
             onChange={(event) => setMin(event.target.value)}
-            placeholder="sin mínimo"
+            placeholder="Sin mínimo"
           />
         </label>
         <label className="block">
-          <span className="label mb-1.5 block text-[9px]">Máximo</span>
+          <span className="mb-1 block text-[10px] text-ink-muted">Máximo</span>
           <Input
             type="number"
             step={threshold.variable === 'POWER' ? 50 : 0.1}
             value={max}
             onChange={(event) => setMax(event.target.value)}
-            placeholder="sin máximo"
+            placeholder="Sin máximo"
           />
         </label>
       </div>
       <div className="mt-2 grid grid-cols-[1fr_auto] items-end gap-2">
         <label className="block">
-          <span className="label mb-1.5 block text-[9px]">Severidad</span>
+          <span className="mb-1 block text-[10px] text-ink-muted">Severidad</span>
           <Select
             value={severity}
             onChange={(event) => setSeverity(event.target.value as Severity)}
@@ -126,9 +126,9 @@ function ThresholdRow({
         </Button>
       </div>
       {invalidRange ? (
-        <p className="mt-2 text-[10px] text-rose">El mínimo debe ser menor que el máximo.</p>
+        <p className="mt-2 text-[10px] text-danger">El mínimo debe ser menor que el máximo.</p>
       ) : null}
-      {error ? <p className="mt-2 text-[10px] text-rose">{error}</p> : null}
+      {error ? <p className="mt-2 text-[10px] text-danger">{error}</p> : null}
     </div>
   );
 }
@@ -148,17 +148,17 @@ export default function AdminPage() {
         <PageHeader
           eyebrow="Configuración"
           title="Administración"
-          subtitle="Esta sección solo esta disponible para el rol de administrador."
+          subtitle="Esta sección está disponible únicamente para el rol de administrador."
         />
         <Card className="mx-auto max-w-xl">
           <EmptyState
-            icon={<ShieldAlert className="h-9 w-9 text-amber/70" />}
+            icon={<ShieldAlert className="h-7 w-7 text-warn" />}
             title="Acceso restringido"
-            description="Tu rol permite consultar el panel y gestionar alertas, pero no modificar umbrales, horarios ni usuarios. Inicia sesión como administrador para continuar."
+            description="Tu rol permite consultar el panel y operar alertas, pero no modificar umbrales, horarios ni usuarios."
             action={
               <Link
                 to="/"
-                className="inline-flex h-9 items-center rounded-xl border border-white/10 bg-white/[0.04] px-4 text-xs font-semibold text-slate-200 hover:bg-white/[0.08]"
+                className="inline-flex h-9 items-center rounded-md border border-line bg-surface px-3 text-[12px] font-medium text-ink hover:bg-slate-50"
               >
                 Volver al resumen
               </Link>
@@ -174,7 +174,7 @@ export default function AdminPage() {
       <PageHeader
         eyebrow="Configuración y auditoría"
         title="Administración"
-        subtitle="Ajusta los umbrales operativos, revisa el horario autorizado y audita las acciones del equipo."
+        subtitle="Ajusta los umbrales operativos, revisa el horario autorizado y consulta la bitácora de acciones."
         actions={
           <Button
             variant="secondary"
@@ -196,22 +196,17 @@ export default function AdminPage() {
         <CardHeader
           title="Umbrales de alerta"
           subtitle="Los cambios se aplican a las próximas lecturas y quedan registrados en la auditoría."
-          action={
-            <span className="rounded-full border border-mint/20 bg-mint/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-mint">
-              Configuración activa
-            </span>
-          }
         />
         {thresholds.isLoading ? (
           <div className="grid gap-3 p-4 lg:grid-cols-2">
-            <Skeleton className="h-48" />
-            <Skeleton className="h-48" />
-            <Skeleton className="h-48" />
-            <Skeleton className="h-48" />
+            <Skeleton className="h-40" />
+            <Skeleton className="h-40" />
+            <Skeleton className="h-40" />
+            <Skeleton className="h-40" />
           </div>
         ) : thresholds.isError ? (
           <EmptyState
-            icon={<AlertTriangle className="h-8 w-8" />}
+            icon={<AlertTriangle className="h-7 w-7" />}
             title="No se pudieron cargar los umbrales"
             description="Verifica la conexión con la API y vuelve a intentarlo."
           />
@@ -248,36 +243,30 @@ export default function AdminPage() {
               <Skeleton className="h-48" />
             </div>
           ) : (
-            <div className="overflow-auto">
-              <table className="w-full text-left text-[11px]">
+            <div className="overflow-x-auto">
+              <table className="table-base">
                 <thead>
-                  <tr className="border-b border-white/[0.06] text-slate-500">
-                    <th className="px-4 py-2 font-medium">Día</th>
-                    <th className="px-4 py-2 font-medium">Apertura</th>
-                    <th className="px-4 py-2 font-medium">Cierre</th>
-                    <th className="px-4 py-2 text-right font-medium">Aforo</th>
+                  <tr>
+                    <th>Día</th>
+                    <th>Apertura</th>
+                    <th>Cierre</th>
+                    <th className="text-right">Aforo</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.04]">
+                <tbody>
                   {(schedules.data ?? []).map((schedule) => (
-                    <tr key={schedule.id} className="hover:bg-white/[0.02]">
-                      <td className="px-4 py-2 text-slate-300">{dayLabel(schedule.dayOfWeek)}</td>
-                      <td className="mono px-4 py-2 text-slate-400">
-                        {formatMinutes(schedule.startMinute)}
-                      </td>
-                      <td className="mono px-4 py-2 text-slate-400">
-                        {formatMinutes(schedule.endMinute)}
-                      </td>
-                      <td className="mono px-4 py-2 text-right text-slate-300">
-                        {schedule.capacity}
-                      </td>
+                    <tr key={schedule.id}>
+                      <td>{dayLabel(schedule.dayOfWeek)}</td>
+                      <td className="mono">{formatMinutes(schedule.startMinute)}</td>
+                      <td className="mono">{formatMinutes(schedule.endMinute)}</td>
+                      <td className="mono text-right">{schedule.capacity}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-              <div className="border-t border-white/[0.04] px-4 py-2 text-[10px] text-slate-500">
+              <p className="border-t border-line px-3 py-2 text-[10px] text-ink-soft">
                 Domingo: cerrado · sin ventana de ocupación.
-              </div>
+              </p>
             </div>
           )}
         </Card>
@@ -285,38 +274,38 @@ export default function AdminPage() {
         <Card>
           <CardHeader
             title="Usuarios y roles"
-            subtitle="Cuentas de demostración sembradas en la base."
+            subtitle="Cuentas de demostración registradas en la base."
           />
           {users.isLoading ? (
             <div className="p-4">
               <Skeleton className="h-48" />
             </div>
           ) : (
-            <div className="overflow-auto">
-              <table className="w-full text-left text-[11px]">
+            <div className="overflow-x-auto">
+              <table className="table-base">
                 <thead>
-                  <tr className="border-b border-white/[0.06] text-slate-500">
-                    <th className="px-4 py-2 font-medium">Usuario</th>
-                    <th className="px-4 py-2 font-medium">Rol</th>
-                    <th className="px-4 py-2 text-right font-medium">Estado</th>
+                  <tr>
+                    <th>Usuario</th>
+                    <th>Rol</th>
+                    <th className="text-right">Estado</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.04]">
+                <tbody>
                   {(users.data ?? []).map((user) => (
-                    <tr key={user.id} className="hover:bg-white/[0.02]">
-                      <td className="px-4 py-2">
-                        <span className="block text-slate-300">{user.name}</span>
-                        <span className="block font-mono text-[10px] text-slate-600">
+                    <tr key={user.id}>
+                      <td>
+                        <span className="block font-medium text-ink">{user.name}</span>
+                        <span className="block font-mono text-[10px] text-ink-soft">
                           {user.email}
                         </span>
                       </td>
-                      <td className="px-4 py-2 text-slate-400">{roleLabel(user.role)}</td>
-                      <td className="px-4 py-2 text-right">
+                      <td className="text-ink-muted">{roleLabel(user.role)}</td>
+                      <td className="text-right">
                         <span
                           className={
                             user.isActive
-                              ? 'rounded-full border border-mint/20 bg-mint/10 px-2 py-0.5 text-[9px] font-semibold uppercase text-mint'
-                              : 'rounded-full border border-slate-600/30 bg-slate-600/10 px-2 py-0.5 text-[9px] font-semibold uppercase text-slate-400'
+                              ? 'rounded border border-ok-border bg-ok-bg px-1.5 py-0.5 text-[10px] font-medium text-ok'
+                              : 'rounded border border-line bg-slate-50 px-1.5 py-0.5 text-[10px] font-medium text-ink-muted'
                           }
                         >
                           {user.isActive ? 'Activo' : 'Inactivo'}
@@ -328,6 +317,10 @@ export default function AdminPage() {
               </table>
             </div>
           )}
+          <p className="border-t border-line px-3 py-2 text-[10px] text-ink-soft">
+            Los usuarios se crean desde el seed; el alta y edición de usuarios no forman parte de
+            esta versión.
+          </p>
         </Card>
       </div>
 
@@ -341,36 +334,36 @@ export default function AdminPage() {
             <Skeleton className="h-56" />
           </div>
         ) : (
-          <div className="max-h-[420px] overflow-auto scrollbar-thin">
-            <table className="w-full text-left text-[11px]">
-              <thead className="sticky top-0 bg-ink-900/95">
-                <tr className="border-b border-white/[0.06] text-slate-500">
-                  <th className="px-4 py-2 font-medium">Fecha</th>
-                  <th className="px-4 py-2 font-medium">Acción</th>
-                  <th className="px-4 py-2 font-medium">Entidad</th>
-                  <th className="px-4 py-2 font-medium">Usuario</th>
+          <div className="max-h-[420px] overflow-auto">
+            <table className="table-base">
+              <thead className="sticky top-0 bg-slate-50">
+                <tr>
+                  <th>Fecha</th>
+                  <th>Acción</th>
+                  <th>Entidad</th>
+                  <th>Usuario</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.04]">
+              <tbody>
                 {(audit.data ?? []).map((entry) => (
-                  <tr key={entry.id} className="hover:bg-white/[0.02]">
-                    <td className="whitespace-nowrap px-4 py-2 text-slate-400">
+                  <tr key={entry.id}>
+                    <td className="whitespace-nowrap text-ink-muted">
                       {formatDateTime(entry.createdAt)}
                     </td>
-                    <td className="px-4 py-2">
-                      <span className="rounded-md border border-accent/15 bg-accent/5 px-1.5 py-0.5 font-mono text-[10px] text-accent">
+                    <td>
+                      <span className="rounded border border-line bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] text-ink">
                         {entry.action}
                       </span>
                     </td>
-                    <td className="px-4 py-2 text-slate-500">
+                    <td className="text-ink-muted">
                       {entry.entity}
                       {entry.entityId ? (
-                        <span className="ml-1 font-mono text-[9px] text-slate-600">
+                        <span className="ml-1 font-mono text-[9px] text-ink-soft">
                           {entry.entityId.slice(0, 8)}
                         </span>
                       ) : null}
                     </td>
-                    <td className="px-4 py-2 text-slate-400">{entry.user?.name ?? 'Sistema'}</td>
+                    <td className="text-ink-muted">{entry.user?.name ?? 'Sistema'}</td>
                   </tr>
                 ))}
               </tbody>

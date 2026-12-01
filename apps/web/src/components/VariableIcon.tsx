@@ -10,13 +10,13 @@ const ICONS = {
 } as const;
 
 export const VARIABLE_COLORS: Record<Variable, string> = {
-  TEMPERATURE: '#fb923c',
-  HUMIDITY: '#38bdf8',
-  OCCUPANCY: '#a78bfa',
-  POWER: '#fbbf24',
+  TEMPERATURE: '#b45309',
+  HUMIDITY: '#0e7490',
+  OCCUPANCY: '#6d28d9',
+  POWER: '#1f4e79',
 };
 
 export function VariableIcon({ variable, className }: { variable: Variable; className?: string }) {
   const Icon = ICONS[variable];
-  return <Icon className={cn('h-5 w-5', className)} />;
+  return <Icon className={cn('h-4 w-4', className)} />;
 }

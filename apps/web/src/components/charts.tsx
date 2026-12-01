@@ -1,11 +1,15 @@
-import type { ReadingPoint, Variable, VariableSummary } from '@ciberlab/contracts';
+import {
+  VARIABLE_META,
+  type ReadingPoint,
+  type Variable,
+  type VariableSummary,
+} from '@ciberlab/contracts';
 import {
   Area,
   AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
-  ComposedChart,
   Line,
   LineChart,
   ResponsiveContainer,
@@ -15,16 +19,17 @@ import {
   type TooltipProps,
 } from 'recharts';
 import { chartDayTime, chartTime, formatNumber } from '@/lib/format';
+import { VARIABLE_COLORS } from './VariableIcon';
 
 const axisTick = { fill: '#64748b', fontSize: 11 };
-const gridStroke = 'rgba(148, 163, 184, 0.08)';
+const gridStroke = '#e2e8f0';
 const tooltipStyle = {
-  backgroundColor: '#0a111d',
-  border: '1px solid rgba(255,255,255,0.08)',
-  borderRadius: 12,
+  backgroundColor: '#ffffff',
+  border: '1px solid #d7dee6',
+  borderRadius: 6,
   fontSize: 12,
-  color: '#e2e8f0',
-  boxShadow: '0 20px 50px -20px rgba(0,0,0,0.9)',
+  color: '#1f2937',
+  boxShadow: '0 4px 12px rgba(15, 23, 42, 0.08)',
 };
 
 function SeriesTooltip({
@@ -38,77 +43,54 @@ function SeriesTooltip({
   const value = Number(payload[0]?.value ?? 0);
 
   return (
-    <div style={tooltipStyle} className="px-3 py-2">
-      <p className="mb-1 text-[10px] uppercase tracking-wider text-slate-500">{String(label)}</p>
-      <p className="font-mono text-sm text-white">
-        {formatNumber(value, decimals)} <span className="text-slate-400">{unit}</span>
+    <div style={tooltipStyle} className="px-2.5 py-2">
+      <p className="mb-1 text-[10px] text-ink-muted">{chartDayTime(String(label))}</p>
+      <p className="mono text-[13px] text-ink-strong">
+        {formatNumber(value, decimals)} <span className="text-ink-muted">{unit}</span>
       </p>
     </div>
   );
 }
 
-function ClimateTooltip({ active, payload, label }: TooltipProps<number, string>) {
-  if (!active || !payload?.length) return null;
+function domainFor(variable: Variable, values: number[]): [number, number] {
+  const min = Math.min(...values);
+  const max = Math.max(...values);
 
-  return (
-    <div style={tooltipStyle} className="px-3 py-2">
-      <p className="mb-2 text-[10px] uppercase tracking-wider text-slate-500">{String(label)}</p>
-      <div className="space-y-1">
-        {payload.map((entry) => (
-          <div key={String(entry.dataKey)} className="flex items-center justify-between gap-6">
-            <span className="flex items-center gap-2 text-xs text-slate-400">
-              <span
-                className="h-2 w-2 rounded-full"
-                style={{ backgroundColor: entry.color ?? '#94a3b8' }}
-              />
-              {entry.dataKey === 'temperature' ? 'Temperatura' : 'Humedad'}
-            </span>
-            <span className="font-mono text-xs text-white">
-              {formatNumber(Number(entry.value), 1)}
-              {entry.dataKey === 'temperature' ? ' \u00b0C' : ' %'}
-            </span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
+  if (variable === 'POWER') {
+    const step = max <= 1000 ? 200 : 1000;
+    return [0, Math.max(step, Math.ceil(max / step) * step)];
+  }
+  if (variable === 'HUMIDITY') {
+    return [Math.max(0, Math.floor(min - 5)), Math.min(100, Math.ceil(max + 5))];
+  }
+  if (variable === 'OCCUPANCY') {
+    return [0, Math.max(5, Math.ceil(max / 5) * 5)];
+  }
+  return [Math.floor(min - 1), Math.ceil(max + 1)];
 }
 
-function mergeClimate(temperature: VariableSummary, humidity: VariableSummary) {
-  const map = new Map<string, { ts: string; temperature?: number; humidity?: number }>();
-
-  for (const point of temperature.series) {
-    map.set(point.ts, { ts: point.ts, temperature: point.value });
-  }
-  for (const point of humidity.series) {
-    const current = map.get(point.ts) ?? { ts: point.ts };
-    current.humidity = point.value;
-    map.set(point.ts, current);
-  }
-
-  return [...map.values()].sort((a, b) => new Date(a.ts).getTime() - new Date(b.ts).getTime());
+function chartData(points: ReadingPoint[]) {
+  return points.map((point) => ({ ts: point.ts, value: point.value }));
 }
 
 export function MiniSparkline({
   data,
-  color = '#22d3ee',
+  color = '#1f4e79',
 }: {
   data: ReadingPoint[];
   color?: string;
 }) {
-  if (data.length < 2) {
-    return <div className="h-11" />;
-  }
+  if (data.length < 2) return <div className="h-8" />;
 
   return (
-    <div className="h-11 w-full">
+    <div className="h-8 w-full">
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={data}>
           <Line
             type="monotone"
             dataKey="value"
             stroke={color}
-            strokeWidth={2}
+            strokeWidth={1.5}
             dot={false}
             isAnimationActive={false}
           />
@@ -118,30 +100,64 @@ export function MiniSparkline({
   );
 }
 
-export function ClimateChart({
-  temperature,
-  humidity,
+export function VariableChart({
+  summary,
+  height = 220,
 }: {
-  temperature: VariableSummary;
-  humidity: VariableSummary;
+  summary: VariableSummary;
+  height?: number;
 }) {
-  const data = mergeClimate(temperature, humidity);
-  const temperatureValues = data
-    .map((point) => point.temperature)
-    .filter((value): value is number => typeof value === 'number');
-  const tempMin = temperatureValues.length ? Math.floor(Math.min(...temperatureValues) - 1) : 15;
-  const tempMax = temperatureValues.length ? Math.ceil(Math.max(...temperatureValues) + 1) : 35;
+  const meta = VARIABLE_META[summary.variable];
+  const color = VARIABLE_COLORS[summary.variable];
+  const values = summary.series.map((point) => point.value);
+  const domain = values.length > 0 ? domainFor(summary.variable, values) : [0, 1];
+  const data = chartData(summary.series);
+
+  if (data.length < 2) {
+    return (
+      <div
+        className="flex items-center justify-center text-[12px] text-ink-soft"
+        style={{ height }}
+      >
+        Sin datos suficientes
+      </div>
+    );
+  }
+
+  if (summary.variable === 'OCCUPANCY') {
+    return (
+      <div style={{ height }} className="w-full">
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+            <CartesianGrid stroke={gridStroke} vertical={false} />
+            <XAxis
+              dataKey="ts"
+              tickFormatter={(value: string) => chartTime(value)}
+              tick={axisTick}
+              axisLine={false}
+              tickLine={false}
+              minTickGap={28}
+            />
+            <YAxis
+              domain={domain as [number, number]}
+              tickCount={5}
+              tick={axisTick}
+              axisLine={false}
+              tickLine={false}
+              width={40}
+            />
+            <Tooltip content={<SeriesTooltip unit={meta.unit} decimals={0} />} />
+            <Bar dataKey="value" fill={color} radius={[2, 2, 0, 0]} isAnimationActive={false} />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+    );
+  }
 
   return (
-    <div className="h-[280px] w-full">
+    <div style={{ height }} className="w-full">
       <ResponsiveContainer width="100%" height="100%">
-        <ComposedChart data={data} margin={{ top: 12, right: 8, left: 0, bottom: 0 }}>
-          <defs>
-            <linearGradient id="tempFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#fb923c" stopOpacity={0.32} />
-              <stop offset="100%" stopColor="#fb923c" stopOpacity={0.02} />
-            </linearGradient>
-          </defs>
+        <AreaChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
           <CartesianGrid stroke={gridStroke} vertical={false} />
           <XAxis
             dataKey="ts"
@@ -152,84 +168,21 @@ export function ClimateChart({
             minTickGap={28}
           />
           <YAxis
-            yAxisId="temp"
-            domain={[tempMin, tempMax]}
+            domain={domain as [number, number]}
             tickCount={5}
             tick={axisTick}
             axisLine={false}
             tickLine={false}
-            width={42}
+            width={48}
           />
-          <YAxis
-            yAxisId="hum"
-            orientation="right"
-            domain={[0, 100]}
-            tick={axisTick}
-            axisLine={false}
-            tickLine={false}
-            width={36}
-          />
-          <Tooltip content={<ClimateTooltip />} />
-          <Area
-            yAxisId="temp"
-            type="monotone"
-            dataKey="temperature"
-            stroke="#fb923c"
-            strokeWidth={2}
-            fill="url(#tempFill)"
-            dot={false}
-            isAnimationActive={false}
-          />
-          <Line
-            yAxisId="hum"
-            type="monotone"
-            dataKey="humidity"
-            stroke="#38bdf8"
-            strokeWidth={1.8}
-            strokeDasharray="4 4"
-            dot={false}
-            isAnimationActive={false}
-          />
-        </ComposedChart>
-      </ResponsiveContainer>
-    </div>
-  );
-}
-
-export function PowerChart({ summary }: { summary: VariableSummary }) {
-  return (
-    <div className="h-[240px] w-full">
-      <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={summary.series} margin={{ top: 12, right: 8, left: 0, bottom: 0 }}>
-          <defs>
-            <linearGradient id="powerFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#fbbf24" stopOpacity={0.3} />
-              <stop offset="100%" stopColor="#fbbf24" stopOpacity={0.02} />
-            </linearGradient>
-          </defs>
-          <CartesianGrid stroke={gridStroke} vertical={false} />
-          <XAxis
-            dataKey="ts"
-            tickFormatter={(value: string) => chartTime(value)}
-            tick={axisTick}
-            axisLine={false}
-            tickLine={false}
-            minTickGap={28}
-          />
-          <YAxis
-            tick={axisTick}
-            axisLine={false}
-            tickLine={false}
-            width={46}
-            tickFormatter={(value: number) => `${Math.round(value / 1000)}k`}
-          />
-          <Tooltip content={<SeriesTooltip unit="W" decimals={0} />} />
+          <Tooltip content={<SeriesTooltip unit={meta.unit} decimals={meta.decimals} />} />
           <Area
             type="monotone"
             dataKey="value"
-            stroke="#fbbf24"
-            strokeWidth={2}
-            fill="url(#powerFill)"
+            stroke={color}
+            strokeWidth={1.8}
+            fill={color}
+            fillOpacity={0.08}
             dot={false}
             isAnimationActive={false}
           />
@@ -239,70 +192,31 @@ export function PowerChart({ summary }: { summary: VariableSummary }) {
   );
 }
 
-export function OccupancyChart({ summary }: { summary: VariableSummary }) {
-  return (
-    <div className="h-[240px] w-full">
-      <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={summary.series} margin={{ top: 12, right: 8, left: 0, bottom: 0 }}>
-          <CartesianGrid stroke={gridStroke} vertical={false} />
-          <XAxis
-            dataKey="ts"
-            tickFormatter={(value: string) => chartTime(value)}
-            tick={axisTick}
-            axisLine={false}
-            tickLine={false}
-            minTickGap={28}
-          />
-          <YAxis tick={axisTick} axisLine={false} tickLine={false} width={36} />
-          <Tooltip content={<SeriesTooltip unit="personas" decimals={0} />} />
-          <Bar dataKey="value" fill="#a78bfa" radius={[4, 4, 0, 0]} isAnimationActive={false} />
-        </BarChart>
-      </ResponsiveContainer>
-    </div>
-  );
-}
-
 export function HistoryChart({ variable, points }: { variable: Variable; points: ReadingPoint[] }) {
   if (points.length < 2) {
     return (
-      <div className="flex h-[300px] items-center justify-center text-xs text-slate-500">
+      <div className="flex h-[340px] items-center justify-center text-[12px] text-ink-soft">
         Sin datos suficientes para graficar
       </div>
     );
   }
 
+  const meta = VARIABLE_META[variable];
+  const color = VARIABLE_COLORS[variable];
+  const values = points.map((point) => point.value);
+  const domain = domainFor(variable, values);
+  const data = chartData(points);
   const spanHours =
     (new Date(points[points.length - 1].ts).getTime() - new Date(points[0].ts).getTime()) /
     3_600_000;
   const tickFormatter = (value: string) =>
     spanHours > 30 ? chartDayTime(value) : chartTime(value);
 
-  const unit =
-    variable === 'TEMPERATURE'
-      ? '\u00b0C'
-      : variable === 'HUMIDITY'
-        ? '%'
-        : variable === 'OCCUPANCY'
-          ? 'personas'
-          : 'W';
-
-  const values = points.map((point) => point.value);
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  const yDomain: [number, number] =
-    variable === 'POWER'
-      ? [0, Math.max(1, Math.ceil(max * 1.1))]
-      : variable === 'HUMIDITY'
-        ? [Math.max(0, Math.floor(min - 5)), Math.min(100, Math.ceil(max + 5))]
-        : variable === 'OCCUPANCY'
-          ? [0, Math.max(1, Math.ceil(max + 1))]
-          : [Math.floor(min - 1), Math.ceil(max + 1)];
-
   if (variable === 'OCCUPANCY') {
     return (
-      <div className="h-[320px] w-full">
+      <div className="h-[340px] w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={points} margin={{ top: 12, right: 8, left: 0, bottom: 0 }}>
+          <BarChart data={data} margin={{ top: 12, right: 12, left: 4, bottom: 28 }}>
             <CartesianGrid stroke={gridStroke} vertical={false} />
             <XAxis
               dataKey="ts"
@@ -310,18 +224,32 @@ export function HistoryChart({ variable, points }: { variable: Variable; points:
               tick={axisTick}
               axisLine={false}
               tickLine={false}
-              minTickGap={32}
+              minTickGap={36}
+              height={44}
+              label={{
+                value: 'Fecha y hora',
+                position: 'insideBottom',
+                offset: -12,
+                style: { fill: '#64748b', fontSize: 11 },
+              }}
             />
             <YAxis
-              domain={yDomain}
+              domain={domain as [number, number]}
               tickCount={5}
               tick={axisTick}
               axisLine={false}
               tickLine={false}
-              width={40}
+              width={44}
+              label={{
+                value: 'Personas',
+                angle: -90,
+                position: 'insideLeft',
+                offset: 10,
+                style: { fill: '#64748b', fontSize: 11 },
+              }}
             />
-            <Tooltip content={<SeriesTooltip unit={unit} decimals={0} />} />
-            <Bar dataKey="value" fill="#a78bfa" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+            <Tooltip content={<SeriesTooltip unit={meta.unit} decimals={0} />} />
+            <Bar dataKey="value" fill={color} radius={[2, 2, 0, 0]} isAnimationActive={false} />
           </BarChart>
         </ResponsiveContainer>
       </div>
@@ -329,15 +257,9 @@ export function HistoryChart({ variable, points }: { variable: Variable; points:
   }
 
   return (
-    <div className="h-[320px] w-full">
+    <div className="h-[340px] w-full">
       <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={points} margin={{ top: 12, right: 8, left: 0, bottom: 0 }}>
-          <defs>
-            <linearGradient id="historyFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#22d3ee" stopOpacity={0.28} />
-              <stop offset="100%" stopColor="#22d3ee" stopOpacity={0.01} />
-            </linearGradient>
-          </defs>
+        <AreaChart data={data} margin={{ top: 12, right: 12, left: 4, bottom: 28 }}>
           <CartesianGrid stroke={gridStroke} vertical={false} />
           <XAxis
             dataKey="ts"
@@ -345,28 +267,38 @@ export function HistoryChart({ variable, points }: { variable: Variable; points:
             tick={axisTick}
             axisLine={false}
             tickLine={false}
-            minTickGap={32}
+            minTickGap={36}
+            height={44}
+            label={{
+              value: 'Fecha y hora',
+              position: 'insideBottom',
+              offset: -12,
+              style: { fill: '#64748b', fontSize: 11 },
+            }}
           />
           <YAxis
-            domain={yDomain}
+            domain={domain}
             tickCount={5}
             tick={axisTick}
             axisLine={false}
             tickLine={false}
-            width={44}
-            tickFormatter={(value: number) =>
-              variable === 'POWER' ? `${Math.round(value / 1000)}k` : String(value)
-            }
+            width={52}
+            label={{
+              value: meta.unit,
+              angle: -90,
+              position: 'insideLeft',
+              offset: 10,
+              style: { fill: '#64748b', fontSize: 11 },
+            }}
           />
-          <Tooltip
-            content={<SeriesTooltip unit={unit} decimals={variable === 'POWER' ? 0 : 1} />}
-          />
+          <Tooltip content={<SeriesTooltip unit={meta.unit} decimals={meta.decimals} />} />
           <Area
             type="monotone"
             dataKey="value"
-            stroke="#22d3ee"
-            strokeWidth={2}
-            fill="url(#historyFill)"
+            stroke={color}
+            strokeWidth={1.8}
+            fill={color}
+            fillOpacity={0.08}
             dot={false}
             isAnimationActive={false}
           />

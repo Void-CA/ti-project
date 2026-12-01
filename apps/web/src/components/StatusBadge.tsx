@@ -14,7 +14,7 @@ export function StatusBadge({ status, className }: { status: Status; className?:
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide',
+        'inline-flex items-center gap-1.5 rounded border px-1.5 py-0.5 text-[11px] font-medium',
         statusBadgeClass(status),
         className,
       )}
@@ -29,7 +29,7 @@ export function SeverityBadge({ severity, className }: { severity: Severity; cla
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide',
+        'inline-flex items-center gap-1.5 rounded border px-1.5 py-0.5 text-[11px] font-medium',
         severityBadgeClass(severity),
         className,
       )}
@@ -50,22 +50,13 @@ export function AlertStatusBadge({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide',
+        'inline-flex items-center gap-1.5 rounded border px-1.5 py-0.5 text-[11px] font-medium',
         alertStatusClass(status),
         className,
       )}
     >
       <span className={cn('h-1.5 w-1.5 rounded-full', alertStatusDotClass(status))} />
       {alertStatusLabel(status)}
-    </span>
-  );
-}
-
-export function LiveDot({ className }: { className?: string }) {
-  return (
-    <span className={cn('relative flex h-2 w-2', className)}>
-      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-mint opacity-60" />
-      <span className="relative inline-flex h-2 w-2 rounded-full bg-mint" />
     </span>
   );
 }

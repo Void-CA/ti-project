@@ -59,6 +59,19 @@ flowchart LR
 | Cookie HttpOnly + JWT    | Token en localStorage  | Evita exposicion a XSS; sesión de 8 h                                                  |
 | Plano SVG propio         | Gemelo 3D              | Impacto visual alto con bajo costo y sin dependencias pesadas                          |
 
+## Diseño de la interfaz
+
+La interfaz se planteó como un **panel de control industrial/académico**, no como una aplicación de consumo:
+
+- Tema claro con fondo neutro y alto contraste; sin gradientes, animaciones, brillos ni “modo oscuro”.
+- Tipografía Inter para texto y monoespaciada para valores; jerarquía sobria y tamaños contenidos.
+- Tablas densas y legibles para variables, alertas y ubicaciones; el color se usa solo para estados anómalos y siempre acompañado de texto.
+- Plano esquemático con muros, zonas, puestos y tarjetas de sensor rotuladas; no se depende de puntos brillantes ni de hover.
+- Alertas como bitácora: severidad, regla, ubicación, valor, estado y acciones; el detalle y el runbook se expanden en la misma fila.
+- Sin indicadores “en vivo” redundantes; se muestra una marca discreta de “Datos simulados” y la hora de actualización.
+
+Esta decisión responde al carácter académico y a la orientación industrial del proyecto: prioriza interpretación, trazabilidad y lectura rápida sobre efectos visuales.
+
 ## Interfaces
 
 - `POST /api/ingest` — lote de lecturas; header `x-ingest-key`.

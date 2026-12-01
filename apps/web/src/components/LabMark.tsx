@@ -1,28 +1,29 @@
-export function LabMark({ className = 'h-10 w-10' }: { className?: string }) {
+export function LabMark({
+  className = 'h-9 w-9',
+  inverted = false,
+}: {
+  className?: string;
+  inverted?: boolean;
+}) {
+  const background = inverted ? '#ffffff' : '#1f4e79';
+  const stroke = inverted ? '#1f4e79' : '#ffffff';
+
   return (
     <svg
-      viewBox="0 0 64 64"
+      viewBox="0 0 40 40"
       fill="none"
       className={className}
       role="img"
       aria-label="CiberLab Vital"
     >
-      <defs>
-        <linearGradient id="labmark-stroke" x1="14" y1="12" x2="52" y2="52">
-          <stop stopColor="#67E8F9" />
-          <stop offset="1" stopColor="#22D3EE" />
-        </linearGradient>
-      </defs>
-      <rect width="64" height="64" rx="16" fill="#071019" stroke="#164E63" />
+      <rect width="40" height="40" rx="6" fill={background} />
       <path
-        d="M17 23h10l5 10 5-21 5 31 3-20h4"
-        stroke="url(#labmark-stroke)"
-        strokeWidth="3"
+        d="M9 14h6l3 6 3-12 3 18 2-12h5"
+        stroke={stroke}
+        strokeWidth="2.2"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <circle cx="17" cy="23" r="2.6" fill="#67E8F9" />
-      <circle cx="49" cy="23" r="2.6" fill="#67E8F9" />
     </svg>
   );
 }

@@ -1,15 +1,6 @@
 import type { AlertDto, AlertStatus, Severity } from '@ciberlab/contracts';
-import {
-  AlertTriangle,
-  Bell,
-  CheckCircle2,
-  Clock,
-  Filter,
-  Play,
-  ShieldAlert,
-  UserCheck,
-} from 'lucide-react';
-import { useState } from 'react';
+import { CheckCircle2, ChevronDown, ChevronUp, RefreshCw } from 'lucide-react';
+import { Fragment, useState } from 'react';
 import { AlertStatusBadge, SeverityBadge } from '@/components/StatusBadge';
 import {
   Button,
@@ -23,15 +14,14 @@ import {
 } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import {
-  formatDateTime,
   formatNumber,
   formatRelative,
+  formatTableDate,
   formatVariableValue,
   ruleRunbook,
   ruleTitle,
-  statusDotClass,
 } from '@/lib/format';
-import { useAlertAction, useAlerts, useMe, useSummary } from '@/lib/queries';
+import { useAlertAction, useAlerts, useMe } from '@/lib/queries';
 
 const STATUS_FILTERS: Array<{ value: AlertStatus | 'ALL'; label: string }> = [
   { value: 'ALL', label: 'Todas' },
@@ -40,9 +30,9 @@ const STATUS_FILTERS: Array<{ value: AlertStatus | 'ALL'; label: string }> = [
   { value: 'RESOLVED', label: 'Resueltas' },
 ];
 
-const SEVERITIES: Severity[] = ['WARNING', 'CRITICAL', 'INFO'];
+const SEVERITIES: Severity[] = ['CRITICAL', 'WARNING', 'INFO'];
 
-function thresholdLabel(alert: AlertDto): string {
+function conditionLabel(alert: AlertDto): string {
   if (alert.ruleCode === 'OCC_SCHEDULE') return 'Fuera del horario autorizado';
   if (alert.ruleCode === 'OCC_CAPACITY') return 'Aforo máximo excedido';
 
@@ -60,21 +50,20 @@ function thresholdLabel(alert: AlertDto): string {
 
 export default function AlertsPage() {
   const me = useMe();
-  const summary = useSummary();
   const [status, setStatus] = useState<AlertStatus | 'ALL'>('ALL');
   const [severity, setSeverity] = useState<Severity | ''>('');
-  const alerts = useAlerts(status, severity || undefined);
-  const action = useAlertAction();
+  const [expandedId, setExpandedId] = useState<string | null>(null);
   const [selected, setSelected] = useState<{ alert: AlertDto; action: 'ack' | 'resolve' } | null>(
     null,
   );
   const [note, setNote] = useState('');
+  const alerts = useAlerts(status, severity || undefined);
+  const action = useAlertAction();
 
   const canAct = me.data?.user.role === 'ADMIN' || me.data?.user.role === 'COORDINATOR';
   const rows = alerts.data ?? [];
   const openCount = rows.filter((alert) => alert.status === 'OPEN').length;
   const acknowledgedCount = rows.filter((alert) => alert.status === 'ACKNOWLEDGED').length;
-  const criticalCount = rows.filter((alert) => alert.severity === 'CRITICAL').length;
 
   const closeModal = () => {
     setSelected(null);
@@ -89,82 +78,54 @@ export default function AlertsPage() {
         id: selected.alert.id,
         input: { action: selected.action, ...(note.trim() ? { note: note.trim() } : {}) },
       },
-      {
-        onSuccess: () => closeModal(),
-      },
+      { onSuccess: () => closeModal() },
     );
   };
 
   return (
     <div>
       <PageHeader
-        eyebrow="Gestion operativa"
-        title="Centro de alertas"
-        subtitle="Cada alerta incluye el valor detectado, el umbral y un runbook de acciones recomendadas para el responsable del laboratorio."
+        eyebrow="Operación"
+        title="Alertas"
+        subtitle="Incidentes generados por el motor de reglas. Cada alerta conserva el valor detectado, el umbral y las acciones recomendadas."
         actions={
-          <div className="flex items-center gap-2 rounded-full border border-rose/20 bg-rose/5 px-3 py-1.5">
-            <Bell className="h-3.5 w-3.5 text-rose" />
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-rose">
-              {summary.data?.activeAlerts ?? openCount} activas
-            </span>
-          </div>
+          <Button variant="secondary" size="sm" onClick={() => void alerts.refetch()}>
+            <RefreshCw className="h-3.5 w-3.5" />
+            Actualizar
+          </Button>
         }
       />
 
-      <div className="mb-4 grid gap-3 sm:grid-cols-3">
-        <div className="panel flex items-center gap-3 px-4 py-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-rose/20 bg-rose/10 text-rose">
-            <ShieldAlert className="h-4 w-4" />
-          </div>
-          <div>
-            <p className="label text-[9px]">Abiertas</p>
-            <p className="mono text-lg text-white">{openCount}</p>
-          </div>
-        </div>
-        <div className="panel flex items-center gap-3 px-4 py-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-amber/20 bg-amber/10 text-amber">
-            <Clock className="h-4 w-4" />
-          </div>
-          <div>
-            <p className="label text-[9px]">Reconocidas</p>
-            <p className="mono text-lg text-white">{acknowledgedCount}</p>
-          </div>
-        </div>
-        <div className="panel flex items-center gap-3 px-4 py-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-rose/20 bg-rose/10 text-rose">
-            <AlertTriangle className="h-4 w-4" />
-          </div>
-          <div>
-            <p className="label text-[9px]">Críticas en vista</p>
-            <p className="mono text-lg text-white">{criticalCount}</p>
-          </div>
-        </div>
+      <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-ink-muted">
+        <span>{openCount} abiertas</span>
+        <span className="text-ink-soft">|</span>
+        <span>{acknowledgedCount} reconocidas</span>
+        <span className="text-ink-soft">|</span>
+        <span>{rows.length} resultados en la vista</span>
+        <span className="text-ink-soft">|</span>
+        <span>Evaluación: 3 lecturas consecutivas</span>
       </div>
 
       <Card className="mb-4">
-        <div className="flex flex-wrap items-center gap-3 p-4">
-          <div className="flex items-center gap-2 text-slate-500">
-            <Filter className="h-3.5 w-3.5" />
-            <span className="label">Filtros</span>
-          </div>
-          <div className="flex flex-wrap gap-1 rounded-xl border border-white/10 bg-ink-950/70 p-1">
+        <div className="flex flex-wrap items-center gap-3 p-3">
+          <div className="flex flex-wrap gap-1 rounded-md border border-line bg-surface p-0.5">
             {STATUS_FILTERS.map((filter) => (
               <button
                 key={filter.value}
                 type="button"
                 onClick={() => setStatus(filter.value)}
                 className={cn(
-                  'focus-ring rounded-lg px-3 py-1.5 text-[11px] font-semibold transition',
+                  'focus-ring rounded px-2.5 py-1.5 text-[11px] font-medium transition',
                   status === filter.value
-                    ? 'bg-accent/15 text-accent'
-                    : 'text-slate-500 hover:text-slate-200',
+                    ? 'bg-brand text-white'
+                    : 'text-ink-muted hover:bg-slate-50 hover:text-ink',
                 )}
               >
                 {filter.label}
               </button>
             ))}
           </div>
-          <div className="w-44">
+          <div className="w-48">
             <Select
               value={severity}
               onChange={(event) => setSeverity(event.target.value as Severity | '')}
@@ -181,143 +142,161 @@ export default function AlertsPage() {
               ))}
             </Select>
           </div>
-          <span className="ml-auto font-mono text-[10px] text-slate-500">
-            {rows.length} resultados
-          </span>
-        </div>
-        <div className="flex items-center gap-2 border-t border-white/[0.05] px-4 py-2.5 text-[10px] text-slate-500">
-          <Play className="h-3 w-3 text-accent" />
-          Para disparar una alerta en vivo:{' '}
-          <code className="mono text-accent">pnpm sim:heatwave</code> o{' '}
-          <code className="mono text-accent">pnpm sim:power</code>
         </div>
       </Card>
 
-      {alerts.isLoading ? (
-        <div className="space-y-3">
-          <Skeleton className="h-40" />
-          <Skeleton className="h-40" />
-          <Skeleton className="h-40" />
-        </div>
-      ) : rows.length === 0 ? (
-        <Card>
+      <Card>
+        <CardHeader
+          title="Bitácora de alertas"
+          subtitle="Selecciona una fila para ver el detalle y el runbook"
+        />
+        {alerts.isLoading ? (
+          <div className="space-y-2 p-4">
+            <Skeleton className="h-10" />
+            <Skeleton className="h-10" />
+            <Skeleton className="h-10" />
+          </div>
+        ) : rows.length === 0 ? (
           <EmptyState
-            icon={<CheckCircle2 className="h-9 w-9 text-mint/70" />}
+            icon={<CheckCircle2 className="h-7 w-7 text-ok" />}
             title="No hay alertas con estos filtros"
-            description="Cambia los filtros o deja que el simulador genere un evento con los escenarios de demo."
+            description="Cambia el estado o la severidad para ampliar la consulta."
           />
-        </Card>
-      ) : (
-        <div className="space-y-3">
-          {rows.map((alert) => (
-            <Card key={alert.id} className="overflow-hidden">
-              <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-start">
-                <div
-                  className={cn(
-                    'mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border',
-                    alert.severity === 'CRITICAL'
-                      ? 'border-rose/20 bg-rose/10 text-rose'
-                      : alert.severity === 'WARNING'
-                        ? 'border-amber/20 bg-amber/10 text-amber'
-                        : 'border-accent/20 bg-accent/10 text-accent',
-                  )}
-                >
-                  <AlertTriangle className="h-4 w-4" />
-                </div>
-
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-sm font-semibold text-white">
-                      {ruleTitle(alert.ruleCode)}
-                    </h3>
-                    <SeverityBadge severity={alert.severity} />
-                    <AlertStatusBadge status={alert.status} />
-                    <span className="font-mono text-[10px] text-slate-500">
-                      {alert.location.code} · {alert.location.name}
-                    </span>
-                  </div>
-
-                  <div className="mt-3 grid gap-2 text-[11px] text-slate-400 sm:grid-cols-3">
-                    <div>
-                      <span className="label block text-[9px]">Valor detectado</span>
-                      <span className="mono mt-1 block text-sm text-white">
-                        {formatVariableValue(alert.variable, alert.value)}
-                      </span>
-                    </div>
-                    <div>
-                      <span className="label block text-[9px]">Condición</span>
-                      <span className="mt-1 block">{thresholdLabel(alert)}</span>
-                    </div>
-                    <div>
-                      <span className="label block text-[9px]">Última detección</span>
-                      <span className="mt-1 block">{formatRelative(alert.lastSeenAt)}</span>
-                    </div>
-                  </div>
-
-                  <div className="mt-3 flex flex-wrap items-center gap-3 text-[10px] text-slate-600">
-                    <span className="flex items-center gap-1">
-                      <Clock className="h-3 w-3" />
-                      Inicio: {formatDateTime(alert.firstSeenAt)}
-                    </span>
-                    {alert.acknowledgedBy ? (
-                      <span className="flex items-center gap-1">
-                        <UserCheck className="h-3 w-3" />
-                        {alert.acknowledgedBy.name}
-                      </span>
-                    ) : null}
-                    {alert.notes ? (
-                      <span className="italic text-slate-500">{alert.notes}</span>
-                    ) : null}
-                  </div>
-
-                  <details className="mt-3 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2">
-                    <summary className="cursor-pointer text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-                      Runbook de acción
-                    </summary>
-                    <ul className="mt-2 space-y-1.5 text-[11px] leading-relaxed text-slate-400">
-                      {ruleRunbook(alert.ruleCode).map((step) => (
-                        <li key={step} className="flex gap-2">
-                          <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-accent/60" />
-                          {step}
-                        </li>
-                      ))}
-                    </ul>
-                  </details>
-                </div>
-
-                <div className="flex shrink-0 flex-wrap gap-2 sm:flex-col">
-                  {canAct && alert.status === 'OPEN' ? (
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      onClick={() => setSelected({ alert, action: 'ack' })}
-                    >
-                      Reconocer
-                    </Button>
-                  ) : null}
-                  {canAct && alert.status !== 'RESOLVED' ? (
-                    <Button
-                      size="sm"
-                      variant={alert.status === 'ACKNOWLEDGED' ? 'primary' : 'ghost'}
-                      onClick={() => setSelected({ alert, action: 'resolve' })}
-                    >
-                      Resolver
-                    </Button>
-                  ) : null}
-                  {!canAct ? (
-                    <span className="rounded-lg border border-white/[0.06] px-2 py-1 text-[10px] text-slate-500">
-                      Solo lectura
-                    </span>
-                  ) : null}
-                </div>
-              </div>
-              {alert.status === 'OPEN' ? (
-                <div className="h-0.5 w-full bg-gradient-to-r from-rose/70 via-rose/20 to-transparent" />
-              ) : null}
-            </Card>
-          ))}
-        </div>
-      )}
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="table-base">
+              <thead>
+                <tr>
+                  <th>Fecha y hora</th>
+                  <th>Severidad</th>
+                  <th>Regla</th>
+                  <th>Ubicación</th>
+                  <th className="text-right">Valor</th>
+                  <th>Estado</th>
+                  <th className="w-8" />
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((alert) => {
+                  const expanded = expandedId === alert.id;
+                  return (
+                    <Fragment key={alert.id}>
+                      <tr
+                        className="cursor-pointer"
+                        onClick={() => setExpandedId(expanded ? null : alert.id)}
+                      >
+                        <td className="whitespace-nowrap text-ink-muted">
+                          {formatTableDate(alert.lastSeenAt)}
+                        </td>
+                        <td>
+                          <SeverityBadge severity={alert.severity} />
+                        </td>
+                        <td>
+                          <span className="font-medium text-ink">{ruleTitle(alert.ruleCode)}</span>
+                          <span className="mt-0.5 block text-[11px] text-ink-muted">
+                            {conditionLabel(alert)}
+                          </span>
+                        </td>
+                        <td>
+                          <span className="mono">{alert.location.code}</span>
+                          <span className="mt-0.5 block text-[11px] text-ink-muted">
+                            {alert.location.name}
+                          </span>
+                        </td>
+                        <td className="mono text-right">
+                          {formatVariableValue(alert.variable, alert.value)}
+                        </td>
+                        <td>
+                          <AlertStatusBadge status={alert.status} />
+                        </td>
+                        <td className="text-right text-ink-soft">
+                          {expanded ? (
+                            <ChevronUp className="ml-auto h-4 w-4" />
+                          ) : (
+                            <ChevronDown className="ml-auto h-4 w-4" />
+                          )}
+                        </td>
+                      </tr>
+                      {expanded ? (
+                        <tr key={`${alert.id}-detail`}>
+                          <td colSpan={7} className="bg-slate-50">
+                            <div className="grid gap-4 px-1 py-3 md:grid-cols-[1.2fr_1fr]">
+                              <div>
+                                <p className="text-[11px] font-semibold text-ink">
+                                  Acciones recomendadas
+                                </p>
+                                <ul className="mt-2 space-y-1.5 text-[11px] leading-relaxed text-ink-muted">
+                                  {ruleRunbook(alert.ruleCode).map((step) => (
+                                    <li key={step} className="flex gap-2">
+                                      <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-brand" />
+                                      {step}
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                              <div className="space-y-2 text-[11px] text-ink-muted">
+                                <p>
+                                  <span className="font-medium text-ink">Primera detección:</span>{' '}
+                                  {formatTableDate(alert.firstSeenAt)}
+                                </p>
+                                <p>
+                                  <span className="font-medium text-ink">Última detección:</span>{' '}
+                                  {formatRelative(alert.lastSeenAt)}
+                                </p>
+                                <p>
+                                  <span className="font-medium text-ink">Responsable:</span>{' '}
+                                  {alert.acknowledgedBy?.name ?? 'Sin asignar'}
+                                </p>
+                                {alert.notes ? (
+                                  <p>
+                                    <span className="font-medium text-ink">Nota:</span>{' '}
+                                    {alert.notes}
+                                  </p>
+                                ) : null}
+                                {canAct && alert.status !== 'RESOLVED' ? (
+                                  <div className="flex gap-2 pt-2">
+                                    {alert.status === 'OPEN' ? (
+                                      <Button
+                                        size="sm"
+                                        variant="secondary"
+                                        onClick={(event) => {
+                                          event.stopPropagation();
+                                          setSelected({ alert, action: 'ack' });
+                                        }}
+                                      >
+                                        Reconocer
+                                      </Button>
+                                    ) : null}
+                                    <Button
+                                      size="sm"
+                                      onClick={(event) => {
+                                        event.stopPropagation();
+                                        setSelected({ alert, action: 'resolve' });
+                                      }}
+                                    >
+                                      Resolver
+                                    </Button>
+                                  </div>
+                                ) : (
+                                  <p className="pt-1 text-ink-soft">
+                                    {alert.status === 'RESOLVED'
+                                      ? 'Alerta cerrada.'
+                                      : 'Tu rol es de solo lectura.'}
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+                          </td>
+                        </tr>
+                      ) : null}
+                    </Fragment>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
 
       <Modal
         open={selected !== null}
@@ -344,34 +323,33 @@ export default function AlertsPage() {
         }
       >
         <div className="space-y-3">
-          <p className="text-xs leading-relaxed text-slate-500">
+          <p className="text-[12px] leading-relaxed text-ink-muted">
             {selected?.action === 'ack'
-              ? 'Registra que el responsable ya vio la alerta. La condición puede seguir activa hasta que se normalice.'
-              : 'Cierra la alerta cuando la condición haya sido atendida. La acción queda en la bitacora de auditoría.'}
+              ? 'Registra que el responsable ya revisó la alerta. La condición puede seguir activa hasta que se normalice.'
+              : 'Cierra la alerta cuando la condición haya sido atendida. La acción queda en la bitácora de auditoría.'}
           </p>
           <label className="block">
-            <span className="label mb-2 block">Nota (opcional)</span>
+            <span className="mb-1.5 block text-[11px] font-medium text-ink-muted">
+              Nota (opcional)
+            </span>
             <textarea
               value={note}
               onChange={(event) => setNote(event.target.value)}
               rows={3}
-              placeholder="Ej. Se reviso el aire acondicionado y se registro la incidencia."
-              className="w-full resize-none rounded-xl border border-white/10 bg-ink-950/70 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-600 focus:border-accent/50 focus:ring-1 focus:ring-accent/30"
+              placeholder="Ej. Se revisó el aire acondicionado y se registró la incidencia."
+              className="w-full resize-none rounded-md border border-line bg-surface px-2.5 py-2 text-[13px] text-ink placeholder:text-ink-soft focus:border-brand focus:ring-2 focus:ring-brand/15"
             />
           </label>
           {action.error ? (
-            <p className="rounded-lg border border-rose/20 bg-rose/10 px-3 py-2 text-xs text-rose">
+            <p className="rounded-md border border-danger-border bg-danger-bg px-2.5 py-2 text-[12px] text-danger">
               {action.error.message}
             </p>
           ) : null}
           {selected ? (
-            <div className="flex items-center gap-2 rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-2 text-[10px] text-slate-500">
-              <span
-                className={cn('h-1.5 w-1.5 rounded-full', statusDotClass(selected.alert.severity))}
-              />
-              Valor: {formatVariableValue(selected.alert.variable, selected.alert.value)} ·{' '}
-              {thresholdLabel(selected.alert)}
-            </div>
+            <p className="rounded-md border border-line bg-slate-50 px-2.5 py-2 text-[11px] text-ink-muted">
+              Valor detectado: {formatVariableValue(selected.alert.variable, selected.alert.value)}{' '}
+              · {conditionLabel(selected.alert)}
+            </p>
           ) : null}
         </div>
       </Modal>

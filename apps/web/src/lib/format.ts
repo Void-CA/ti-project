@@ -11,7 +11,11 @@ import { format, formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
 
 export function formatDateTime(value: string | Date): string {
-  return format(new Date(value), "d 'de' MMM, HH:mm", { locale: es });
+  return format(new Date(value), "d 'de' MMM yyyy, HH:mm", { locale: es });
+}
+
+export function formatTableDate(value: string | Date): string {
+  return format(new Date(value), 'dd/MM/yyyy HH:mm');
 }
 
 export function formatTime(value: string | Date): string {
@@ -27,7 +31,7 @@ export function formatRelative(value: string | Date): string {
 }
 
 export function formatNumber(value: number | null | undefined, decimals = 0): string {
-  if (value === null || value === undefined || Number.isNaN(value)) return '--';
+  if (value === null || value === undefined || Number.isNaN(value)) return '—';
   return new Intl.NumberFormat('es-MX', {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
@@ -47,10 +51,12 @@ export function formatCurrency(value: number, currency: string): string {
 }
 
 export function formatVariableValue(variable: Variable, value: number | null): string {
-  if (value === null) return '--';
+  if (value === null) return '—';
   const meta = VARIABLE_META[variable];
   const formatted = formatNumber(value, meta.decimals);
-  if (variable === 'OCCUPANCY') return `${formatted}`;
+  if (variable === 'OCCUPANCY') {
+    return `${formatted} ${value === 1 ? 'persona' : 'personas'}`;
+  }
   return `${formatted} ${meta.unit}`;
 }
 
@@ -81,11 +87,11 @@ export function dayLabel(day: number): string {
 export function statusLabel(status: Status): string {
   switch (status) {
     case 'CRITICAL':
-      return 'Crítico';
+      return 'Crítica';
     case 'WARNING':
       return 'Advertencia';
     case 'INFO':
-      return 'Info';
+      return 'Informativa';
     default:
       return 'Normal';
   }
@@ -94,39 +100,39 @@ export function statusLabel(status: Status): string {
 export function statusTextClass(status: Status): string {
   switch (status) {
     case 'CRITICAL':
-      return 'text-rose';
+      return 'text-danger';
     case 'WARNING':
-      return 'text-amber';
+      return 'text-warn';
     case 'INFO':
-      return 'text-accent';
+      return 'text-info';
     default:
-      return 'text-mint';
+      return 'text-ok';
   }
 }
 
 export function statusBadgeClass(status: Status): string {
   switch (status) {
     case 'CRITICAL':
-      return 'border-rose/30 bg-rose/10 text-rose';
+      return 'border-danger-border bg-danger-bg text-danger';
     case 'WARNING':
-      return 'border-amber/30 bg-amber/10 text-amber';
+      return 'border-warn-border bg-warn-bg text-warn';
     case 'INFO':
-      return 'border-accent/30 bg-accent/10 text-accent';
+      return 'border-info-border bg-info-bg text-info';
     default:
-      return 'border-mint/25 bg-mint/10 text-mint';
+      return 'border-ok-border bg-ok-bg text-ok';
   }
 }
 
 export function statusDotClass(status: Status): string {
   switch (status) {
     case 'CRITICAL':
-      return 'bg-rose';
+      return 'bg-danger';
     case 'WARNING':
-      return 'bg-amber';
+      return 'bg-warn';
     case 'INFO':
-      return 'bg-accent';
+      return 'bg-info';
     default:
-      return 'bg-mint';
+      return 'bg-ok';
   }
 }
 
@@ -148,22 +154,22 @@ export function alertStatusLabel(status: AlertStatus): string {
 export function alertStatusClass(status: AlertStatus): string {
   switch (status) {
     case 'OPEN':
-      return 'border-rose/30 bg-rose/10 text-rose';
+      return 'border-danger-border bg-danger-bg text-danger';
     case 'ACKNOWLEDGED':
-      return 'border-amber/30 bg-amber/10 text-amber';
+      return 'border-warn-border bg-warn-bg text-warn';
     default:
-      return 'border-mint/25 bg-mint/10 text-mint';
+      return 'border-ok-border bg-ok-bg text-ok';
   }
 }
 
 export function alertStatusDotClass(status: AlertStatus): string {
   switch (status) {
     case 'OPEN':
-      return 'bg-rose';
+      return 'bg-danger';
     case 'ACKNOWLEDGED':
-      return 'bg-amber';
+      return 'bg-warn';
     default:
-      return 'bg-mint';
+      return 'bg-ok';
   }
 }
 
@@ -187,9 +193,9 @@ export function ruleRunbook(ruleCode: string): string[] {
 }
 
 export function trendLabel(trend: number | null): string {
-  if (trend === null) return 'sin comparacion';
-  if (trend === 0) return 'sin cambio';
-  return `${trend > 0 ? '+' : ''}${formatNumber(trend, 1)}% vs 1 h`;
+  if (trend === null) return 'Sin comparación';
+  if (trend === 0) return 'Sin cambio en 1 h';
+  return `${trend > 0 ? '+' : ''}${formatNumber(trend, 1)} % respecto a 1 h`;
 }
 
 export function chartTime(value: string): string {
