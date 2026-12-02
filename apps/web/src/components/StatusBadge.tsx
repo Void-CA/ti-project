@@ -36,11 +36,17 @@ function Pill({
       <span className="relative flex h-1.5 w-1.5 shrink-0">
         {live ? (
           <span
-            className={cn('absolute inset-0 rounded-full opacity-60 animate-pulse-ring', dotClassName)}
+            className={cn(
+              'absolute inset-0 rounded-full opacity-60 animate-pulse-ring',
+              dotClassName,
+            )}
           />
         ) : null}
         <span
-          className={cn('relative h-1.5 w-1.5 rounded-full shadow-[0_0_6px_currentColor]', dotClassName)}
+          className={cn(
+            'relative h-1.5 w-1.5 rounded-full shadow-[0_0_6px_currentColor]',
+            dotClassName,
+          )}
         />
       </span>
       {children}

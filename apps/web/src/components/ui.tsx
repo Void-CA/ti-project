@@ -134,7 +134,7 @@ export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElem
     <input
       className={cn(
         'h-10 w-full rounded-lg border border-transparent bg-neo-sunken px-3 font-sans text-[13px] text-ink shadow-neo-inset-sm',
-        'placeholder:text-ink-soft transition-all duration-200 ease-soft',
+        'placeholder:text-ink-muted/80 transition-all duration-200 ease-soft',
         'hover:shadow-neo-inset focus:border-brand/40 focus:bg-neo-raised focus:shadow-neo-inset focus:ring-2 focus:ring-brand/20',
         className,
       )}
@@ -284,7 +284,9 @@ export function Modal({
         {footer ? (
           <div
             className="flex justify-end gap-2 px-5 py-3.5 shadow-[0_-1px_0_0_rgba(255,255,255,0.85)]"
-            style={{ background: 'linear-gradient(to bottom, rgba(255,255,255,0.35), transparent)' }}
+            style={{
+              background: 'linear-gradient(to bottom, rgba(255,255,255,0.35), transparent)',
+            }}
           >
             {footer}
           </div>

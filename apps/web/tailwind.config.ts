@@ -110,10 +110,14 @@ export default {
         card: '8px 8px 20px rgba(163, 180, 192, 0.45), -8px -8px 20px rgba(255, 255, 255, 0.92)',
         'neo-xs': '2px 2px 6px rgba(163, 180, 192, 0.4), -2px -2px 6px rgba(255, 255, 255, 0.85)',
         'neo-sm': '4px 4px 10px rgba(163, 180, 192, 0.42), -4px -4px 10px rgba(255, 255, 255, 0.9)',
-        'neo-md': '8px 8px 20px rgba(163, 180, 192, 0.45), -8px -8px 20px rgba(255, 255, 255, 0.92)',
-        'neo-lg': '14px 14px 32px rgba(155, 174, 187, 0.5), -14px -14px 32px rgba(255, 255, 255, 0.95)',
-        'neo-xl': '22px 22px 56px rgba(148, 168, 182, 0.55), -22px -22px 56px rgba(255, 255, 255, 0.96)',
-        'neo-hover': '14px 14px 30px rgba(148, 168, 182, 0.5), -14px -14px 30px rgba(255, 255, 255, 0.98)',
+        'neo-md':
+          '8px 8px 20px rgba(163, 180, 192, 0.45), -8px -8px 20px rgba(255, 255, 255, 0.92)',
+        'neo-lg':
+          '14px 14px 32px rgba(155, 174, 187, 0.5), -14px -14px 32px rgba(255, 255, 255, 0.95)',
+        'neo-xl':
+          '22px 22px 56px rgba(148, 168, 182, 0.55), -22px -22px 56px rgba(255, 255, 255, 0.96)',
+        'neo-hover':
+          '14px 14px 30px rgba(148, 168, 182, 0.5), -14px -14px 30px rgba(255, 255, 255, 0.98)',
         'neo-inset-sm':
           'inset 2px 2px 5px rgba(163, 180, 192, 0.5), inset -2px -2px 5px rgba(255, 255, 255, 0.85)',
         'neo-inset':
@@ -178,7 +182,7 @@ export default {
           '33%': { transform: 'translate3d(3%, -4%, 0) scale(1.06)' },
           '66%': { transform: 'translate3d(-3%, 3%, 0) scale(0.97)' },
         },
-        'breathe': {
+        breathe: {
           '0%, 100%': { boxShadow: '0 0 0 0 rgba(61, 151, 188, 0.35)' },
           '50%': { boxShadow: '0 0 0 8px rgba(61, 151, 188, 0)' },
         },
@@ -202,7 +206,8 @@ export default {
       },
 
       backgroundImage: {
-        'sheen': 'linear-gradient(100deg, transparent 0%, rgba(255,255,255,0.65) 45%, transparent 70%)',
+        sheen:
+          'linear-gradient(100deg, transparent 0%, rgba(255,255,255,0.65) 45%, transparent 70%)',
         'neo-grain':
           'radial-gradient(circle at 18% 12%, rgba(255,255,255,0.9), transparent 42%), radial-gradient(circle at 82% 88%, rgba(61,151,188,0.10), transparent 48%)',
       },

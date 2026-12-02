@@ -106,7 +106,7 @@ function SensorCard({
         width={width}
         height={height}
         rx="4"
-        fill="#F6FAFC"
+        fill="#FFFFFF"
         stroke={selected ? BRAND : BORDER_COLOR[location.status]}
         strokeWidth={selected ? 2 : 1}
       />
@@ -120,9 +120,7 @@ function SensorCard({
         className="pointer-events-none opacity-0 transition-opacity duration-300 ease-soft group-hover:opacity-[0.07]"
       />
       <rect x={x} y={y} width="4" height={height} fill={STATUS_COLOR[location.status]} />
-      {selected ? (
-        <rect x={x + width - 4} y={y} width="4" height={height} fill={CREAM} />
-      ) : null}
+      {selected ? <rect x={x + width - 4} y={y} width="4" height={height} fill={CREAM} /> : null}
       <text
         x={x + 12}
         y={y + 18}
@@ -180,7 +178,7 @@ export function FloorPlan({
       role="img"
       aria-label="Plano esquemático del Laboratorio de Cibernética Electrónica"
     >
-      <rect width="1000" height="620" fill="#EDF3F7" />
+      <rect width="1000" height="620" fill="#F6FAFC" />
 
       {/* Muros exteriores */}
       <rect
@@ -207,7 +205,7 @@ export function FloorPlan({
       <line x1="50" y1="310" x2="950" y2="310" stroke="#CFDDE7" strokeWidth="1.5" />
 
       {/* Zona 01 */}
-      <rect x="70" y="70" width="410" height="220" rx="3" fill="#EDF3F7" stroke="#CFDDE7" />
+      <rect x="70" y="70" width="410" height="220" rx="3" fill="#E3EDF3" stroke="#CFDDE7" />
       <text x="88" y="96" fill="#17303D" fontSize="13">
         Zona 01 · Electrónica
       </text>
@@ -230,7 +228,7 @@ export function FloorPlan({
       )}
 
       {/* Zona 02 */}
-      <rect x="520" y="70" width="410" height="220" rx="3" fill="#EDF3F7" stroke="#CFDDE7" />
+      <rect x="520" y="70" width="410" height="220" rx="3" fill="#E3EDF3" stroke="#CFDDE7" />
       <text x="538" y="96" fill="#17303D" fontSize="13">
         Zona 02 · Cómputo
       </text>
@@ -273,7 +271,7 @@ export function FloorPlan({
       </text>
 
       {/* Puestos de trabajo */}
-      <rect x="70" y="330" width="860" height="200" rx="3" fill="#EDF3F7" stroke="#CFDDE7" />
+      <rect x="70" y="330" width="860" height="200" rx="3" fill="#E3EDF3" stroke="#CFDDE7" />
       <text x="88" y="356" fill="#17303D" fontSize="13">
         Puestos de trabajo
       </text>
@@ -379,13 +377,7 @@ export function FloorPlan({
             fill={STATUS_COLOR[lab.status]}
           />
           {selectedCode === lab.code ? (
-            <rect
-              x={lab.x + 74}
-              y={lab.y - 38}
-              width="4"
-              height="38"
-              fill={CREAM}
-            />
+            <rect x={lab.x + 74} y={lab.y - 38} width="4" height="38" fill={CREAM} />
           ) : null}
           {lab.status === 'CRITICAL' ? (
             <circle
