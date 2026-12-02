@@ -211,7 +211,12 @@ export async function evaluateAlerts(
     }
   }
 
-  const capacity = await evaluateLabCapacity(thresholdMap.get('OCCUPANCY') as ThresholdLike | undefined);
+  // El aforo solo cambia cuando el lote trae ocupacion: evitamos dos consultas
+  // extra en los lotes de temperatura, humedad o consumo.
+  const touchesOccupancy = readings.some((reading) => reading.variable === 'OCCUPANCY');
+  const capacity = touchesOccupancy
+    ? await evaluateLabCapacity(thresholdMap.get('OCCUPANCY') as ThresholdLike | undefined)
+    : { opened: 0, resolved: 0 };
   opened += capacity.opened;
   resolved += capacity.resolved;
 
