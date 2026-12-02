@@ -1,19 +1,20 @@
-
-> ciberlab-vital@0.1.0 smoke .
+> ciberlab-vital@0.1.0 smoke
 > node scripts/smoke.mjs
 
-CiberLab Vital · smoke test
+CiberLab Vital ┬À smoke test
 API: http://localhost:3001
 
   OK  API y base de datos responden
+  OK  login con clave incorrecta devuelve 401
   OK  login de coordinador
+  OK  lectura fuera de rango fisico rechazada
   OK  ingesta de 3 lecturas (insertadas: 3)
   OK  idempotencia: 3 lecturas duplicadas no se insertaron
-  OK  alerta OCC_CAPACITY disponible (cmx3zwfo...)
+  OK  alerta OCC_CAPACITY agregada en LAB (valor 25, cmx5fvbp...)
   OK  alerta reconocida por el coordinador
   OK  auto-resolucion tras 3 lecturas normales
-  OK  export CSV con 4032 filas
-  OK  summary con 7 ubicaciones
+  OK  export CSV con 4030 filas
+  OK  summary con 7 ubicaciones en 76 ms
   OK  RBAC bloquea a viewer al editar umbrales
 
 Smoke test completado correctamente.
