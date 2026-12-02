@@ -189,6 +189,30 @@ export default {
         'spin-slow': {
           to: { transform: 'rotate(360deg)' },
         },
+        'iso-rise': {
+          '0%': { opacity: '0', transform: 'translate3d(0, 26px, 0) scale(0.97)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0) scale(1)' },
+        },
+        sway: {
+          '0%, 100%': { transform: 'rotate(-1.1deg)' },
+          '50%': { transform: 'rotate(1.1deg)' },
+        },
+        halo: {
+          '0%, 100%': { opacity: '0.35', transform: 'scale(1)' },
+          '50%': { opacity: '0.7', transform: 'scale(1.07)' },
+        },
+        aurora: {
+          '0%, 100%': { backgroundPosition: '0% 50%' },
+          '50%': { backgroundPosition: '100% 50%' },
+        },
+        pop: {
+          '0%': { opacity: '0', transform: 'scale(0.9)' },
+          '60%': { opacity: '1', transform: 'scale(1.03)' },
+          '100%': { opacity: '1', transform: 'scale(1)' },
+        },
+        'dash-draw': {
+          to: { strokeDashoffset: '0' },
+        },
       },
 
       animation: {
@@ -203,6 +227,12 @@ export default {
         drift: 'drift 26s ease-in-out infinite',
         breathe: 'breathe 3s ease-in-out infinite',
         'spin-slow': 'spin-slow 18s linear infinite',
+        'iso-rise': 'iso-rise 0.8s cubic-bezier(0.22, 0.61, 0.36, 1) both',
+        sway: 'sway 7s ease-in-out infinite',
+        halo: 'halo 4.5s ease-in-out infinite',
+        aurora: 'aurora 18s ease-in-out infinite',
+        pop: 'pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both',
+        'dash-draw': 'dash-draw 2.4s cubic-bezier(0.22, 0.61, 0.36, 1) forwards',
       },
 
       backgroundImage: {
