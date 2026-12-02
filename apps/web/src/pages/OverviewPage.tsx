@@ -51,51 +51,54 @@ function KpiCard({
   const abnormal = summary.status !== 'NORMAL';
 
   return (
-    <div style={{ '--accent': color } as React.CSSProperties}>
-      <Card className="panel-accent panel-interactive p-4">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <span
-              className="flex h-9 w-9 items-center justify-center rounded-xl border bg-surface shadow-neo-sm"
-              style={{ borderColor: `${color}33`, backgroundColor: `${color}12`, color }}
-            >
-              <VariableIcon variable={variable} />
-            </span>
-            <div className="min-w-0">
-              <p className="truncate font-sans text-[12px] text-ink">{meta.label}</p>
-              <p className="mt-0.5 truncate font-sans text-[10px] text-ink-muted">
-                {rangeLabel(variable, threshold)}
-              </p>
-            </div>
-          </div>
-          <span className="shrink-0 rounded-full bg-neo-sunken px-2 py-0.5 font-sans text-[10px] text-ink-muted shadow-neo-inset-sm">
-            24 h
+    <Card
+      className="panel-interactive p-4"
+      style={{
+        backgroundImage: `radial-gradient(130% 115% at 0% 0%, ${color}3d 0%, transparent 64%)`,
+      }}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <span
+            className="flex h-9 w-9 items-center justify-center rounded-xl bg-surface shadow-neo-sm"
+            style={{ backgroundColor: `${color}24`, color }}
+          >
+            <VariableIcon variable={variable} />
           </span>
-        </div>
-
-        <div className="mt-4 flex items-end justify-between gap-3">
           <div className="min-w-0">
-            <p className="num animate-pop text-[26px] text-ink-strong">
-              {summary.current === null ? '—' : formatNumber(summary.current, meta.decimals)}
-              <span className="ml-1 font-sans text-[12px] text-ink-muted">{meta.unit}</span>
+            <p className="truncate font-sans text-[12px] text-ink">{meta.label}</p>
+            <p className="mt-0.5 truncate font-sans text-[10px] text-ink-muted">
+              {rangeLabel(variable, threshold)}
             </p>
           </div>
-          <div className="w-24 shrink-0 rounded-lg bg-neo-sunken/50 px-1 py-1 shadow-neo-inset-sm">
-            <MiniSparkline data={summary.series.slice(-36)} color={color} />
-          </div>
         </div>
+        <span className="shrink-0 rounded-full bg-neo-sunken px-2 py-0.5 font-sans text-[10px] text-ink-muted shadow-neo-inset-sm">
+          24 h
+        </span>
+      </div>
 
-        <p
-          className={cn(
-            'mt-2 truncate font-sans leading-tight',
-            abnormal ? 'text-[10px]' : 'text-[11px]',
-            abnormal ? statusTextClass(summary.status) : 'text-ink-muted',
-          )}
-        >
-          {abnormal ? `${statusLabel(summary.status)} · fuera de rango` : trendLabel(summary.trend)}
-        </p>
-      </Card>
-    </div>
+      <div className="mt-4 flex items-end justify-between gap-3">
+        <div className="min-w-0">
+          <p className="num animate-pop text-[26px] text-ink-strong">
+            {summary.current === null ? '—' : formatNumber(summary.current, meta.decimals)}
+            <span className="ml-1 font-sans text-[12px] text-ink-muted">{meta.unit}</span>
+          </p>
+        </div>
+        <div className="w-24 shrink-0 rounded-lg bg-neo-sunken/50 px-1 py-1 shadow-neo-inset-sm">
+          <MiniSparkline data={summary.series.slice(-36)} color={color} />
+        </div>
+      </div>
+
+      <p
+        className={cn(
+          'mt-2 truncate font-sans leading-tight',
+          abnormal ? 'text-[10px]' : 'text-[11px]',
+          abnormal ? statusTextClass(summary.status) : 'text-ink-muted',
+        )}
+      >
+        {abnormal ? `${statusLabel(summary.status)} · fuera de rango` : trendLabel(summary.trend)}
+      </p>
+    </Card>
   );
 }
 

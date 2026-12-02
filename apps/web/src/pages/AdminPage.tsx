@@ -82,8 +82,11 @@ function ThresholdRow({
 
   return (
     <div
-      className="panel-accent rounded-lg bg-surface p-3 pt-4 shadow-neo-sm"
-      style={{ '--accent': VARIABLE_COLORS[threshold.variable] } as React.CSSProperties}
+      className="rounded-lg p-3 shadow-neo-sm"
+      style={{
+        backgroundImage: `radial-gradient(130% 110% at 0% 0%, ${VARIABLE_COLORS[threshold.variable]}2e 0%, transparent 62%)`,
+        backgroundColor: '#EDF3F7',
+      }}
     >
       <div className="mb-3">
         <div className="flex items-start justify-between gap-3">

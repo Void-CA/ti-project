@@ -164,19 +164,18 @@ export default function HistoryPage() {
 
       <div className="stagger grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {statItems.map((item, index) => (
-          <div
+          <Card
             key={item.label}
-            style={
-              {
-                '--accent': index === 3 ? '#3D97BC' : VARIABLE_COLORS[variable],
-              } as React.CSSProperties
-            }
+            className="panel-interactive p-4"
+            style={{
+              backgroundImage: `radial-gradient(130% 110% at 0% 0%, ${
+                index === 3 ? '#3D97BC' : VARIABLE_COLORS[variable]
+              }2e 0%, transparent 62%)`,
+            }}
           >
-            <Card className="panel-accent panel-interactive p-4">
-              <p className="label">{item.label}</p>
-              <p className="num animate-pop mt-2 text-[20px] text-ink-strong">{item.value}</p>
-            </Card>
-          </div>
+            <p className="label">{item.label}</p>
+            <p className="num animate-pop mt-2 text-[20px] text-ink-strong">{item.value}</p>
+          </Card>
         ))}
       </div>
 
