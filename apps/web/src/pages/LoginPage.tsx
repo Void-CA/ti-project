@@ -3,7 +3,6 @@ import { ArrowRight, Droplets, Eye, EyeOff, Thermometer, Users, Zap } from 'luci
 import { useState, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { LabMark } from '@/components/LabMark';
-import { IsoLabScene } from '@/components/IsoLabScene';
 import { Button, Input } from '@/components/ui';
 import { ApiError } from '@/lib/api';
 import { roleLabel } from '@/lib/format';
@@ -57,7 +56,7 @@ export default function LoginPage() {
 
   return (
     <div className="grid min-h-screen bg-canvas lg:grid-cols-[1.05fr_0.95fr]">
-      <section className="relative hidden overflow-hidden bg-gradient-to-br from-brand-dark via-brand to-brand-deeper px-10 py-10 text-white lg:flex lg:flex-col lg:justify-between xl:px-14">
+      <section className="relative hidden overflow-hidden bg-gradient-to-br from-brand-dark via-brand to-brand-deeper px-10 py-10 text-white lg:flex lg:flex-col lg:justify-center xl:px-14">
         <div
           aria-hidden="true"
           className="aurora animate-aurora pointer-events-none absolute inset-0 opacity-60"
@@ -95,24 +94,22 @@ export default function LoginPage() {
             </p>
           </div>
 
-          <div className="stagger mt-7 flex max-w-xl flex-wrap gap-2">
+          <div className="stagger mt-8 grid max-w-xl grid-cols-2 gap-3">
             {VARIABLES.map((item) => (
               <div key={item.label}>
-                <span className="flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 font-sans text-[11px] text-cream/90 backdrop-blur-sm transition-colors duration-300 hover:bg-white/15">
-                  <item.icon className="h-3.5 w-3.5 text-cream" />
-                  {item.label}
-                  <span className="font-sans text-[10px] text-cream/60">{item.range}</span>
-                </span>
+                <div className="h-full rounded-2xl bg-cream px-3.5 py-3 shadow-cream-glow transition-all duration-300 ease-soft hover:-translate-y-0.5">
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-brand/15 text-brand-deeper">
+                    <item.icon className="h-4 w-4" />
+                  </span>
+                  <p className="mt-2.5 font-sans text-[12px] text-brand-deeper">{item.label}</p>
+                  <p className="mt-0.5 font-sans text-[11px] text-brand-deeper/65">{item.range}</p>
+                </div>
               </div>
             ))}
           </div>
-
-          <div className="mt-8 flex min-h-0 max-h-[34vh] flex-1 items-center justify-center">
-            <IsoLabScene className="h-full w-full" />
-          </div>
         </div>
 
-        <div className="relative">
+        <div className="absolute inset-x-10 bottom-9 xl:inset-x-14">
           <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 font-sans text-[11px] text-cream/80 backdrop-blur-sm">
             <span className="h-1.5 w-1.5 rounded-full bg-cream shadow-[0_0_8px_rgba(255,251,213,0.9)]" />
             Datos 100 % simulados · Proyecto académico sin datos personales
