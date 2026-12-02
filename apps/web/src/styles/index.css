@@ -2,15 +2,79 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ==========================================================================
+   Tipografías del proyecto
+   Las tres familias se distribuyen en un solo peso (Regular 400). Por eso la
+   jerarquía se construye con tamaño, color, tracking y relieve — no con
+   falso-negrita sintética (ver `font-synthesis-weight: none` en base).
+   ========================================================================== */
+@font-face {
+  font-family: 'Robox Std';
+  src: url('/fonts/robox-std-regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Chillax';
+  src: url('/fonts/chillax-regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Toreno';
+  src: url('/fonts/toreno-regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 @layer base {
+  :root {
+    --neo-base: #e7eef3;
+    --neo-surface: #edf3f7;
+    --neo-raised: #f6fafc;
+    --neo-sunken: #dee8ef;
+    --neo-shade: 183 201 212;
+    --neo-light: 255 255 255;
+    --brand: #3d97bc;
+    --cream: #fffbd5;
+    --ease-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
   html,
   body,
   #root {
     min-height: 100%;
   }
 
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   body {
     @apply bg-canvas font-sans text-[14px] text-ink antialiased;
+    font-synthesis-weight: none;
+    text-rendering: optimizeLegibility;
+    background-image:
+      radial-gradient(1100px 620px at 88% -8%, rgba(255, 251, 213, 0.7), transparent 62%),
+      radial-gradient(900px 520px at -6% 104%, rgba(61, 151, 188, 0.14), transparent 64%);
+    background-attachment: fixed;
+  }
+
+  /* Los títulos usan la display face aunque el markup solo declare <h1>… */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-display text-ink-strong;
+    letter-spacing: -0.015em;
   }
 
   input,
@@ -18,15 +82,18 @@
   textarea,
   button {
     @apply outline-none;
+    font-synthesis-weight: none;
   }
 
   ::selection {
-    @apply bg-brand/15 text-ink-strong;
+    background-color: rgba(61, 151, 188, 0.24);
+    @apply text-ink-strong;
   }
 
+  /* Barra de desplazamiento con relieve suave */
   ::-webkit-scrollbar {
-    width: 9px;
-    height: 9px;
+    width: 11px;
+    height: 11px;
   }
 
   ::-webkit-scrollbar-track {
@@ -34,65 +101,251 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    @apply rounded-full bg-slate-300;
-    border: 2px solid transparent;
+    @apply rounded-full;
+    border: 3px solid transparent;
     background-clip: padding-box;
+    background-color: rgba(183, 201, 212, 0.85);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7);
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    @apply bg-slate-400;
+    background-color: rgba(163, 184, 197, 0.95);
+  }
+
+  /* Foco visible y consistente en todo el sitio */
+  :focus-visible {
+    outline: 2px solid rgba(61, 151, 188, 0.6);
+    outline-offset: 2px;
+    border-radius: 8px;
   }
 }
 
 @layer components {
+  /* ---------- Superficies neumórficas ---------------------------------- */
+  .neo-raised {
+    @apply rounded-xl bg-surface shadow-neo-md;
+  }
+
+  .neo-raised-sm {
+    @apply rounded-lg bg-surface shadow-neo-sm;
+  }
+
+  .neo-raised-lg {
+    @apply rounded-2xl bg-surface shadow-neo-lg;
+  }
+
+  .neo-inset {
+    @apply rounded-xl bg-neo-sunken shadow-neo-inset;
+  }
+
+  .neo-inset-sm {
+    @apply rounded-lg bg-neo-sunken shadow-neo-inset-sm;
+  }
+
+  .neo-flat {
+    @apply rounded-xl border border-white/70 bg-surface/80;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+  }
+
+  /* Panel base: reemplaza la tarjeta plana por una losa con relieve. */
   .panel {
-    @apply rounded-lg border border-line bg-surface shadow-card;
+    @apply relative rounded-xl bg-surface shadow-neo-md;
   }
 
   .panel-header {
-    @apply flex flex-wrap items-start justify-between gap-3 border-b border-line px-4 py-3;
+    @apply relative flex flex-wrap items-start justify-between gap-3 px-4 py-3;
+    border-bottom: 1px solid rgba(183, 201, 212, 0.45);
+    box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.85);
   }
 
+  /* Hover de tarjeta: se eleva un poco y la sombra se abre. */
+  .panel-interactive {
+    @apply transition-all duration-300 ease-soft;
+  }
+
+  .panel-interactive:hover {
+    @apply -translate-y-0.5 shadow-neo-hover;
+  }
+
+  /* ---------- Micro-tipografía ----------------------------------------- */
   .label {
-    @apply text-[11px] font-medium uppercase tracking-wide text-ink-muted;
+    @apply font-sans text-2xs uppercase tracking-eyebrow text-ink-muted;
   }
 
   .mono {
-    @apply font-mono tabular-nums;
+    @apply font-numeric tabular-nums;
+  }
+
+  .num {
+    @apply font-numeric tabular-nums leading-none;
+    letter-spacing: -0.02em;
+  }
+
+  .eyebrow {
+    @apply font-sans text-2xs uppercase tracking-eyebrow text-brand-deeper;
   }
 
   .focus-ring {
-    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30 focus-visible:ring-offset-1;
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/45 focus-visible:ring-offset-2;
+    --tw-ring-offset-color: #e7eef3;
   }
 
+  /* ---------- Tablas ---------------------------------------------------- */
   .table-base {
     @apply w-full border-collapse text-left text-[12px];
   }
 
   .table-base th {
-    @apply border-b border-line bg-slate-50 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-ink-muted;
+    @apply px-3 py-2.5 font-sans text-2xs font-normal uppercase tracking-eyebrow text-ink-muted;
+    border-bottom: 1px solid rgba(183, 201, 212, 0.5);
+    box-shadow: inset 0 -1px 0 0 rgba(255, 255, 255, 0.65);
   }
 
   .table-base td {
-    @apply border-b border-line px-3 py-2 align-middle text-ink;
+    @apply px-3 py-2.5 align-middle text-ink;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.65);
+  }
+
+  .table-base tbody tr {
+    @apply transition-colors duration-200 ease-soft;
   }
 
   .table-base tbody tr:hover {
-    @apply bg-slate-50;
+    background-color: rgba(255, 255, 255, 0.55);
   }
 
+  .table-base tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  /* ---------- Controles segmentados ------------------------------------ */
+  .segmented {
+    @apply inline-flex rounded-lg bg-neo-sunken p-0.5 shadow-neo-inset-sm;
+  }
+
+  .segmented-item {
+    @apply flex-1 rounded-md px-2 py-1.5 font-sans text-[11px] text-ink-muted transition-all duration-200 ease-soft;
+  }
+
+  .segmented-item:hover {
+    @apply text-ink;
+  }
+
+  .segmented-item[data-active='true'] {
+    @apply bg-surface text-brand-deeper shadow-neo-sm;
+  }
+
+  /* ---------- Aparición escalonada ------------------------------------- */
+  .reveal {
+    animation: fade-up 0.62s var(--ease-soft) both;
+  }
+
+  .stagger > * {
+    animation: fade-up 0.62s var(--ease-soft) both;
+  }
+
+  .stagger > *:nth-child(1) { animation-delay: 0.04s; }
+  .stagger > *:nth-child(2) { animation-delay: 0.09s; }
+  .stagger > *:nth-child(3) { animation-delay: 0.14s; }
+  .stagger > *:nth-child(4) { animation-delay: 0.19s; }
+  .stagger > *:nth-child(5) { animation-delay: 0.24s; }
+  .stagger > *:nth-child(6) { animation-delay: 0.29s; }
+  .stagger > *:nth-child(7) { animation-delay: 0.34s; }
+  .stagger > *:nth-child(8) { animation-delay: 0.39s; }
+  .stagger > *:nth-child(n + 9) { animation-delay: 0.44s; }
+
+  /* ---------- Acentos / brillos ---------------------------------------- */
+  .glow-brand {
+    box-shadow: 0 12px 30px -8px rgba(61, 151, 188, 0.55);
+  }
+
+  .glow-cream {
+    box-shadow: 0 12px 30px -10px rgba(242, 233, 166, 0.9);
+  }
+
+  .sheen {
+    @apply pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit];
+  }
+
+  .sheen::after {
+    content: '';
+    @apply absolute inset-y-0 w-1/3 bg-sheen opacity-0;
+    transition: opacity 0.3s ease;
+  }
+
+  .sheen-host:hover .sheen::after {
+    @apply opacity-100;
+    animation: sheen-sweep 1.1s var(--ease-soft);
+  }
+
+  /* ---------- Gráficos -------------------------------------------------- */
   .recharts-wrapper:focus,
   .recharts-surface:focus {
     outline: none;
   }
 
   .recharts-cartesian-axis-tick-value {
-    fill: #64748b;
+    fill: #7c93a0;
+    font-family: 'Chillax', system-ui, sans-serif;
     font-size: 11px;
   }
 
   .recharts-legend-item-text {
-    color: #475569 !important;
+    color: #4b6876 !important;
+    font-family: 'Chillax', system-ui, sans-serif;
     font-size: 12px;
+  }
+
+  .recharts-tooltip-wrapper:focus {
+    outline: none;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .press {
+    @apply transition-all duration-150 ease-soft;
+  }
+
+  .press:active {
+    @apply translate-y-px shadow-neo-pressed;
+  }
+
+  .hover-lift {
+    @apply transition-all duration-300 ease-soft;
+  }
+
+  .hover-lift:hover {
+    @apply -translate-y-1 shadow-neo-hover;
+  }
+
+  .preserve-3d {
+    transform-style: preserve-3d;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+/* ==========================================================================
+   Movimiento accesible: se apaga todo lo decorativo si el usuario lo pide.
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
   }
 }
