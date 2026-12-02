@@ -1,5 +1,5 @@
 import type { AlertDto, AlertStatus, Severity } from '@ciberlab/contracts';
-import { CheckCircle2, ChevronDown, ChevronUp, RefreshCw } from 'lucide-react';
+import { CheckCircle2, ChevronDown, RefreshCw } from 'lucide-react';
 import { Fragment, useState } from 'react';
 import { AlertStatusBadge, SeverityBadge } from '@/components/StatusBadge';
 import {
@@ -83,7 +83,7 @@ export default function AlertsPage() {
   };
 
   return (
-    <div>
+    <div className="space-y-4">
       <PageHeader
         eyebrow="Operación"
         title="Alertas"
@@ -96,36 +96,39 @@ export default function AlertsPage() {
         }
       />
 
-      <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-ink-muted">
-        <span>{openCount} abiertas</span>
-        <span className="text-ink-soft">|</span>
-        <span>{acknowledgedCount} reconocidas</span>
-        <span className="text-ink-soft">|</span>
-        <span>{rows.length} resultados en la vista</span>
-        <span className="text-ink-soft">|</span>
-        <span>Evaluación: 3 lecturas consecutivas</span>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-neo-sunken px-2.5 py-1 font-sans text-[11px] text-ink-muted shadow-neo-inset-sm">
+          <span className="h-1.5 w-1.5 rounded-full bg-danger shadow-[0_0_6px_currentColor]" />
+          <span className="tabular-nums text-ink">{openCount}</span> abiertas
+        </span>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-neo-sunken px-2.5 py-1 font-sans text-[11px] text-ink-muted shadow-neo-inset-sm">
+          <span className="h-1.5 w-1.5 rounded-full bg-warn shadow-[0_0_6px_currentColor]" />
+          <span className="tabular-nums text-ink">{acknowledgedCount}</span> reconocidas
+        </span>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-neo-sunken px-2.5 py-1 font-sans text-[11px] text-ink-muted shadow-neo-inset-sm">
+          <span className="tabular-nums text-ink">{rows.length}</span> resultados en la vista
+        </span>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-neo-sunken px-2.5 py-1 font-sans text-[11px] text-ink-muted shadow-neo-inset-sm">
+          Evaluación: <span className="tabular-nums text-ink">3</span> lecturas consecutivas
+        </span>
       </div>
 
-      <Card className="mb-4">
-        <div className="flex flex-wrap items-center gap-3 p-3">
-          <div className="flex flex-wrap gap-1 rounded-md border border-line bg-surface p-0.5">
+      <Card className="animate-fade-up">
+        <div className="grid gap-3 p-3 sm:grid-cols-[minmax(0,1fr)_220px] sm:items-center">
+          <div className="segmented flex w-full">
             {STATUS_FILTERS.map((filter) => (
               <button
                 key={filter.value}
                 type="button"
                 onClick={() => setStatus(filter.value)}
-                className={cn(
-                  'focus-ring rounded px-2.5 py-1.5 text-[11px] font-medium transition',
-                  status === filter.value
-                    ? 'bg-brand text-white'
-                    : 'text-ink-muted hover:bg-slate-50 hover:text-ink',
-                )}
+                data-active={status === filter.value}
+                className="segmented-item focus-ring flex h-9 items-center justify-center whitespace-nowrap px-2"
               >
                 {filter.label}
               </button>
             ))}
           </div>
-          <div className="w-48">
+          <div className="w-full sm:max-w-[220px] sm:justify-self-end">
             <Select
               value={severity}
               onChange={(event) => setSeverity(event.target.value as Severity | '')}
@@ -145,7 +148,7 @@ export default function AlertsPage() {
         </div>
       </Card>
 
-      <Card>
+      <Card className="animate-fade-up">
         <CardHeader
           title="Bitácora de alertas"
           subtitle="Selecciona una fila para ver el detalle y el runbook"
@@ -163,7 +166,7 @@ export default function AlertsPage() {
             description="Cambia el estado o la severidad para ampliar la consulta."
           />
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto rounded-lg">
             <table className="table-base">
               <thead>
                 <tr>
@@ -185,105 +188,114 @@ export default function AlertsPage() {
                         className="cursor-pointer"
                         onClick={() => setExpandedId(expanded ? null : alert.id)}
                       >
-                        <td className="whitespace-nowrap text-ink-muted">
+                        <td className="whitespace-nowrap font-mono text-[11px] text-ink-muted">
                           {formatTableDate(alert.lastSeenAt)}
                         </td>
                         <td>
                           <SeverityBadge severity={alert.severity} />
                         </td>
                         <td>
-                          <span className="font-medium text-ink">{ruleTitle(alert.ruleCode)}</span>
-                          <span className="mt-0.5 block text-[11px] text-ink-muted">
+                          <span className="font-sans font-medium text-ink">
+                            {ruleTitle(alert.ruleCode)}
+                          </span>
+                          <span className="mt-0.5 block font-sans text-[11px] text-ink-muted">
                             {conditionLabel(alert)}
                           </span>
                         </td>
                         <td>
-                          <span className="mono">{alert.location.code}</span>
-                          <span className="mt-0.5 block text-[11px] text-ink-muted">
+                          <span className="font-mono text-[11px] text-ink">
+                            {alert.location.code}
+                          </span>
+                          <span className="mt-0.5 block font-sans text-[11px] text-ink-muted">
                             {alert.location.name}
                           </span>
                         </td>
-                        <td className="mono text-right">
+                        <td className="text-right font-sans tabular-nums">
                           {formatVariableValue(alert.variable, alert.value)}
                         </td>
                         <td>
                           <AlertStatusBadge status={alert.status} />
                         </td>
-                        <td className="text-right text-ink-soft">
-                          {expanded ? (
-                            <ChevronUp className="ml-auto h-4 w-4" />
-                          ) : (
+                        <td className="text-right">
+                          <span
+                            className={cn(
+                              'inline-flex text-ink-muted transition-transform duration-300 ease-soft',
+                              expanded && 'rotate-180',
+                            )}
+                          >
                             <ChevronDown className="ml-auto h-4 w-4" />
-                          )}
+                          </span>
                         </td>
                       </tr>
                       {expanded ? (
-                        <tr key={`${alert.id}-detail`}>
-                          <td colSpan={7} className="bg-slate-50">
-                            <div className="grid gap-4 px-1 py-3 md:grid-cols-[1.2fr_1fr]">
-                              <div>
-                                <p className="text-[11px] font-semibold text-ink">
-                                  Acciones recomendadas
-                                </p>
-                                <ul className="mt-2 space-y-1.5 text-[11px] leading-relaxed text-ink-muted">
-                                  {ruleRunbook(alert.ruleCode).map((step) => (
-                                    <li key={step} className="flex gap-2">
-                                      <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-brand" />
-                                      {step}
-                                    </li>
-                                  ))}
-                                </ul>
-                              </div>
-                              <div className="space-y-2 text-[11px] text-ink-muted">
-                                <p>
-                                  <span className="font-medium text-ink">Primera detección:</span>{' '}
-                                  {formatTableDate(alert.firstSeenAt)}
-                                </p>
-                                <p>
-                                  <span className="font-medium text-ink">Última detección:</span>{' '}
-                                  {formatRelative(alert.lastSeenAt)}
-                                </p>
-                                <p>
-                                  <span className="font-medium text-ink">Responsable:</span>{' '}
-                                  {alert.acknowledgedBy?.name ?? 'Sin asignar'}
-                                </p>
-                                {alert.notes ? (
-                                  <p>
-                                    <span className="font-medium text-ink">Nota:</span>{' '}
-                                    {alert.notes}
+                        <tr key={`${alert.id}-detail`} className="hover:bg-transparent">
+                          <td colSpan={7} className="p-0">
+                            <div className="m-2 animate-fade-in rounded-lg bg-neo-sunken/60 p-3 shadow-neo-inset-sm">
+                              <div className="grid gap-4 md:grid-cols-[1.2fr_1fr]">
+                                <div>
+                                  <p className="font-display text-[12px] text-ink-strong">
+                                    Acciones recomendadas
                                   </p>
-                                ) : null}
-                                {canAct && alert.status !== 'RESOLVED' ? (
-                                  <div className="flex gap-2 pt-2">
-                                    {alert.status === 'OPEN' ? (
+                                  <ul className="mt-2 space-y-1.5 font-sans text-[11px] leading-relaxed text-ink-muted">
+                                    {ruleRunbook(alert.ruleCode).map((step) => (
+                                      <li key={step} className="flex gap-2">
+                                        <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-brand" />
+                                        {step}
+                                      </li>
+                                    ))}
+                                  </ul>
+                                </div>
+                                <div className="space-y-2 font-sans text-[11px] text-ink-muted">
+                                  <p>
+                                    <span className="font-medium text-ink">Primera detección:</span>{' '}
+                                    {formatTableDate(alert.firstSeenAt)}
+                                  </p>
+                                  <p>
+                                    <span className="font-medium text-ink">Última detección:</span>{' '}
+                                    {formatRelative(alert.lastSeenAt)}
+                                  </p>
+                                  <p>
+                                    <span className="font-medium text-ink">Responsable:</span>{' '}
+                                    {alert.acknowledgedBy?.name ?? 'Sin asignar'}
+                                  </p>
+                                  {alert.notes ? (
+                                    <p>
+                                      <span className="font-medium text-ink">Nota:</span>{' '}
+                                      {alert.notes}
+                                    </p>
+                                  ) : null}
+                                  {canAct && alert.status !== 'RESOLVED' ? (
+                                    <div className="flex gap-2 pt-2">
+                                      {alert.status === 'OPEN' ? (
+                                        <Button
+                                          size="sm"
+                                          variant="secondary"
+                                          onClick={(event) => {
+                                            event.stopPropagation();
+                                            setSelected({ alert, action: 'ack' });
+                                          }}
+                                        >
+                                          Reconocer
+                                        </Button>
+                                      ) : null}
                                       <Button
                                         size="sm"
-                                        variant="secondary"
                                         onClick={(event) => {
                                           event.stopPropagation();
-                                          setSelected({ alert, action: 'ack' });
+                                          setSelected({ alert, action: 'resolve' });
                                         }}
                                       >
-                                        Reconocer
+                                        Resolver
                                       </Button>
-                                    ) : null}
-                                    <Button
-                                      size="sm"
-                                      onClick={(event) => {
-                                        event.stopPropagation();
-                                        setSelected({ alert, action: 'resolve' });
-                                      }}
-                                    >
-                                      Resolver
-                                    </Button>
-                                  </div>
-                                ) : (
-                                  <p className="pt-1 text-ink-soft">
-                                    {alert.status === 'RESOLVED'
-                                      ? 'Alerta cerrada.'
-                                      : 'Tu rol es de solo lectura.'}
-                                  </p>
-                                )}
+                                    </div>
+                                  ) : (
+                                    <p className="pt-1 text-ink-muted">
+                                      {alert.status === 'RESOLVED'
+                                        ? 'Alerta cerrada.'
+                                        : 'Tu rol es de solo lectura.'}
+                                    </p>
+                                  )}
+                                </div>
                               </div>
                             </div>
                           </td>
@@ -329,25 +341,26 @@ export default function AlertsPage() {
               : 'Cierra la alerta cuando la condición haya sido atendida. La acción queda en la bitácora de auditoría.'}
           </p>
           <label className="block">
-            <span className="mb-1.5 block text-[11px] font-medium text-ink-muted">
-              Nota (opcional)
-            </span>
+            <span className="label mb-1.5 block">Nota (opcional)</span>
             <textarea
               value={note}
               onChange={(event) => setNote(event.target.value)}
               rows={3}
               placeholder="Ej. Se revisó el aire acondicionado y se registró la incidencia."
-              className="w-full resize-none rounded-md border border-line bg-surface px-2.5 py-2 text-[13px] text-ink placeholder:text-ink-soft focus:border-brand focus:ring-2 focus:ring-brand/15"
+              className="w-full resize-none rounded-lg border border-transparent bg-neo-sunken px-3 py-2.5 font-sans text-[13px] text-ink shadow-neo-inset-sm transition-all duration-200 ease-soft placeholder:text-ink-soft hover:shadow-neo-inset focus:border-brand/40 focus:bg-neo-raised focus:shadow-neo-inset focus:ring-2 focus:ring-brand/20"
             />
           </label>
           {action.error ? (
-            <p className="rounded-md border border-danger-border bg-danger-bg px-2.5 py-2 text-[12px] text-danger">
+            <p className="rounded-lg border border-danger-border bg-danger-bg px-3 py-2 text-[12px] text-danger shadow-neo-xs">
               {action.error.message}
             </p>
           ) : null}
           {selected ? (
-            <p className="rounded-md border border-line bg-slate-50 px-2.5 py-2 text-[11px] text-ink-muted">
-              Valor detectado: {formatVariableValue(selected.alert.variable, selected.alert.value)}{' '}
+            <p className="rounded-lg bg-neo-sunken/60 px-3 py-2 font-sans text-[11px] text-ink-muted shadow-neo-inset-sm">
+              Valor detectado:{' '}
+              <span className="tabular-nums text-ink">
+                {formatVariableValue(selected.alert.variable, selected.alert.value)}
+              </span>{' '}
               · {conditionLabel(selected.alert)}
             </p>
           ) : null}

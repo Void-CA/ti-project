@@ -3,6 +3,7 @@ import { AlertTriangle, ArrowRight, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FloorPlan } from '@/components/FloorPlan';
+import { StatusBadge } from '@/components/StatusBadge';
 import { Button, Card, CardHeader, EmptyState, PageHeader, Skeleton } from '@/components/ui';
 import { VariableIcon } from '@/components/VariableIcon';
 import { cn } from '@/lib/cn';
@@ -35,7 +36,7 @@ export default function FloorPlanPage() {
 
   if (summary.isError || !summary.data) {
     return (
-      <Card className="mx-auto max-w-xl">
+      <Card className="mx-auto w-full max-w-xl animate-fade-up">
         <EmptyState
           icon={<AlertTriangle className="h-7 w-7" />}
           title="No se pudo cargar el plano"
@@ -60,15 +61,16 @@ export default function FloorPlanPage() {
   const outsideRange = data.locations.filter((location) => location.status !== 'NORMAL').length;
 
   return (
-    <div>
+    <div className="space-y-4">
       <PageHeader
         eyebrow="Vista espacial"
         title="Plano del laboratorio"
         subtitle="Ubicación de sensores y puestos de trabajo. El esquema no está a escala y los valores corresponden a la última lectura disponible."
         actions={
           <>
-            <span className="text-[11px] text-ink-muted">
-              {data.locations.length} ubicaciones · {outsideRange} fuera de rango
+            <span className="rounded-full bg-neo-sunken px-2.5 py-1 font-sans text-[11px] text-ink-muted shadow-neo-inset-sm">
+              <span className="tabular-nums">{data.locations.length}</span> ubicaciones ·{' '}
+              <span className="tabular-nums">{outsideRange}</span> fuera de rango
             </span>
             <Button variant="secondary" size="sm" onClick={() => void summary.refetch()}>
               <RefreshCw className="h-3.5 w-3.5" />
@@ -79,20 +81,20 @@ export default function FloorPlanPage() {
       />
 
       <div className="grid items-start gap-4 xl:grid-cols-[1.7fr_1fr]">
-        <Card>
+        <Card className="animate-fade-up">
           <CardHeader
             title="Plano esquemático"
             subtitle="Zona 01 electrónica · Zona 02 cómputo · puestos P01–P04 · medidor general"
             action={
-              <div className="flex flex-wrap items-center gap-3 text-[10px] text-ink-muted">
+              <div className="flex flex-wrap items-center gap-3 font-sans text-[10px] text-ink-muted">
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-sm bg-ok" /> Normal
+                  <span className="h-2 w-2 rounded-full bg-ok shadow-neo-xs" /> Normal
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-sm bg-warn" /> Advertencia
+                  <span className="h-2 w-2 rounded-full bg-warn shadow-neo-xs" /> Advertencia
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-sm bg-danger" /> Crítica
+                  <span className="h-2 w-2 rounded-full bg-danger shadow-neo-xs" /> Crítica
                 </span>
               </div>
             }
@@ -106,27 +108,17 @@ export default function FloorPlanPage() {
           </div>
         </Card>
 
-        <div className="space-y-4">
+        <div className="stagger space-y-4">
           {selected ? (
             <Card>
               <CardHeader
                 title={selected.name}
                 subtitle={`${selected.code} · ${typeLabel(selected.type)}`}
-                action={
-                  <span
-                    className={cn(
-                      'inline-flex items-center gap-1.5 text-[11px] font-medium',
-                      statusTextClass(selected.status),
-                    )}
-                  >
-                    <span className="h-1.5 w-1.5 rounded-full bg-current" />
-                    {statusLabel(selected.status)}
-                  </span>
-                }
+                action={<StatusBadge status={selected.status} />}
               />
-              <div className="divide-y divide-line">
+              <div className="space-y-2 p-3">
                 {presentVariables.length === 0 ? (
-                  <p className="px-4 py-5 text-[12px] text-ink-muted">
+                  <p className="px-1 py-3 font-sans text-[12px] text-ink-muted">
                     Sin lecturas recientes en esta ubicación.
                   </p>
                 ) : (
@@ -136,15 +128,15 @@ export default function FloorPlanPage() {
                     return (
                       <div
                         key={variable}
-                        className="flex items-center justify-between gap-3 px-4 py-2.5"
+                        className="flex items-center justify-between gap-3 rounded-lg bg-neo-sunken/60 px-3 py-2 shadow-neo-inset-sm"
                       >
-                        <span className="flex items-center gap-2 text-[12px] text-ink-muted">
+                        <span className="flex items-center gap-2 font-sans text-[12px] text-ink-muted">
                           <VariableIcon variable={variable} className="h-3.5 w-3.5 text-ink-soft" />
                           {VARIABLE_META[variable].label}
                         </span>
-                        <span className="mono text-[13px] font-medium text-ink-strong">
+                        <span className="font-sans text-[13px] tabular-nums text-ink-strong">
                           {formatNumber(value, VARIABLE_META[variable].decimals)}
-                          <span className="ml-1 text-[10px] font-normal text-ink-muted">
+                          <span className="ml-1 font-sans text-[10px] text-ink-muted">
                             {VARIABLE_META[variable].unit}
                           </span>
                         </span>
@@ -158,20 +150,20 @@ export default function FloorPlanPage() {
 
           <Card>
             <CardHeader title="Convenciones" subtitle="Código de color para interpretar el plano" />
-            <div className="space-y-2 px-4 py-3 text-[12px] text-ink-muted">
-              <p className="flex items-center gap-2">
-                <span className="h-2.5 w-2.5 rounded-sm bg-ok" />
+            <div className="space-y-2.5 px-4 py-3.5 font-sans text-[12px] leading-relaxed text-ink-muted">
+              <p className="flex items-center gap-2.5">
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-ok shadow-neo-xs" />
                 Dentro del rango configurado (borde gris).
               </p>
-              <p className="flex items-center gap-2">
-                <span className="h-2.5 w-2.5 rounded-sm bg-warn" />
+              <p className="flex items-center gap-2.5">
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-warn shadow-neo-xs" />
                 Advertencia (borde ámbar): 3 lecturas fuera de rango.
               </p>
-              <p className="flex items-center gap-2">
-                <span className="h-2.5 w-2.5 rounded-sm bg-danger" />
+              <p className="flex items-center gap-2.5">
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-danger shadow-neo-xs" />
                 Crítica (borde rojo): desviación severa o aforo excedido.
               </p>
-              <p className="pt-1 text-[11px] text-ink-soft">
+              <p className="border-t border-line/60 pt-2.5 font-sans text-[11px] text-ink-muted">
                 El plano es un esquema funcional, no un levantamiento arquitectónico. Los valores se
                 actualizan con cada lectura del simulador.
               </p>
@@ -180,21 +172,21 @@ export default function FloorPlanPage() {
         </div>
       </div>
 
-      <Card className="mt-4">
+      <Card className="animate-fade-up">
         <CardHeader
           title="Ubicaciones monitoreadas"
           subtitle="Detalle de sensores y últimos valores por ubicación"
           action={
             <Link
               to="/alertas"
-              className="focus-ring inline-flex items-center gap-1 rounded px-1.5 py-1 text-[11px] font-medium text-brand hover:bg-brand-light"
+              className="focus-ring inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] text-brand-deeper transition hover:bg-brand-light/70 hover:shadow-neo-xs"
             >
               Ver alertas
               <ArrowRight className="h-3 w-3" />
             </Link>
           }
         />
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto rounded-lg">
           <table className="table-base">
             <thead>
               <tr>
@@ -219,15 +211,15 @@ export default function FloorPlanPage() {
                     )}
                     onClick={() => setSelectedCode(location.code)}
                   >
-                    <td className="mono font-medium">{location.code}</td>
+                    <td className="font-mono text-[11px] font-medium text-ink">{location.code}</td>
                     <td>{location.name}</td>
                     <td className="text-ink-muted">{typeLabel(location.type)}</td>
                     <td>
                       <div className="flex flex-wrap gap-x-3 gap-y-1">
                         {variables.map((variable) => (
-                          <span key={variable} className="mono text-[11px] text-ink-muted">
+                          <span key={variable} className="font-sans text-[11px] text-ink-muted">
                             {VARIABLE_META[variable].shortLabel}:{' '}
-                            <span className="text-ink">
+                            <span className="tabular-nums text-ink">
                               {formatNumber(
                                 location.values[variable] ?? null,
                                 VARIABLE_META[variable].decimals,
@@ -240,7 +232,7 @@ export default function FloorPlanPage() {
                     </td>
                     <td>
                       {location.status === 'NORMAL' ? (
-                        <span className="text-[11px] text-ink-soft">—</span>
+                        <span className="text-[11px] text-ink-muted">—</span>
                       ) : (
                         <span
                           className={cn(
@@ -259,7 +251,7 @@ export default function FloorPlanPage() {
             </tbody>
           </table>
         </div>
-        <p className="border-t border-line px-3 py-2 text-[10px] text-ink-soft">
+        <p className="border-t border-line px-3 py-2 font-sans text-[10px] text-ink-muted">
           — = dentro del rango configurado. El estado se muestra solo cuando la ubicación está fuera
           de rango.
         </p>
