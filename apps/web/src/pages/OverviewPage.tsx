@@ -169,7 +169,7 @@ export default function OverviewPage() {
         }
       />
 
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl bg-cream px-4 py-2.5 font-sans text-[11px] text-ink shadow-neo-sm">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl bg-surface px-4 py-2.5 font-sans text-[11px] text-ink shadow-neo-xs">
         <span
           className={cn(
             'flex items-center gap-1.5 rounded-full bg-white/70 px-2 py-0.5 shadow-neo-xs',
