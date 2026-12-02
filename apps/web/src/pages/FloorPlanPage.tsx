@@ -1,8 +1,9 @@
 import { VARIABLE_META, type LocationSummary, type Variable } from '@ciberlab/contracts';
-import { AlertTriangle, ArrowRight, RefreshCw } from 'lucide-react';
+import { AlertTriangle, ArrowRight, Box, Layers, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FloorPlan } from '@/components/FloorPlan';
+import { FloorPlanIsometric } from '@/components/FloorPlanIsometric';
 import { StatusBadge } from '@/components/StatusBadge';
 import { Button, Card, CardHeader, EmptyState, PageHeader, Skeleton } from '@/components/ui';
 import { VariableIcon } from '@/components/VariableIcon';
@@ -21,6 +22,7 @@ function typeLabel(type: LocationSummary['type']): string {
 export default function FloorPlanPage() {
   const summary = useSummary();
   const [selectedCode, setSelectedCode] = useState<string | null>('Z01');
+  const [view, setView] = useState<'2d' | '3d'>('2d');
 
   if (summary.isLoading) {
     return (
@@ -86,25 +88,58 @@ export default function FloorPlanPage() {
             title="Plano esquemático"
             subtitle="Zona 01 electrónica · Zona 02 cómputo · puestos P01–P04 · medidor general"
             action={
-              <div className="flex flex-wrap items-center gap-3 font-sans text-[10px] text-ink-muted">
-                <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-ok shadow-neo-xs" /> Normal
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-warn shadow-neo-xs" /> Advertencia
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-danger shadow-neo-xs" /> Crítica
-                </span>
+              <div className="segmented" role="group" aria-label="Vista del plano">
+                <button
+                  type="button"
+                  onClick={() => setView('2d')}
+                  data-active={view === '2d'}
+                  className="segmented-item focus-ring flex h-8 items-center gap-1.5 whitespace-nowrap px-2.5"
+                  aria-pressed={view === '2d'}
+                >
+                  <Layers className="h-3.5 w-3.5" />
+                  Plano 2D
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setView('3d')}
+                  data-active={view === '3d'}
+                  className="segmented-item focus-ring flex h-8 items-center gap-1.5 whitespace-nowrap px-2.5"
+                  aria-pressed={view === '3d'}
+                >
+                  <Box className="h-3.5 w-3.5" />
+                  Vista 3D
+                </button>
               </div>
             }
           />
-          <div className="p-3 sm:p-4">
-            <FloorPlan
-              locations={data.locations}
-              selectedCode={selected?.code}
-              onSelect={setSelectedCode}
-            />
+          <div key={view} className="animate-fade-in p-3 sm:p-4">
+            {view === '2d' ? (
+              <FloorPlan
+                locations={data.locations}
+                selectedCode={selected?.code}
+                onSelect={setSelectedCode}
+              />
+            ) : (
+              <FloorPlanIsometric
+                locations={data.locations}
+                selectedCode={selected?.code}
+                onSelect={setSelectedCode}
+              />
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-white/60 px-4 py-2.5 font-sans text-[10px] text-ink-muted">
+            <span className="flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-ok shadow-neo-xs" /> Normal
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-warn shadow-neo-xs" /> Advertencia
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-danger shadow-neo-xs" /> Crítica
+            </span>
+            <span className="ml-auto text-ink-muted/80">
+              Selecciona un elemento para ver su detalle
+            </span>
           </div>
         </Card>
 
