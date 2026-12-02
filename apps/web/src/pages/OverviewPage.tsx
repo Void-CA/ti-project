@@ -51,49 +51,51 @@ function KpiCard({
   const abnormal = summary.status !== 'NORMAL';
 
   return (
-    <Card className="p-4">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <span
-            className="flex h-9 w-9 items-center justify-center rounded-xl border bg-surface shadow-neo-sm"
-            style={{ borderColor: `${color}33`, backgroundColor: `${color}12`, color }}
-          >
-            <VariableIcon variable={variable} />
+    <div style={{ '--accent': color } as React.CSSProperties}>
+      <Card className="panel-accent panel-interactive p-4">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <span
+              className="flex h-9 w-9 items-center justify-center rounded-xl border bg-surface shadow-neo-sm"
+              style={{ borderColor: `${color}33`, backgroundColor: `${color}12`, color }}
+            >
+              <VariableIcon variable={variable} />
+            </span>
+            <div className="min-w-0">
+              <p className="truncate font-sans text-[12px] text-ink">{meta.label}</p>
+              <p className="mt-0.5 truncate font-sans text-[10px] text-ink-muted">
+                {rangeLabel(variable, threshold)}
+              </p>
+            </div>
+          </div>
+          <span className="shrink-0 rounded-full bg-neo-sunken px-2 py-0.5 font-sans text-[10px] text-ink-muted shadow-neo-inset-sm">
+            24 h
           </span>
+        </div>
+
+        <div className="mt-4 flex items-end justify-between gap-3">
           <div className="min-w-0">
-            <p className="truncate font-sans text-[12px] text-ink">{meta.label}</p>
-            <p className="mt-0.5 truncate font-sans text-[10px] text-ink-muted">
-              {rangeLabel(variable, threshold)}
+            <p className="num animate-pop text-[26px] text-ink-strong">
+              {summary.current === null ? '—' : formatNumber(summary.current, meta.decimals)}
+              <span className="ml-1 font-sans text-[12px] text-ink-muted">{meta.unit}</span>
             </p>
           </div>
+          <div className="w-24 shrink-0 rounded-lg bg-neo-sunken/50 px-1 py-1 shadow-neo-inset-sm">
+            <MiniSparkline data={summary.series.slice(-36)} color={color} />
+          </div>
         </div>
-        <span className="shrink-0 rounded-full bg-neo-sunken px-2 py-0.5 font-sans text-[10px] text-ink-muted shadow-neo-inset-sm">
-          24 h
-        </span>
-      </div>
 
-      <div className="mt-4 flex items-end justify-between gap-3">
-        <div className="min-w-0">
-          <p className="num text-[26px] text-ink-strong">
-            {summary.current === null ? '—' : formatNumber(summary.current, meta.decimals)}
-            <span className="ml-1 font-sans text-[12px] text-ink-muted">{meta.unit}</span>
-          </p>
-        </div>
-        <div className="w-24 shrink-0 rounded-lg bg-neo-sunken/50 px-1 py-1 shadow-neo-inset-sm">
-          <MiniSparkline data={summary.series.slice(-36)} color={color} />
-        </div>
-      </div>
-
-      <p
-        className={cn(
-          'mt-2 truncate font-sans leading-tight',
-          abnormal ? 'text-[10px]' : 'text-[11px]',
-          abnormal ? statusTextClass(summary.status) : 'text-ink-muted',
-        )}
-      >
-        {abnormal ? `${statusLabel(summary.status)} · fuera de rango` : trendLabel(summary.trend)}
-      </p>
-    </Card>
+        <p
+          className={cn(
+            'mt-2 truncate font-sans leading-tight',
+            abnormal ? 'text-[10px]' : 'text-[11px]',
+            abnormal ? statusTextClass(summary.status) : 'text-ink-muted',
+          )}
+        >
+          {abnormal ? `${statusLabel(summary.status)} · fuera de rango` : trendLabel(summary.trend)}
+        </p>
+      </Card>
+    </div>
   );
 }
 
@@ -169,21 +171,37 @@ export default function OverviewPage() {
         }
       />
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-white/70 bg-surface/70 px-3 py-2 font-sans text-[11px] text-ink-muted shadow-neo-xs">
+      <div
+        className={cn(
+          'flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg border-l-[3px] bg-surface/70 px-3 py-2 font-sans text-[11px] text-ink-muted shadow-neo-xs',
+          data.activeAlerts > 0 ? 'border-l-warn' : 'border-l-ok',
+        )}
+      >
         <span
           className={cn(
-            'rounded-full px-2 py-0.5',
+            'flex items-center gap-1.5 rounded-full px-2 py-0.5 shadow-neo-xs',
             data.activeAlerts > 0 ? 'bg-warn-bg text-warn' : 'bg-ok-bg text-ok',
           )}
         >
+          <span className="relative flex h-1.5 w-1.5">
+            {data.activeAlerts > 0 ? (
+              <span className="absolute inset-0 rounded-full bg-warn animate-pulse-ring" />
+            ) : null}
+            <span
+              className={cn(
+                'relative h-1.5 w-1.5 rounded-full',
+                data.activeAlerts > 0 ? 'bg-warn' : 'bg-ok',
+              )}
+            />
+          </span>
           {data.activeAlerts === 0 ? 'Sin alertas activas' : `${data.activeAlerts} alertas activas`}
         </span>
-        <span className="text-ink-soft">|</span>
+        <span className="opacity-40">·</span>
         <span>
           {data.locations.filter((location) => location.status !== 'NORMAL').length} ubicaciones
           fuera de rango
         </span>
-        <span className="text-ink-soft">|</span>
+        <span className="opacity-40">·</span>
         <span>Última lectura: {data.lastReadingAt ? formatRelative(data.lastReadingAt) : '—'}</span>
       </div>
 

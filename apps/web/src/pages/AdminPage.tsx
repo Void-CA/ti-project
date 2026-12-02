@@ -34,6 +34,7 @@ import {
   useUpdateThreshold,
   useUsers,
 } from '@/lib/queries';
+import { VARIABLE_COLORS } from '@/components/VariableIcon';
 
 const VARIABLES: Variable[] = ['TEMPERATURE', 'HUMIDITY', 'OCCUPANCY', 'POWER'];
 const SEVERITIES: Severity[] = ['WARNING', 'CRITICAL', 'INFO'];
@@ -80,7 +81,10 @@ function ThresholdRow({
           : '—';
 
   return (
-    <div className="rounded-lg bg-surface p-3 shadow-neo-sm">
+    <div
+      className="panel-accent rounded-lg bg-surface p-3 pt-4 shadow-neo-sm"
+      style={{ '--accent': VARIABLE_COLORS[threshold.variable] } as React.CSSProperties}
+    >
       <div className="mb-3">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
