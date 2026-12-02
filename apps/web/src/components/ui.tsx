@@ -17,16 +17,23 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   loading?: boolean;
 }
 
+/**
+ * Botones neumórficos: el primario se apoya en el color de marca y el resto
+ * en el relieve del sustrato. Todos comparten el "press" físico (hundido).
+ */
 const buttonVariants: Record<ButtonVariant, string> = {
-  primary: 'bg-brand text-white hover:bg-brand-dark active:bg-brand-dark',
-  secondary: 'border border-line bg-surface text-ink hover:bg-slate-50',
-  ghost: 'text-ink-muted hover:bg-slate-100 hover:text-ink',
-  danger: 'border border-danger-border bg-danger-bg text-danger hover:bg-red-100',
+  primary:
+    'bg-gradient-to-br from-brand to-brand-dark text-white shadow-brand-glow hover:from-brand-dark hover:to-brand hover:shadow-brand-glow-lg',
+  secondary:
+    'bg-surface text-ink shadow-neo-sm hover:bg-neo-raised hover:shadow-neo-md hover:text-ink-strong',
+  ghost: 'bg-transparent text-ink-muted hover:bg-white/70 hover:text-ink',
+  danger:
+    'border border-danger-border/70 bg-danger-bg text-danger shadow-neo-xs hover:bg-danger-border/25',
 };
 
 const buttonSizes: Record<ButtonSize, string> = {
-  sm: 'h-8 px-2.5 text-[11px]',
-  md: 'h-9 px-3.5 text-[13px]',
+  sm: 'h-8 gap-1 px-2.5 text-[11px]',
+  md: 'h-10 gap-1.5 px-4 text-[12px]',
 };
 
 export function Button({
@@ -41,7 +48,9 @@ export function Button({
   return (
     <button
       className={cn(
-        'focus-ring inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition disabled:cursor-not-allowed disabled:opacity-50',
+        'focus-ring press inline-flex items-center justify-center rounded-lg font-sans tracking-wide transition-all duration-200 ease-soft',
+        'hover:-translate-y-0.5 active:translate-y-0 active:shadow-neo-pressed',
+        'disabled:pointer-events-none disabled:opacity-50',
         buttonVariants[variant],
         buttonSizes[size],
         className,
@@ -73,8 +82,10 @@ export function CardHeader({
   return (
     <div className={cn('panel-header', className)}>
       <div className="min-w-0">
-        <h2 className="text-[14px] font-semibold text-ink-strong">{title}</h2>
-        {subtitle ? <p className="mt-0.5 text-[12px] text-ink-muted">{subtitle}</p> : null}
+        <h2 className="font-display text-[15px] leading-tight text-ink-strong">{title}</h2>
+        {subtitle ? (
+          <p className="mt-1 font-sans text-[12px] leading-snug text-ink-muted">{subtitle}</p>
+        ) : null}
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}
     </div>
@@ -93,11 +104,25 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        {eyebrow ? <p className="mb-1 text-[11px] font-medium text-brand">{eyebrow}</p> : null}
-        <h1 className="text-[24px] font-semibold tracking-tight text-ink-strong">{title}</h1>
-        {subtitle ? <p className="mt-1 max-w-3xl text-[13px] text-ink-muted">{subtitle}</p> : null}
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-4 animate-fade-up">
+      <div className="min-w-0">
+        {eyebrow ? (
+          <p className="mb-2 inline-flex items-center gap-2 rounded-full bg-brand-light/80 px-2.5 py-1 font-sans text-2xs uppercase tracking-eyebrow text-brand-deeper shadow-inner-hair">
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="absolute inset-0 rounded-full bg-brand animate-pulse-ring" />
+              <span className="relative h-1.5 w-1.5 rounded-full bg-brand-dark" />
+            </span>
+            {eyebrow}
+          </p>
+        ) : null}
+        <h1 className="text-balance font-display text-[28px] leading-[1.08] tracking-tight text-ink-strong sm:text-[32px]">
+          {title}
+        </h1>
+        {subtitle ? (
+          <p className="mt-2 max-w-3xl font-sans text-[13px] leading-relaxed text-ink-muted">
+            {subtitle}
+          </p>
+        ) : null}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
     </div>
@@ -108,7 +133,9 @@ export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElem
   return (
     <input
       className={cn(
-        'h-9 w-full rounded-md border border-line bg-surface px-2.5 text-[13px] text-ink placeholder:text-ink-soft focus:border-brand focus:ring-2 focus:ring-brand/15',
+        'h-10 w-full rounded-lg border border-transparent bg-neo-sunken px-3 font-sans text-[13px] text-ink shadow-neo-inset-sm',
+        'placeholder:text-ink-soft transition-all duration-200 ease-soft',
+        'hover:shadow-neo-inset focus:border-brand/40 focus:bg-neo-raised focus:shadow-neo-inset focus:ring-2 focus:ring-brand/20',
         className,
       )}
       {...props}
@@ -120,7 +147,9 @@ export function Select({ className, children, ...props }: SelectHTMLAttributes<H
   return (
     <select
       className={cn(
-        'h-9 w-full rounded-md border border-line bg-surface px-2.5 text-[13px] text-ink focus:border-brand focus:ring-2 focus:ring-brand/15',
+        'h-10 w-full rounded-lg border border-transparent bg-neo-sunken px-3 font-sans text-[13px] text-ink shadow-neo-inset-sm',
+        'transition-all duration-200 ease-soft',
+        'hover:shadow-neo-inset focus:border-brand/40 focus:bg-neo-raised focus:shadow-neo-inset focus:ring-2 focus:ring-brand/20',
         className,
       )}
       {...props}
@@ -141,9 +170,13 @@ export function Field({
 }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-[11px] font-medium text-ink-muted">{label}</span>
+      <span className="mb-1.5 block font-sans text-2xs uppercase tracking-eyebrow text-ink-muted">
+        {label}
+      </span>
       {children}
-      {hint ? <span className="mt-1 block text-[10px] text-ink-soft">{hint}</span> : null}
+      {hint ? (
+        <span className="mt-1.5 block font-sans text-[10px] text-ink-soft">{hint}</span>
+      ) : null}
     </label>
   );
 }
@@ -153,7 +186,14 @@ export function Spinner({ className = 'h-5 w-5' }: { className?: string }) {
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn('animate-pulse rounded-md bg-slate-100', className)} />;
+  return (
+    <div
+      className={cn(
+        'animate-shimmer rounded-lg bg-[linear-gradient(100deg,#dee8ef_20%,#eef5f9_50%,#dee8ef_80%)] bg-[length:200%_100%]',
+        className,
+      )}
+    />
+  );
 }
 
 export function EmptyState({
@@ -168,13 +208,19 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
-      {icon ? <div className="mb-3 text-ink-soft">{icon}</div> : null}
-      <h3 className="text-[13px] font-semibold text-ink">{title}</h3>
-      {description ? (
-        <p className="mt-1 max-w-md text-[12px] text-ink-muted">{description}</p>
+    <div className="flex flex-col items-center justify-center px-6 py-14 text-center animate-fade-in">
+      {icon ? (
+        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-surface text-brand shadow-neo-sm">
+          {icon}
+        </div>
       ) : null}
-      {action ? <div className="mt-4">{action}</div> : null}
+      <h3 className="font-display text-[15px] text-ink-strong">{title}</h3>
+      {description ? (
+        <p className="mt-1.5 max-w-md font-sans text-[12px] leading-relaxed text-ink-muted">
+          {description}
+        </p>
+      ) : null}
+      {action ? <div className="mt-5">{action}</div> : null}
     </div>
   );
 }
@@ -207,36 +253,41 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-fade-in"
       role="dialog"
       aria-modal="true"
     >
       <button
         type="button"
         aria-label="Cerrar"
-        className="absolute inset-0 bg-slate-900/40"
+        className="absolute inset-0 bg-ink-strong/35 backdrop-blur-[3px]"
         onClick={onClose}
       />
-      <div className="panel relative w-full max-w-lg overflow-hidden">
-        <div className="flex items-start justify-between gap-4 border-b border-line px-4 py-3">
+      <div className="panel relative w-full max-w-lg overflow-hidden rounded-2xl shadow-neo-xl animate-pop-in">
+        <div className="flex items-start justify-between gap-4 px-5 py-4 shadow-[0_1px_0_0_rgba(255,255,255,0.85)]">
           <div>
-            <h2 className="text-[14px] font-semibold text-ink-strong">{title}</h2>
+            <h2 className="font-display text-[16px] text-ink-strong">{title}</h2>
             {description ? (
-              <p className="mt-0.5 text-[12px] text-ink-muted">{description}</p>
+              <p className="mt-1 font-sans text-[12px] text-ink-muted">{description}</p>
             ) : null}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="focus-ring rounded p-1 text-ink-muted hover:bg-slate-100 hover:text-ink"
+            className="focus-ring rounded-full p-1.5 text-ink-muted transition-all duration-200 ease-soft hover:bg-white/70 hover:text-ink hover:shadow-neo-sm"
             aria-label="Cerrar ventana"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="px-4 py-4">{children}</div>
+        <div className="px-5 py-4">{children}</div>
         {footer ? (
-          <div className="flex justify-end gap-2 border-t border-line px-4 py-3">{footer}</div>
+          <div
+            className="flex justify-end gap-2 px-5 py-3.5 shadow-[0_-1px_0_0_rgba(255,255,255,0.85)]"
+            style={{ background: 'linear-gradient(to bottom, rgba(255,255,255,0.35), transparent)' }}
+          >
+            {footer}
+          </div>
         ) : null}
       </div>
     </div>
