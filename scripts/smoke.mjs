@@ -55,6 +55,19 @@ async function ingest(readings) {
   return body;
 }
 
+async function ingestRaw(readings) {
+  const response = await fetch(`${API_URL}/api/ingest`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-ingest-key': INGEST_API_KEY,
+    },
+    body: JSON.stringify({ readings }),
+  });
+  const body = await response.json().catch(() => ({}));
+  return { status: response.status, body };
+}
+
 async function findAlert(cookie, id) {
   const response = await fetch(`${API_URL}/api/alerts?status=ALL&limit=100`, {
     headers: { cookie },
@@ -71,10 +84,34 @@ async function main() {
   if (!health.ok) fail(`health respondio ${health.status}`);
   ok('API y base de datos responden');
 
+  const badLogin = await fetch(`${API_URL}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: 'admin@ciberlab.local', password: 'ClaveIncorrecta123!' }),
+  });
+  if (badLogin.status !== 401) fail(`login invalido: se esperaba 401, se obtuvo ${badLogin.status}`);
+  ok('login con clave incorrecta devuelve 401');
+
   const cookie = await login('coordinador@ciberlab.local', 'Coord123!');
   ok('login de coordinador');
 
   const now = Date.now();
+
+  const rejected = await ingestRaw([
+    {
+      locationCode: 'Z01',
+      variable: 'TEMPERATURE',
+      value: 999,
+      unit: '\u00b0C',
+      ts: new Date(now).toISOString(),
+      source: 'smoke',
+    },
+  ]);
+  if (rejected.status !== 400 || (rejected.body.rejected ?? 0) < 1) {
+    fail(`validacion de rango: se esperaba rechazo, se obtuvo ${rejected.status} ${JSON.stringify(rejected.body)}`);
+  }
+  ok('lectura fuera de rango fisico rechazada');
+
   const highReadings = [0, 1, 2].map((index) => ({
     locationCode: 'P03',
     variable: 'OCCUPANCY',
@@ -99,14 +136,14 @@ async function main() {
     const alerts = await findAlert(cookie);
     alert = alerts.find(
       (item) =>
-        item.ruleCode === 'OCC_CAPACITY' && item.status === 'OPEN' && item.location.code === 'P03',
+        item.ruleCode === 'OCC_CAPACITY' && item.status === 'OPEN' && item.location.code === 'LAB',
     );
     if (alert) break;
     await sleep(1_000);
   }
 
-  if (!alert) fail('no hay una alerta OCC_CAPACITY abierta');
-  ok(`alerta OCC_CAPACITY disponible (${alert.id.slice(0, 8)}...)`);
+  if (!alert) fail('no hay una alerta OCC_CAPACITY abierta a nivel de laboratorio');
+  ok(`alerta OCC_CAPACITY agregada en LAB (valor ${alert.value}, ${alert.id.slice(0, 8)}...)`);
 
   const ack = await fetch(`${API_URL}/api/alerts/${alert.id}`, {
     method: 'PATCH',
@@ -117,7 +154,7 @@ async function main() {
   ok('alerta reconocida por el coordinador');
 
   const normalReadings = [0, 1, 2].map((index) => ({
-    locationCode: alert.location.code,
+    locationCode: 'P03',
     variable: 'OCCUPANCY',
     value: 3,
     unit: 'personas',
@@ -144,12 +181,14 @@ async function main() {
   }
   ok(`export CSV con ${csv.split('\n').length - 1} filas`);
 
+  const summaryStarted = performance.now();
   const summaryResponse = await fetch(`${API_URL}/api/summary`, { headers: { cookie } });
   const summary = await summaryResponse.json();
+  const summaryMs = Math.round(performance.now() - summaryStarted);
   if (!summaryResponse.ok || !summary.variables?.TEMPERATURE) {
     fail('summary invalido');
   }
-  ok(`summary con ${summary.locations?.length ?? 0} ubicaciones`);
+  ok(`summary con ${summary.locations?.length ?? 0} ubicaciones en ${summaryMs} ms`);
 
   const viewerCookie = await login('viewer@ciberlab.local', 'Viewer123!');
   const forbidden = await fetch(`${API_URL}/api/thresholds/TEMPERATURE`, {
