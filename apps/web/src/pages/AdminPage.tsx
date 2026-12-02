@@ -34,7 +34,6 @@ import {
   useUpdateThreshold,
   useUsers,
 } from '@/lib/queries';
-import { VARIABLE_COLORS } from '@/components/VariableIcon';
 
 const VARIABLES: Variable[] = ['TEMPERATURE', 'HUMIDITY', 'OCCUPANCY', 'POWER'];
 const SEVERITIES: Severity[] = ['WARNING', 'CRITICAL', 'INFO'];
@@ -81,13 +80,7 @@ function ThresholdRow({
           : '—';
 
   return (
-    <div
-      className="rounded-lg p-3 shadow-neo-sm"
-      style={{
-        backgroundImage: `radial-gradient(130% 110% at 0% 0%, ${VARIABLE_COLORS[threshold.variable]}2e 0%, transparent 62%)`,
-        backgroundColor: '#EDF3F7',
-      }}
-    >
+    <div className="rounded-lg bg-surface p-3 shadow-neo-sm">
       <div className="mb-3">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">

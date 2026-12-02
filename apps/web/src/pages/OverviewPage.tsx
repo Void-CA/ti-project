@@ -51,12 +51,7 @@ function KpiCard({
   const abnormal = summary.status !== 'NORMAL';
 
   return (
-    <Card
-      className="panel-interactive p-4"
-      style={{
-        backgroundImage: `radial-gradient(130% 115% at 0% 0%, ${color}3d 0%, transparent 64%)`,
-      }}
-    >
+    <Card className="panel-interactive p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <span
@@ -174,16 +169,11 @@ export default function OverviewPage() {
         }
       />
 
-      <div
-        className={cn(
-          'flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg border-l-[3px] bg-surface/70 px-3 py-2 font-sans text-[11px] text-ink-muted shadow-neo-xs',
-          data.activeAlerts > 0 ? 'border-l-warn' : 'border-l-ok',
-        )}
-      >
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl bg-cream px-4 py-2.5 font-sans text-[11px] text-ink shadow-neo-sm">
         <span
           className={cn(
-            'flex items-center gap-1.5 rounded-full px-2 py-0.5 shadow-neo-xs',
-            data.activeAlerts > 0 ? 'bg-warn-bg text-warn' : 'bg-ok-bg text-ok',
+            'flex items-center gap-1.5 rounded-full bg-white/70 px-2 py-0.5 shadow-neo-xs',
+            data.activeAlerts > 0 ? 'text-warn' : 'text-ok',
           )}
         >
           <span className="relative flex h-1.5 w-1.5">

@@ -23,10 +23,8 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
  * en el relieve del sustrato. Todos comparten el "press" físico (hundido).
  */
 const buttonVariants: Record<ButtonVariant, string> = {
-  primary:
-    'bg-gradient-to-br from-brand to-brand-dark text-white shadow-brand-glow hover:from-brand-dark hover:to-brand hover:shadow-brand-glow-lg',
-  secondary:
-    'bg-surface text-ink shadow-neo-sm hover:bg-neo-raised hover:shadow-neo-md hover:text-ink-strong',
+  primary: 'bg-brand text-white shadow-neo-sm hover:bg-brand-dark hover:shadow-neo-md',
+  secondary: 'bg-canvas text-brand-deeper shadow-neo-sm hover:bg-surface hover:shadow-neo-md',
   ghost: 'bg-transparent text-ink-muted hover:bg-white/70 hover:text-ink',
   danger:
     'border border-danger-border/70 bg-danger-bg text-danger shadow-neo-xs hover:bg-danger-border/25',

@@ -2,7 +2,6 @@ import { VARIABLE_META, type Variable } from '@ciberlab/contracts';
 import { Download, RefreshCw } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { HistoryChart } from '@/components/charts';
-import { VARIABLE_COLORS } from '@/components/VariableIcon';
 import {
   Button,
   Card,
@@ -163,16 +162,8 @@ export default function HistoryPage() {
       </Card>
 
       <div className="stagger grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {statItems.map((item, index) => (
-          <Card
-            key={item.label}
-            className="panel-interactive p-4"
-            style={{
-              backgroundImage: `radial-gradient(130% 110% at 0% 0%, ${
-                index === 3 ? '#3D97BC' : VARIABLE_COLORS[variable]
-              }2e 0%, transparent 62%)`,
-            }}
-          >
+        {statItems.map((item) => (
+          <Card key={item.label} className="panel-interactive p-4">
             <p className="label">{item.label}</p>
             <p className="num animate-pop mt-2 text-[20px] text-ink-strong">{item.value}</p>
           </Card>

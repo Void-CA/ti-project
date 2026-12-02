@@ -8,15 +8,15 @@ export default {
         // ---- Neumorphic substrate -------------------------------------------
         // El lienzo y las superficies comparten el mismo tono para que la luz
         // (blanco) y la sombra (azul grisáceo) puedan esculpir el relieve.
-        canvas: '#E7EEF3',
-        surface: '#EDF3F7',
+        canvas: '#EAF1F2',
+        surface: '#EDF3F3',
         line: '#CFDDE7',
         neo: {
-          base: '#E7EEF3',
-          surface: '#EDF3F7',
+          base: '#EAF1F2',
+          surface: '#EDF3F3',
           raised: '#F6FAFC',
-          sunken: '#DEE8EF',
-          shade: '#B7C9D4',
+          sunken: '#DEE7E9',
+          shade: '#C8D3D5',
           light: '#FFFFFF',
           edge: '#CFDDE7',
         },
@@ -107,25 +107,26 @@ export default {
 
       // Doble luz: highlight blanco arriba-izquierda, sombra azulada abajo-derecha.
       boxShadow: {
-        card: '8px 8px 20px rgba(163, 180, 192, 0.45), -8px -8px 20px rgba(255, 255, 255, 0.92)',
-        'neo-xs': '2px 2px 6px rgba(163, 180, 192, 0.4), -2px -2px 6px rgba(255, 255, 255, 0.85)',
-        'neo-sm': '4px 4px 10px rgba(163, 180, 192, 0.42), -4px -4px 10px rgba(255, 255, 255, 0.9)',
-        'neo-md':
-          '8px 8px 20px rgba(163, 180, 192, 0.45), -8px -8px 20px rgba(255, 255, 255, 0.92)',
-        'neo-lg':
-          '14px 14px 32px rgba(155, 174, 187, 0.5), -14px -14px 32px rgba(255, 255, 255, 0.95)',
-        'neo-xl':
-          '22px 22px 56px rgba(148, 168, 182, 0.55), -22px -22px 56px rgba(255, 255, 255, 0.96)',
+        card: '7px 7px 16px rgba(200, 211, 213, 0.95), -7px -7px 16px rgba(255, 255, 255, 1)',
+        'neo-xs': '2px 2px 6px rgba(200, 211, 213, 0.9), -2px -2px 6px rgba(255, 255, 255, 1)',
+        'neo-sm': '5px 5px 11px rgba(200, 211, 213, 0.9), -5px -5px 11px rgba(255, 255, 255, 1)',
+        'neo-md': '7px 7px 16px rgba(200, 211, 213, 0.95), -7px -7px 16px rgba(255, 255, 255, 1)',
+        'neo-lg': '12px 12px 26px rgba(200, 211, 213, 1), -12px -12px 26px rgba(255, 255, 255, 1)',
+        'neo-xl': '18px 18px 44px rgba(197, 208, 211, 1), -18px -18px 44px rgba(255, 255, 255, 1)',
         'neo-hover':
-          '14px 14px 30px rgba(148, 168, 182, 0.5), -14px -14px 30px rgba(255, 255, 255, 0.98)',
+          '10px 10px 22px rgba(198, 210, 212, 0.95), -10px -10px 22px rgba(255, 255, 255, 1)',
         'neo-inset-sm':
-          'inset 2px 2px 5px rgba(163, 180, 192, 0.5), inset -2px -2px 5px rgba(255, 255, 255, 0.85)',
+          'inset 2px 2px 5px rgba(200, 211, 213, 0.95), inset -2px -2px 5px rgba(255, 255, 255, 0.95)',
         'neo-inset':
-          'inset 5px 5px 11px rgba(163, 180, 192, 0.52), inset -5px -5px 11px rgba(255, 255, 255, 0.9)',
+          'inset 5px 5px 11px rgba(200, 211, 213, 0.95), inset -5px -5px 11px rgba(255, 255, 255, 0.95)',
         'neo-inset-lg':
-          'inset 9px 9px 20px rgba(155, 174, 187, 0.55), inset -9px -9px 20px rgba(255, 255, 255, 0.92)',
+          'inset 9px 9px 20px rgba(197, 208, 211, 1), inset -9px -9px 20px rgba(255, 255, 255, 1)',
         'neo-pressed':
-          'inset 3px 3px 7px rgba(143, 160, 173, 0.6), inset -3px -3px 7px rgba(255, 255, 255, 0.82)',
+          'inset 3px 3px 7px rgba(190, 203, 206, 1), inset -3px -3px 7px rgba(255, 255, 255, 0.95)',
+        'sidebar-inset':
+          'inset 2px 2px 5px rgba(17, 61, 79, 0.2), inset -2px -2px 5px rgba(255, 255, 255, 0.08)',
+        'sidebar-active':
+          '5px 5px 12px rgba(17, 61, 79, 0.3), -3px -3px 9px rgba(255, 255, 255, 0.12)',
         'neo-ring': '0 0 0 1px rgba(255, 255, 255, 0.7), 0 10px 26px rgba(148, 168, 182, 0.35)',
         'brand-glow': '0 10px 26px rgba(61, 151, 188, 0.35)',
         'brand-glow-lg': '0 18px 44px rgba(61, 151, 188, 0.42)',

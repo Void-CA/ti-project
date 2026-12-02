@@ -64,23 +64,21 @@ export function DashboardLayout({ user, children }: { user: SessionUser; childre
 
   return (
     <div className="min-h-screen bg-canvas">
-      <aside className="surface-cream fixed inset-y-0 left-0 z-40 hidden w-[232px] flex-col border-r border-white/70 shadow-[10px_0_30px_-18px_rgba(148,168,182,0.9)] lg:flex">
+      <aside className="surface-sidebar fixed inset-y-0 left-0 z-40 hidden w-[232px] flex-col border-r border-white/10 shadow-[10px_0_30px_-18px_rgba(23,48,61,0.55)] lg:flex">
         <div className="relative flex items-center gap-2.5 px-4 py-4">
-          <div className="animate-float-y rounded-xl bg-gradient-to-br from-brand to-brand-dark p-1 shadow-brand-glow">
-            <LabMark className="h-7 w-7" inverted />
+          <div className="animate-float-y rounded-xl bg-cream p-1 shadow-cream-glow">
+            <LabMark className="h-7 w-7" />
           </div>
           <div>
-            <p className="font-display text-[14px] tracking-tight text-brand-deeper">
-              CiberLab Vital
-            </p>
-            <p className="mt-0.5 font-sans text-[10px] leading-tight text-brand-deeper/70">
+            <p className="font-display text-[14px] tracking-tight text-white">CiberLab Vital</p>
+            <p className="mt-0.5 font-sans text-[10px] leading-tight text-white/60">
               Laboratorio de Cibernética Electrónica
             </p>
           </div>
         </div>
 
         <nav className="animate-fade-left flex-1 px-2 py-3">
-          <p className="label px-2 pb-2 pt-1 text-brand-deeper/55">Monitoreo</p>
+          <p className="label px-2 pb-2 pt-1 text-white/50">Monitoreo</p>
           <div className="stagger space-y-1">
             {visibleItems.map((item) => (
               <NavLink
@@ -91,8 +89,8 @@ export function DashboardLayout({ user, children }: { user: SessionUser; childre
                   cn(
                     'relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] transition-all duration-300 ease-soft',
                     isActive
-                      ? 'bg-gradient-to-br from-brand to-brand-dark font-medium text-white shadow-brand-glow'
-                      : 'text-brand-deeper/75 hover:-translate-y-px hover:bg-white/70 hover:text-brand-deeper hover:shadow-neo-sm',
+                      ? 'bg-cream font-medium text-brand-deeper shadow-sidebar-active'
+                      : 'text-white/75 hover:-translate-y-px hover:bg-white/10 hover:text-white',
                   )
                 }
               >
@@ -108,20 +106,20 @@ export function DashboardLayout({ user, children }: { user: SessionUser; childre
           </div>
         </nav>
 
-        <div className="border-t border-brand-deeper/10 p-3">
-          <div className="flex items-center gap-2.5 rounded-xl bg-white/65 px-2 py-1.5 shadow-neo-sm transition-all duration-300 ease-soft hover:bg-white/85">
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-dark text-[11px] text-white shadow-neo-sm">
+        <div className="border-t border-white/10 p-3">
+          <div className="flex items-center gap-2.5 rounded-xl bg-white/10 px-2 py-1.5 shadow-sidebar-inset transition-all duration-300 ease-soft hover:bg-white/15">
+            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-cream text-[11px] text-brand-deeper shadow-neo-sm">
               {initials || 'CB'}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-[11px] font-medium leading-tight text-ink">{user.name}</p>
-              <p className="font-sans text-[10px] text-ink-muted">{roleLabel(user.role)}</p>
+              <p className="text-[11px] font-medium leading-tight text-white">{user.name}</p>
+              <p className="font-sans text-[10px] text-white/60">{roleLabel(user.role)}</p>
             </div>
             <button
               type="button"
               onClick={() => void handleLogout()}
               disabled={logout.isPending}
-              className="focus-ring rounded-lg p-1.5 text-ink-muted transition-all duration-300 ease-soft hover:bg-danger-bg hover:text-danger hover:shadow-neo-xs"
+              className="focus-ring rounded-lg p-1.5 text-white/60 transition-all duration-300 ease-soft hover:bg-white/15 hover:text-white"
               aria-label="Cerrar sesión"
             >
               <LogOut className="h-4 w-4" />

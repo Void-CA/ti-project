@@ -149,10 +149,17 @@
 
   /* Panel base: reemplaza la tarjeta plana por una losa con relieve. */
   .panel {
-    @apply relative rounded-xl bg-surface shadow-neo-md;
+    @apply relative rounded-xl shadow-neo-md;
+    background-color: #edf3f3;
+    border: 1px solid rgba(61, 151, 188, 0.18);
     /* Deja que el panel encoja dentro de grid/flex para que las tablas
        anchas scrolleen dentro de su wrapper y no arrastren la página. */
     min-width: 0;
+  }
+
+  /* Sidebar del prototipo: azul de marca con degradado profundo. */
+  .surface-sidebar {
+    background-image: linear-gradient(165deg, #3d97bc 0%, #236d8c 58%, #1d5871 100%);
   }
 
   .panel-header {
@@ -308,6 +315,11 @@
   /* El crema como superficie real, no como acento decorativo. */
   .surface-cream {
     background-image: linear-gradient(168deg, #fffef2 0%, #fffbd5 46%, #f7f1bd 100%);
+  }
+
+  /* Alias del crema plano del prototipo (pill activo y banda de estado). */
+  .surface-cream-flat {
+    background-color: #fffbd5;
   }
 
   /* Malla luminosa: usada en el escenario de acceso. */
