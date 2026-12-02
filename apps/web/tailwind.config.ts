@@ -83,8 +83,8 @@ export default {
         sans: ['Chillax', '"Inter Variable"', 'system-ui', 'sans-serif'],
         // Números principales
         numeric: ['Toreno', 'Chillax', 'system-ui', 'sans-serif'],
-        // Se mapea a Toreno para que las cifras tabulares hereden la display face
-        mono: ['Toreno', 'ui-monospace', 'monospace'],
+        // Cadenas técnicas (correos, códigos, ids): se quedan en mono legible
+        mono: ['"JetBrains Mono Variable"', 'ui-monospace', 'monospace'],
       },
 
       fontSize: {
