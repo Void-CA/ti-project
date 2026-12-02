@@ -29,6 +29,7 @@
     "sim:humidity": "pnpm --filter @ciberlab/simulator start -- --scenario humidity",
     "sim:after-hours": "pnpm --filter @ciberlab/simulator start -- --scenario after-hours",
     "smoke": "node scripts/smoke.mjs",
+    "dataset:7d": "pnpm --filter @ciberlab/api exec tsx prisma/fixtures/dump-history.ts",
     "benchmark": "node scripts/benchmark.mjs",
     "backup": "bash scripts/backup.sh",
     "restore": "bash scripts/restore.sh",
