@@ -2,6 +2,7 @@ import { Loader2, X } from 'lucide-react';
 import {
   useEffect,
   type ButtonHTMLAttributes,
+  type CSSProperties,
   type InputHTMLAttributes,
   type ReactNode,
   type SelectHTMLAttributes,
@@ -64,8 +65,20 @@ export function Button({
   );
 }
 
-export function Card({ className, children }: { className?: string; children: ReactNode }) {
-  return <section className={cn('panel', className)}>{children}</section>;
+export function Card({
+  className,
+  children,
+  style,
+}: {
+  className?: string;
+  children: ReactNode;
+  style?: CSSProperties;
+}) {
+  return (
+    <section className={cn('panel', className)} style={style}>
+      {children}
+    </section>
+  );
 }
 
 export function CardHeader({
@@ -107,7 +120,7 @@ export function PageHeader({
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4 animate-fade-up">
       <div className="min-w-0">
         {eyebrow ? (
-          <p className="mb-2 inline-flex items-center gap-2 rounded-full bg-brand-light/80 px-2.5 py-1 font-sans text-2xs uppercase tracking-eyebrow text-brand-deeper shadow-inner-hair">
+          <p className="mb-2 inline-flex items-center gap-2 rounded-full bg-cream px-3 py-1 font-sans text-2xs uppercase tracking-eyebrow text-brand-deeper shadow-neo-sm">
             <span className="relative flex h-1.5 w-1.5">
               <span className="absolute inset-0 rounded-full bg-brand animate-pulse-ring" />
               <span className="relative h-1.5 w-1.5 rounded-full bg-brand-dark" />
@@ -118,7 +131,6 @@ export function PageHeader({
         <h1 className="text-balance font-display text-[28px] leading-[1.08] tracking-tight text-ink-strong sm:text-[32px]">
           {title}
         </h1>
-        <span aria-hidden="true" className="brand-rule mt-3 block h-[3px] w-16 rounded-full" />
         {subtitle ? (
           <p className="mt-2 max-w-3xl font-sans text-[13px] leading-relaxed text-ink-muted">
             {subtitle}
@@ -148,7 +160,7 @@ export function Select({ className, children, ...props }: SelectHTMLAttributes<H
   return (
     <select
       className={cn(
-        'h-10 w-full rounded-lg border border-transparent bg-neo-sunken px-3 font-sans text-[13px] text-ink shadow-neo-inset-sm',
+        'select-field h-10 w-full rounded-lg border border-transparent bg-neo-sunken font-sans text-[13px] text-ink shadow-neo-inset-sm',
         'transition-all duration-200 ease-soft',
         'hover:shadow-neo-inset focus:border-brand/40 focus:bg-neo-raised focus:shadow-neo-inset focus:ring-2 focus:ring-brand/20',
         className,
