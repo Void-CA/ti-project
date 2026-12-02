@@ -150,7 +150,7 @@ export function IsoLabScene({ className }: { className?: string }) {
 
   return (
     <svg
-      viewBox="76 40 414 348"
+      viewBox="76 18 414 370"
       className={className}
       aria-hidden="true"
       role="presentation"

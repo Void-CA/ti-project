@@ -107,7 +107,7 @@ export default function LoginPage() {
             ))}
           </div>
 
-          <div className="mt-6 flex min-h-0 max-h-[36vh] flex-1 items-center justify-center">
+          <div className="mt-8 flex min-h-0 max-h-[34vh] flex-1 items-center justify-center">
             <IsoLabScene className="h-full w-full" />
           </div>
         </div>
