@@ -70,6 +70,10 @@ function SensorCard({
 }) {
   const values = sensorValues(location);
   const abnormal = location.status !== 'NORMAL';
+  /** Las tres líneas se calculan sobre la altura real para que nunca se salgan. */
+  const titleY = y + height * 0.3;
+  const primaryY = y + height * 0.63;
+  const secondaryY = y + height * 0.87;
 
   return (
     <g
@@ -105,34 +109,44 @@ function SensorCard({
         y={y}
         width={width}
         height={height}
-        rx="4"
+        rx="7"
         fill="#FFFFFF"
         stroke={selected ? BRAND : BORDER_COLOR[location.status]}
         strokeWidth={selected ? 2 : 1}
+        filter="url(#fp-card-shadow)"
       />
       <rect
         x={x}
         y={y}
         width={width}
         height={height}
-        rx="4"
+        rx="7"
         fill={BRAND}
         className="pointer-events-none opacity-0 transition-opacity duration-300 ease-soft group-hover:opacity-[0.07]"
       />
-      <rect x={x} y={y} width="4" height={height} fill={STATUS_COLOR[location.status]} />
-      {selected ? <rect x={x + width - 4} y={y} width="4" height={height} fill={CREAM} /> : null}
+      <rect
+        x={x}
+        y={y + 1}
+        width="4"
+        height={height - 2}
+        rx="2"
+        fill={STATUS_COLOR[location.status]}
+      />
+      {selected ? (
+        <rect x={x + width - 4} y={y + 1} width="4" height={height - 2} rx="2" fill={CREAM} />
+      ) : null}
       <text
         x={x + 12}
-        y={y + 18}
+        y={titleY}
         fill="#4B6876"
-        fontSize="11"
+        fontSize="10.5"
         fontFamily="Chillax, 'Inter Variable', system-ui, sans-serif"
       >
         {values.title}
       </text>
       <text
         x={x + 12}
-        y={y + 36}
+        y={primaryY}
         fill="#17303D"
         fontSize="14"
         fontFamily="Toreno, ui-monospace, monospace"
@@ -141,9 +155,9 @@ function SensorCard({
       </text>
       <text
         x={x + 12}
-        y={y + 51}
+        y={secondaryY}
         fill="#7C93A0"
-        fontSize="10"
+        fontSize="9.5"
         fontFamily="Chillax, 'Inter Variable', system-ui, sans-serif"
       >
         {abnormal ? statusLabel(location.status) : values.secondary}
@@ -178,6 +192,22 @@ export function FloorPlan({
       role="img"
       aria-label="Plano esquemático del Laboratorio de Cibernética Electrónica"
     >
+      <defs>
+        <filter id="fp-card-shadow" x="-15%" y="-25%" width="130%" height="160%">
+          <feDropShadow
+            dx="0"
+            dy="1.6"
+            stdDeviation="1.8"
+            floodColor="#94A8B6"
+            floodOpacity="0.38"
+          />
+        </filter>
+        <linearGradient id="fp-floor" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#FFFDF2" />
+          <stop offset="100%" stopColor="#FBF6DE" />
+        </linearGradient>
+      </defs>
+
       <rect width="1000" height="620" fill="#F6FAFC" />
 
       {/* Muros exteriores */}
@@ -186,8 +216,8 @@ export function FloorPlan({
         y="50"
         width="900"
         height="500"
-        fill="#F6FAFC"
-        stroke="#B7C9D4"
+        fill="url(#fp-floor)"
+        stroke="#C4D8E4"
         strokeWidth="2"
       />
 
@@ -205,8 +235,14 @@ export function FloorPlan({
       <line x1="50" y1="310" x2="950" y2="310" stroke="#CFDDE7" strokeWidth="1.5" />
 
       {/* Zona 01 */}
-      <rect x="70" y="70" width="410" height="220" rx="3" fill="#E3EDF3" stroke="#CFDDE7" />
-      <text x="88" y="96" fill="#17303D" fontSize="13">
+      <rect x="70" y="70" width="410" height="220" rx="10" fill="#F1F8FC" stroke="#C9E0EE" />
+      <text
+        x="88"
+        y="96"
+        fill="#17303D"
+        fontSize="13"
+        fontFamily="Robox Std, Chillax, system-ui, sans-serif"
+      >
         Zona 01 · Electrónica
       </text>
       <text x="88" y="113" fill="#7C93A0" fontSize="10">
@@ -228,8 +264,14 @@ export function FloorPlan({
       )}
 
       {/* Zona 02 */}
-      <rect x="520" y="70" width="410" height="220" rx="3" fill="#E3EDF3" stroke="#CFDDE7" />
-      <text x="538" y="96" fill="#17303D" fontSize="13">
+      <rect x="520" y="70" width="410" height="220" rx="10" fill="#F1F8FC" stroke="#C9E0EE" />
+      <text
+        x="538"
+        y="96"
+        fill="#17303D"
+        fontSize="13"
+        fontFamily="Robox Std, Chillax, system-ui, sans-serif"
+      >
         Zona 02 · Cómputo
       </text>
       <text x="538" y="113" fill="#7C93A0" fontSize="10">
@@ -271,8 +313,14 @@ export function FloorPlan({
       </text>
 
       {/* Puestos de trabajo */}
-      <rect x="70" y="330" width="860" height="200" rx="3" fill="#E3EDF3" stroke="#CFDDE7" />
-      <text x="88" y="356" fill="#17303D" fontSize="13">
+      <rect x="70" y="330" width="860" height="200" rx="10" fill="#F1F8FC" stroke="#C9E0EE" />
+      <text
+        x="88"
+        y="356"
+        fill="#17303D"
+        fontSize="13"
+        fontFamily="Robox Std, Chillax, system-ui, sans-serif"
+      >
         Puestos de trabajo
       </text>
       <text x="88" y="373" fill="#7C93A0" fontSize="10">
@@ -286,26 +334,27 @@ export function FloorPlan({
             y={location.y - 4}
             width="124"
             height="36"
-            rx="2"
-            fill="#F6FAFC"
+            rx="7"
+            fill="#FFFFFF"
             stroke={selectedCode === location.code ? BRAND : '#CFDDE7'}
             strokeWidth={selectedCode === location.code ? 2 : 1}
+            filter="url(#fp-card-shadow)"
           />
           <rect
             x={location.x - 20}
             y={location.y - 26}
             width="40"
             height="16"
-            rx="1"
-            fill="#DEE8EF"
-            stroke="#CFDDE7"
+            rx="3"
+            fill="#FFFBD5"
+            stroke="#E9DFA4"
           />
           <line
             x1={location.x - 12}
             y1={location.y - 18}
             x2={location.x + 12}
             y2={location.y - 18}
-            stroke="#B7C9D4"
+            stroke="#C9B96A"
             strokeWidth="1.5"
           />
           <SensorCard

@@ -60,7 +60,7 @@ const FACES: Record<'structure' | 'plate' | 'cream' | 'brand' | 'zone', Face> = 
   plate: { top: '#EDF6FA', front: '#CFE2ED', side: '#B4CEDE' },
   cream: { top: '#FFFDEB', front: '#F6E9A8', side: '#E3D284' },
   brand: { top: '#EAF5FA', front: '#C3DEEC', side: '#A6CBE0' },
-  zone: { top: '#E1F1F8', front: '#B3D4E6', side: '#93BED5' },
+  zone: { top: '#D8ECF7', front: '#AFD2E5', side: '#8FBBD3' },
 };
 
 function Block({
@@ -87,8 +87,17 @@ function Block({
   const f = FACES[face];
   const edge = selected ? BRAND : 'rgba(183,201,212,0.75)';
   const edgeWidth = selected ? 2.2 : 1;
+  const [shadowX, shadowY] = proj(x + w / 2, z + d / 2, 10);
   return (
     <g>
+      <ellipse
+        cx={shadowX}
+        cy={shadowY + 5}
+        rx={(w + d) * 0.4}
+        ry={(w + d) * 0.17}
+        fill="#8FA6B4"
+        opacity="0.16"
+      />
       <polygon
         points={poly([x, z + d, h], [x + w, z + d, h], [x + w, z + d, 0], [x, z + d, 0])}
         fill={f.front}
@@ -119,6 +128,21 @@ function Block({
           fill={CREAM}
         />
       ) : null}
+      {face === 'zone' ? (
+        <polygon
+          points={poly(
+            [x + 14, z + 14, h + 0.4],
+            [x + w - 14, z + 14, h + 0.4],
+            [x + w - 14, z + d - 14, h + 0.4],
+            [x + 14, z + d - 14, h + 0.4],
+          )}
+          fill="none"
+          stroke={CREAM}
+          strokeOpacity="1"
+          strokeWidth="2.2"
+          strokeDasharray="8 6"
+        />
+      ) : null}
       {pulse ? (
         <circle
           cx={proj(x + w - 8, z + d - 2, h + 6)[0]}
@@ -139,6 +163,7 @@ function Label({
   width,
   code,
   value,
+  secondary,
   status,
   selected,
   onSelect,
@@ -149,13 +174,15 @@ function Label({
   width: number;
   code: string;
   value: string;
+  secondary?: string;
   status: Status;
   selected: boolean;
   onSelect?: () => void;
 }) {
   const [px, py] = proj(x, z, y);
-  const height = 40;
+  const height = 46;
   const accent = STATUS_COLOR[status];
+  const left = px - width / 2;
 
   return (
     <g
@@ -177,12 +204,12 @@ function Label({
         x1={px}
         y1={py + height / 2}
         x2={px}
-        y2={py + height / 2 + 22}
+        y2={py + height / 2 + 20}
         stroke={selected ? BRAND : '#B7C9D4'}
         strokeWidth="1.2"
         strokeDasharray="3 3"
       />
-      <circle cx={px} cy={py + height / 2 + 23} r="2.8" fill={accent}>
+      <circle cx={px} cy={py + height / 2 + 21} r="2.8" fill={accent}>
         <animate
           attributeName="opacity"
           values={status === 'NORMAL' ? '0.9;0.9;0.9' : '1;0.3;1'}
@@ -191,37 +218,49 @@ function Label({
         />
       </circle>
       <rect
-        x={px - width / 2}
+        x={left}
         y={py - height / 2}
         width={width}
         height={height}
-        rx="10"
+        rx="11"
         fill={selected ? '#FFFFFF' : '#F9FCFE'}
         stroke={selected ? BRAND : 'rgba(183,201,212,0.8)'}
         strokeWidth={selected ? 2 : 1}
       />
-      <rect x={px - width / 2} y={py - height / 2} width="4" height={height} rx="2" fill={accent} />
+      <rect x={left} y={py - height / 2} width="4" height={height} rx="2" fill={accent} />
       <text
-        x={px - width / 2 + 12}
-        y={py - 2}
+        x={left + 12}
+        y={py - 6}
         fill="#4B6876"
-        fontSize="9"
+        fontSize="8.5"
         fontFamily="Chillax, system-ui, sans-serif"
       >
         {code} · {statusLabel(status)}
       </text>
       <text
-        x={px - width / 2 + 12}
-        y={py + 14}
+        x={left + 12}
+        y={py + 12}
         fill="#17303D"
         fontSize="13"
         fontFamily="Toreno, system-ui, sans-serif"
       >
         {value}
       </text>
+      {secondary ? (
+        <text
+          x={left + width - 12}
+          y={py + 12}
+          textAnchor="end"
+          fill="#4B6876"
+          fontSize="9.5"
+          fontFamily="Chillax, system-ui, sans-serif"
+        >
+          {secondary}
+        </text>
+      ) : null}
       {selected ? (
         <rect
-          x={px + width / 2 - 4}
+          x={left + width - 4}
           y={py - height / 2}
           width="4"
           height={height}
@@ -246,6 +285,13 @@ function primaryValue(location: LocationSummary): string {
   return power !== undefined ? `${formatNumber(power, 0)} W` : '—';
 }
 
+/** Segunda lectura de la zona: sin ella el plano 3D perdería la humedad. */
+function secondaryValue(location: LocationSummary): string | undefined {
+  if (location.type !== 'ZONE') return undefined;
+  const humidity = location.values.HUMIDITY;
+  return humidity !== undefined ? `${formatNumber(humidity, 0)} % HR` : undefined;
+}
+
 export function FloorPlanIsometric({
   locations,
   selectedCode,
@@ -258,7 +304,7 @@ export function FloorPlanIsometric({
   className?: string;
 }) {
   const geoms: Record<LocationSummary['type'], { w: number; d: number; h: number }> = {
-    ZONE: { w: 400, d: 210, h: 14 },
+    ZONE: { w: 400, d: 210, h: 9 },
     WORKSTATION: { w: 124, d: 64, h: 26 },
     LAB: { w: 156, d: 64, h: 34 },
   };
@@ -293,8 +339,8 @@ export function FloorPlanIsometric({
     >
       <defs>
         <linearGradient id="isoPlanFloor" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#F6FBFD" />
-          <stop offset="100%" stopColor="#DCEAF2" />
+          <stop offset="0%" stopColor="#FFFDF2" />
+          <stop offset="100%" stopColor="#FBF6DE" />
         </linearGradient>
       </defs>
 
@@ -490,9 +536,10 @@ export function FloorPlanIsometric({
             x={item.x + item.w / 2}
             z={item.z + item.d / 2}
             y={item.h + 96}
-            width={158}
+            width={198}
             code={item.location.code}
             value={primaryValue(item.location)}
+            secondary={secondaryValue(item.location)}
             status={item.location.status}
             selected={selectedCode === item.location.code}
             onSelect={onSelect ? () => onSelect(item.location.code) : undefined}
