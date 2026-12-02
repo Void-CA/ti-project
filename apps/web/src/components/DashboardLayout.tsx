@@ -73,7 +73,7 @@ export function DashboardLayout({ user, children }: { user: SessionUser; childre
             <p className="font-display text-[14px] tracking-tight text-ink-strong">
               CiberLab Vital
             </p>
-            <p className="mt-0.5 font-sans text-[10px] leading-tight text-ink-soft">
+            <p className="mt-0.5 font-sans text-[10px] leading-tight text-ink-muted">
               Laboratorio de Cibernética Electrónica
             </p>
           </div>
@@ -116,13 +116,13 @@ export function DashboardLayout({ user, children }: { user: SessionUser; childre
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-[11px] font-medium leading-tight text-ink">{user.name}</p>
-              <p className="font-sans text-[10px] text-ink-soft">{roleLabel(user.role)}</p>
+              <p className="font-sans text-[10px] text-ink-muted">{roleLabel(user.role)}</p>
             </div>
             <button
               type="button"
               onClick={() => void handleLogout()}
               disabled={logout.isPending}
-              className="focus-ring rounded-lg p-1.5 text-ink-soft transition-all duration-300 ease-soft hover:bg-danger-bg hover:text-danger hover:shadow-neo-xs"
+              className="focus-ring rounded-lg p-1.5 text-ink-muted transition-all duration-300 ease-soft hover:bg-danger-bg hover:text-danger hover:shadow-neo-xs"
               aria-label="Cerrar sesión"
             >
               <LogOut className="h-4 w-4" />
@@ -139,10 +139,10 @@ export function DashboardLayout({ user, children }: { user: SessionUser; childre
                 <LabMark className="h-7 w-7 drop-shadow-[0_4px_10px_rgba(61,151,188,0.32)]" />
               </div>
               <div className="min-w-0">
-                <div className="flex items-center gap-1.5 text-[11px] text-ink-soft">
+                <div className="flex items-center gap-1.5 text-[11px] text-ink-muted">
                   <span className="hidden sm:inline">Laboratorio de Cibernética Electrónica</span>
-                  <ChevronRight className="hidden h-3 w-3 text-ink-soft/70 sm:inline" />
-                  <span className="font-medium text-ink-muted">{title}</span>
+                  <ChevronRight className="hidden h-3 w-3 text-ink-muted/60 sm:inline" />
+                  <span className="hidden font-medium text-ink-muted sm:inline">{title}</span>
                 </div>
                 <p className="truncate font-display text-[13px] text-ink-strong sm:hidden">
                   {title}
@@ -163,7 +163,7 @@ export function DashboardLayout({ user, children }: { user: SessionUser; childre
             </div>
           </div>
 
-          <nav className="flex gap-1.5 overflow-x-auto border-t border-white/60 px-3 py-2 lg:hidden">
+          <nav className="no-scrollbar flex gap-1.5 overflow-x-auto border-t border-white/60 px-3 py-2 lg:hidden">
             {visibleItems.map((item) => (
               <NavLink
                 key={item.to}
@@ -192,7 +192,7 @@ export function DashboardLayout({ user, children }: { user: SessionUser; childre
 
         <main className="mx-auto max-w-[1420px] px-4 py-6 sm:px-6 lg:px-8">{children}</main>
 
-        <footer className="mx-auto flex max-w-[1420px] flex-wrap items-center justify-between gap-2 px-4 pb-6 font-sans text-[10px] text-ink-soft sm:px-6 lg:px-8">
+        <footer className="mx-auto flex max-w-[1420px] flex-wrap items-center justify-between gap-2 px-4 pb-6 font-sans text-[10px] text-ink-muted sm:px-6 lg:px-8">
           <span className="flex items-center gap-1.5">
             <Activity className="h-3 w-3" />
             CiberLab Vital v0.1.0 · Proyecto académico con datos simulados

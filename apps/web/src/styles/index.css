@@ -150,6 +150,9 @@
   /* Panel base: reemplaza la tarjeta plana por una losa con relieve. */
   .panel {
     @apply relative rounded-xl bg-surface shadow-neo-md;
+    /* Deja que el panel encoja dentro de grid/flex para que las tablas
+       anchas scrolleen dentro de su wrapper y no arrastren la página. */
+    min-width: 0;
   }
 
   .panel-header {
