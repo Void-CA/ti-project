@@ -118,6 +118,7 @@ export function PageHeader({
         <h1 className="text-balance font-display text-[28px] leading-[1.08] tracking-tight text-ink-strong sm:text-[32px]">
           {title}
         </h1>
+        <span aria-hidden="true" className="brand-rule mt-3 block h-[3px] w-16 rounded-full" />
         {subtitle ? (
           <p className="mt-2 max-w-3xl font-sans text-[13px] leading-relaxed text-ink-muted">
             {subtitle}

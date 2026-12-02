@@ -64,10 +64,14 @@ export function DashboardLayout({ user, children }: { user: SessionUser; childre
 
   return (
     <div className="min-h-screen bg-canvas">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[232px] flex-col border-r border-white/70 bg-surface shadow-[8px_0_24px_-12px_rgba(148,168,182,0.55)] lg:flex">
-        <div className="flex items-center gap-2.5 border-b border-line/60 px-4 py-4 shadow-[0_1px_0_0_rgba(255,255,255,0.85)]">
-          <div className="animate-float-y">
-            <LabMark className="h-8 w-8 drop-shadow-[0_6px_14px_rgba(61,151,188,0.35)]" />
+      <aside className="surface-brand fixed inset-y-0 left-0 z-40 hidden w-[232px] flex-col border-r border-white/60 shadow-[8px_0_24px_-12px_rgba(148,168,182,0.55)] lg:flex">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 w-[3px] bg-gradient-to-b from-brand/70 via-brand/25 to-cream/90"
+        />
+        <div className="relative flex items-center gap-2.5 px-4 py-4 shadow-[0_1px_0_0_rgba(255,255,255,0.85)]">
+          <div className="animate-float-y rounded-xl bg-cream/70 p-1 shadow-cream-glow">
+            <LabMark className="h-7 w-7 drop-shadow-[0_6px_14px_rgba(61,151,188,0.35)]" />
           </div>
           <div>
             <p className="font-display text-[14px] tracking-tight text-ink-strong">
@@ -77,10 +81,17 @@ export function DashboardLayout({ user, children }: { user: SessionUser; childre
               Laboratorio de Cibernética Electrónica
             </p>
           </div>
+          <span
+            aria-hidden="true"
+            className="brand-rule absolute inset-x-3 bottom-0 h-[2px] rounded-full opacity-70"
+          />
         </div>
 
         <nav className="animate-fade-left flex-1 px-2 py-3">
-          <p className="label px-2 pb-2 pt-1">Monitoreo</p>
+          <p className="label flex items-center gap-2 px-2 pb-2 pt-1">
+            <span aria-hidden="true" className="h-[2px] w-4 rounded-full bg-brand" />
+            Monitoreo
+          </p>
           <div className="stagger space-y-1">
             {visibleItems.map((item) => (
               <NavLink
@@ -92,7 +103,7 @@ export function DashboardLayout({ user, children }: { user: SessionUser; childre
                     'relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] transition-all duration-300 ease-soft',
                     'before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-cream before:shadow-cream-glow before:transition-opacity before:duration-300 before:ease-soft',
                     isActive
-                      ? 'bg-surface font-medium text-brand-deeper shadow-neo-md before:opacity-100'
+                      ? 'bg-brand-light/80 font-medium text-brand-deeper shadow-neo-md before:opacity-100'
                       : 'text-ink-muted before:opacity-0 hover:-translate-y-px hover:bg-white/60 hover:text-ink hover:shadow-neo-sm',
                   )
                 }
@@ -109,8 +120,8 @@ export function DashboardLayout({ user, children }: { user: SessionUser; childre
           </div>
         </nav>
 
-        <div className="border-t border-line/60 p-3">
-          <div className="flex items-center gap-2.5 rounded-lg px-1.5 py-1.5 transition-all duration-300 ease-soft hover:bg-white/50">
+        <div className="border-t border-white/70 p-3">
+          <div className="surface-brand flex items-center gap-2.5 rounded-xl px-2 py-1.5 shadow-neo-sm transition-all duration-300 ease-soft hover:shadow-neo-md">
             <div className="flex h-8 w-8 items-center justify-center rounded-full bg-surface text-[11px] text-brand-deeper shadow-neo-sm">
               {initials || 'CB'}
             </div>
@@ -133,6 +144,10 @@ export function DashboardLayout({ user, children }: { user: SessionUser; childre
 
       <div className="lg:pl-[232px]">
         <header className="sticky top-0 z-30 border-b border-white/70 bg-surface/80 shadow-[0_6px_18px_-14px_rgba(148,168,182,0.9)] backdrop-blur-md">
+          <div
+            aria-hidden="true"
+            className="brand-rule absolute inset-x-0 bottom-0 h-[2px] opacity-80"
+          />
           <div className="flex h-14 items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
             <div className="flex min-w-0 items-center gap-2">
               <div className="lg:hidden">
