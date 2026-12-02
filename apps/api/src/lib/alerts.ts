@@ -11,6 +11,11 @@ import {
   type ScheduleWindow,
   type ThresholdLike,
 } from './rules';
+import {
+  capacityVerdict,
+  labOccupancySeries,
+  type OccupancyRow,
+} from './occupancy';
 
 export interface IncomingReading {
   locationId: string;
@@ -179,24 +184,8 @@ export async function evaluateAlerts(
         resolved += await resolveOpen('OCC_SCHEDULE', group.locationId, group.variable, latest.ts);
       }
 
-      const above = recent.every((reading) => isAboveMax(reading.value, threshold));
-      const below = recent.every((reading) => !isAboveMax(reading.value, threshold));
-
-      if (above) {
-        const created = await openOrTouch({
-          ruleCode: 'OCC_CAPACITY',
-          locationId: group.locationId,
-          variable: group.variable,
-          severity: 'CRITICAL',
-          value: latest.value,
-          threshold,
-          firstSeenAt: earliest.ts,
-          lastSeenAt: latest.ts,
-        });
-        if (created) opened += 1;
-      } else if (below) {
-        resolved += await resolveOpen('OCC_CAPACITY', group.locationId, group.variable, latest.ts);
-      }
+      // El aforo no se evalua por puesto: se resuelve una sola vez para todo el
+      // laboratorio al terminar el recorrido de grupos.
       continue;
     }
 
@@ -222,5 +211,59 @@ export async function evaluateAlerts(
     }
   }
 
+  const capacity = await evaluateLabCapacity(thresholdMap.get('OCCUPANCY') as ThresholdLike | undefined);
+  opened += capacity.opened;
+  resolved += capacity.resolved;
+
   return { opened, resolved };
+}
+
+/**
+ * Evalua el aforo del laboratorio sumando la ocupacion de todos los puestos.
+ * La alerta se ancla a la ubicacion de tipo LAB porque el aforo es global.
+ */
+async function evaluateLabCapacity(
+  threshold: ThresholdLike | undefined,
+): Promise<{ opened: number; resolved: number }> {
+  if (!threshold || threshold.max === null) return { opened: 0, resolved: 0 };
+
+  const lab = await prisma.location.findFirst({ where: { type: 'LAB' } });
+  if (!lab) return { opened: 0, resolved: 0 };
+
+  // 240 filas cubren de sobra los ultimos 3 timestamps de los 4 puestos.
+  const rows = await prisma.reading.findMany({
+    where: { variable: 'OCCUPANCY' },
+    orderBy: { ts: 'desc' },
+    take: 240,
+    select: { ts: true, locationId: true, value: true },
+  });
+
+  const series = labOccupancySeries(rows as OccupancyRow[]);
+  const verdict = capacityVerdict(series, threshold);
+  const latest = series[series.length - 1];
+  if (!latest) return { opened: 0, resolved: 0 };
+
+  if (verdict === 'BREACH') {
+    const created = await openOrTouch({
+      ruleCode: 'OCC_CAPACITY',
+      locationId: lab.id,
+      variable: 'OCCUPANCY',
+      severity: 'CRITICAL',
+      value: latest.total,
+      threshold,
+      firstSeenAt: series[Math.max(0, series.length - 3)].ts,
+      lastSeenAt: latest.ts,
+      extra: { scope: 'laboratorio', aggregation: 'suma de puestos' },
+    });
+    return { opened: created ? 1 : 0, resolved: 0 };
+  }
+
+  if (verdict === 'RECOVERED') {
+    return {
+      opened: 0,
+      resolved: await resolveOpen('OCC_CAPACITY', lab.id, 'OCCUPANCY', latest.ts),
+    };
+  }
+
+  return { opened: 0, resolved: 0 };
 }
