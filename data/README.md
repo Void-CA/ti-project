@@ -14,6 +14,21 @@ Dataset sintético para demostrar el flujo de captura, validación, almacenamien
 - Flujos: 9 (Z01/Z02 temperatura y humedad, P01–P04 ocupación, LAB consumo).
 - Volumen: ~18–20 mil lecturas.
 
+## Archivo versionado
+
+`data/sample/history-7d.csv` contiene una ventana completa de 7 dias generada con el escenario
+`mixed` y un ancla fija (`2026-12-01T05:55:00.000Z`), de modo que el archivo no cambia entre
+ejecuciones. El seed en vivo sigue generando su propia ventana relativa al momento de ejecucion
+para que el dashboard tenga datos del dia en curso.
+
+Regenerar (requiere `pnpm build:packages`):
+
+```
+pnpm dataset:7d
+```
+
+Columnas: `ts,location,variable,value,unit`. 20 736 lecturas, timestamps en UTC.
+
 ## Variables y unidades
 
 | Variable | Unidad | Rango físico |
