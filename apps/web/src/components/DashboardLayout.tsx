@@ -10,7 +10,7 @@ import {
   Activity,
 } from 'lucide-react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { LabMark } from '@/components/LabMark';
+import { BrandLogo } from '@/components/BrandLogo';
 import { cn } from '@/lib/cn';
 import { formatTime, roleLabel } from '@/lib/format';
 import { useLogout, useSummary } from '@/lib/queries';
@@ -65,15 +65,9 @@ export function DashboardLayout({ user, children }: { user: SessionUser; childre
   return (
     <div className="min-h-screen bg-canvas">
       <aside className="surface-sidebar fixed inset-y-0 left-0 z-40 hidden w-[232px] flex-col border-r border-white/10 shadow-[10px_0_30px_-18px_rgba(23,48,61,0.55)] lg:flex">
-        <div className="relative flex items-center gap-2.5 px-4 py-4">
+        <div className="relative flex items-center px-4 py-4">
           <div className="animate-float-y">
-            <LabMark inverted className="h-8 w-auto drop-shadow-[0_4px_10px_rgba(11,45,60,0.35)]" />
-          </div>
-          <div>
-            <p className="font-display text-[14px] tracking-tight text-white">CiberLab Vital</p>
-            <p className="mt-0.5 font-sans text-[10px] leading-tight text-white/60">
-              Laboratorio de Cibernética Electrónica
-            </p>
+            <BrandLogo className="h-8 w-auto drop-shadow-[0_4px_10px_rgba(11,45,60,0.35)]" />
           </div>
         </div>
 
@@ -133,7 +127,7 @@ export function DashboardLayout({ user, children }: { user: SessionUser; childre
           <div className="flex h-14 items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
             <div className="flex min-w-0 items-center gap-2">
               <div className="lg:hidden">
-                <LabMark className="h-6 w-auto drop-shadow-[0_4px_10px_rgba(61,151,188,0.32)]" />
+                <BrandLogo tone="brand" className="h-6 w-auto" />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 text-[11px] text-ink-muted">

@@ -2,7 +2,7 @@ import type { Role } from '@ciberlab/contracts';
 import { ArrowRight, Droplets, Eye, EyeOff, Thermometer, Users, Zap } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { LabMark } from '@/components/LabMark';
+import { BrandLogo } from '@/components/BrandLogo';
 import { Button, Input } from '@/components/ui';
 import { ApiError } from '@/lib/api';
 import { roleLabel } from '@/lib/format';
@@ -69,17 +69,8 @@ export default function LoginPage() {
         </div>
 
         <div className="relative">
-          <div className="flex items-center gap-3">
-            <LabMark
-              inverted
-              className="h-10 w-auto drop-shadow-[0_8px_18px_rgba(11,45,60,0.35)]"
-            />
-            <div>
-              <p className="font-display text-[17px] tracking-tight text-white">CiberLab Vital</p>
-              <p className="mt-0.5 font-sans text-[10px] uppercase tracking-eyebrow text-cream/80">
-                Universidad Tecnológica La Salle
-              </p>
-            </div>
+          <div className="flex items-center">
+            <BrandLogo className="h-12 w-auto drop-shadow-[0_8px_18px_rgba(11,45,60,0.35)]" />
           </div>
 
           <div className="mt-16 max-w-xl animate-fade-up">
@@ -121,16 +112,8 @@ export default function LoginPage() {
 
       <section className="relative flex items-center justify-center px-5 py-10 sm:px-8">
         <div className="w-full max-w-md animate-fade-up">
-          <div className="mb-8 flex items-center gap-3 lg:hidden">
-            <LabMark className="h-7 w-auto drop-shadow-[0_6px_14px_rgba(61,151,188,0.35)]" />
-            <div>
-              <p className="font-display text-[16px] tracking-tight text-ink-strong">
-                CiberLab Vital
-              </p>
-              <p className="mt-0.5 font-sans text-[10px] uppercase tracking-eyebrow text-ink-muted">
-                Laboratorio de Cibernética Electrónica
-              </p>
-            </div>
+          <div className="mb-8 flex items-center lg:hidden">
+            <BrandLogo tone="brand" className="h-9 w-auto" />
           </div>
 
           <div className="panel rounded-2xl p-6 shadow-neo-xl sm:p-8">
