@@ -47,6 +47,9 @@ Cobertura actual:
 | ----------------------------------- | -------- | --------------------------------------------- | ---------- |
 | Ingesta de lote de 9 lecturas (p95) | < 500 ms | **23.7 ms** (60 lotes; avg 22.6 ms)           | 2026-11-30 |
 | `/api/summary` (p95)                | < 300 ms | **50.4 ms** (100 requests; avg 45.5 ms)       | 2026-11-30 |
+| `/api/summary` con volumen real (antes)  | < 300 ms | **3.125 ms** (p95; 159.192 filas a Node)  | 2026-12-01 |
+| `/api/summary` con volumen real (rollup) | < 300 ms | **8.6 ms** (p95; 997 filas a Node)         | 2026-12-01 |
+| Ingesta con mantenimiento de rollup (p95) | < 500 ms | **43.1 ms** (60 lotes; p50 39.5 ms)       | 2026-12-01 |
 | Latencia de alerta                  | < 5 s    | < 1 s (evaluación síncrona; smoke test)       | 2026-11-30 |
 | Seed de 7 días                      | < 60 s   | **2.8 s** (20,187 lecturas)                   | 2026-11-30 |
 | Arranque Docker en frío             | < 10 min | ~2 min con build inicial; < 30 s con imágenes | 2026-11-30 |
@@ -58,6 +61,7 @@ Cobertura actual:
 
 - El smoke test completo pasó: login, ingesta, idempotencia, alerta `OCC_CAPACITY`, acknowledge, auto-resolución, export CSV y bloqueo RBAC para viewer.
 - Backup y restore: 7 ubicaciones, 20,190 lecturas y 8 alertas restauradas en `ciberlab_restore`.
+- **Aclaracion importante sobre el benchmark de `/api/summary`.** El valor de p95 50.4 ms registrado el 2026-11-30 se midio sobre la base sembrada cada 5 minutos, es decir ~2.600 filas dentro de la ventana de 24 h. El simulador en operacion emite cada 5 segundos, o sea ~159.000 filas en la misma ventana, y en ese escenario el endpoint tardaba 3.125 ms p95. El numero anterior era real pero medía el escenario equivocado. Ver [`10-rendimiento.md`](10-rendimiento.md) y [ADR-0005](adr/0005-agregacion-resumen.md).
 - El benchmark se ejecutó contra PostgreSQL en Docker con ~20 mil filas.
 - La evaluación de alertas es síncrona: la alerta queda creada antes de responder la ingesta, por eso la latencia observada es menor a 1 s.
 

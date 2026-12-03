@@ -208,6 +208,12 @@ Guion ampliado en [`docs/09-defensa/guion-demo.md`](docs/09-defensa/guion-demo.m
 | `pnpm sim`                          | Simulador en vivo                                        |
 | `pnpm smoke`                        | Prueba E2E de login, ingesta, alerta, ack, export y RBAC |
 | `pnpm benchmark`                    | Benchmark de `/api/summary`                              |
+| `pnpm perf:fixture`                 | Fixture denso de 24 h a 5 s (~155 mil lecturas)          |
+| `pnpm perf:rollup-rebuild`          | Reconstruye el rollup de 15 min desde `Reading`          |
+| `pnpm perf:verify-rollup`           | Verifica el rollup contra SQL crudo                      |
+| `pnpm perf:rollup-write`            | Benchmark del mantenimiento del rollup en la ingesta     |
+| `pnpm perf:bench`                   | Benchmark de `/api/summary` con el fixture denso         |
+| `pnpm perf:bench-ingest`            | Benchmark de `POST /api/ingest`                          |
 | `pnpm test`                         | Pruebas unitarias de reglas y métricas                   |
 | `pnpm build`                        | Build de todos los paquetes                              |
 | `pnpm backup`                       | `pg_dump` comprimido + checksum                          |
@@ -228,6 +234,7 @@ Guion ampliado en [`docs/09-defensa/guion-demo.md`](docs/09-defensa/guion-demo.m
 - [Guia del informe Word + APA 7](docs/08-informe/README.md)
 - [Guion de defensa](docs/09-defensa/guion-demo.md)
 - [Preguntas frecuentes de defensa](docs/09-defensa/qa.md)
+- [Rendimiento y agregacion del resumen](docs/10-rendimiento.md)
 - [ADRs](docs/adr/)
 - [Referencias APA 7](docs/referencias.md)
 
@@ -235,13 +242,25 @@ Guion ampliado en [`docs/09-defensa/guion-demo.md`](docs/09-defensa/guion-demo.m
 
 ## Métricas que reporta el proyecto
 
-| Metrica               | Como se obtiene                             |
-| --------------------- | ------------------------------------------- |
-| Latencia de ingesta   | `autocannon` o logs de `receivedAt` vs `ts` |
-| p95 de `/api/summary` | `autocannon` con datos sembrados            |
-| Tiempo de seed        | salida de `pnpm db:seed`                    |
-| Arranque en frio      | `docker compose up --build` + healthcheck   |
-| Cobertura funcional   | pruebas unitarias + smoke + tabla de casos  |
+| Metrica               | Como se obtiene                                       |
+| --------------------- | ----------------------------------------------------- |
+| Latencia de ingesta   | `pnpm perf:bench-ingest`                              |
+| p95 de `/api/summary` | `pnpm perf:bench` con el fixture denso (24 h a 5 s)   |
+| Tiempo de seed        | salida de `pnpm db:seed`                              |
+| Arranque en frio      | `docker compose up --build` + healthcheck             |
+| Cobertura funcional   | pruebas unitarias + smoke + tabla de casos            |
+| Integridad del rollup | `pnpm perf:verify-rollup`                             |
+
+### Rendimiento del resumen
+
+`GET /api/summary` se sirve desde un rollup de 15 minutos que la ingesta mantiene de forma idempotente. Con el volumen real del simulador (24 h a cadencia de 5 segundos, ~159 mil lecturas en la ventana):
+
+| | p50 | p95 | Filas materializadas |
+| --- | --- | --- | --- |
+| Antes | 2.832 ms | 3.125 ms | 159.192 |
+| Despues | **6,8 ms** | **8,6 ms** | **997** |
+
+El costo se paga en la escritura: la ingesta pasa de 34,3 ms a 39,5 ms p50 (+15,2 %). El detalle, la metodologia y las alternativas descartadas estan en [docs/10-rendimiento.md](docs/10-rendimiento.md) y en [ADR-0005](docs/adr/0005-agregacion-resumen.md).
 
 Los resultados reales deben registrarse en [`docs/06-pruebas.md`](docs/06-pruebas.md) antes de la entrega.
 
