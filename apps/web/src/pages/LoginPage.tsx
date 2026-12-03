@@ -70,10 +70,10 @@ export default function LoginPage() {
 
         <div className="relative">
           <div className="flex items-center">
-            <BrandLogo className="h-12 w-auto drop-shadow-[0_8px_18px_rgba(11,45,60,0.35)]" />
+            <BrandLogo className="h-16 w-auto drop-shadow-[0_10px_22px_rgba(11,45,60,0.38)] xl:h-[74px]" />
           </div>
 
-          <div className="mt-16 max-w-xl animate-fade-up">
+          <div className="mt-11 max-w-xl animate-fade-up">
             <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 font-sans text-[11px] uppercase tracking-[0.16em] text-cream/85 backdrop-blur-sm">
               Proyecto final · Tecnología de la Información
             </p>
@@ -113,7 +113,7 @@ export default function LoginPage() {
       <section className="relative flex items-center justify-center px-5 py-10 sm:px-8">
         <div className="w-full max-w-md animate-fade-up">
           <div className="mb-8 flex items-center lg:hidden">
-            <BrandLogo tone="brand" className="h-9 w-auto" />
+            <BrandLogo tone="brand" className="h-11 w-auto" />
           </div>
 
           <div className="panel rounded-2xl p-6 shadow-neo-xl sm:p-8">
