@@ -63,15 +63,17 @@ export default function LoginPage() {
         />
         <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
           <div className="absolute inset-0 animate-drift">
-            <div className="absolute -left-28 -top-24 h-[28rem] w-[28rem] rounded-full bg-cream/25 blur-3xl" />
             <div className="absolute -bottom-36 right-[-6rem] h-[26rem] w-[26rem] rounded-full bg-brand-light/25 blur-3xl" />
-            <div className="absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-cream/10 blur-3xl" />
+            <div className="absolute -left-24 top-[-4rem] h-[22rem] w-[22rem] rounded-full bg-white/10 blur-3xl" />
           </div>
         </div>
 
         <div className="relative">
           <div className="flex items-center gap-3">
-            <LabMark className="h-10 w-10 drop-shadow-[0_8px_18px_rgba(11,45,60,0.45)]" inverted />
+            <LabMark
+              inverted
+              className="h-10 w-auto drop-shadow-[0_8px_18px_rgba(11,45,60,0.35)]"
+            />
             <div>
               <p className="font-display text-[17px] tracking-tight text-white">CiberLab Vital</p>
               <p className="mt-0.5 font-sans text-[10px] uppercase tracking-eyebrow text-cream/80">
@@ -120,7 +122,7 @@ export default function LoginPage() {
       <section className="relative flex items-center justify-center px-5 py-10 sm:px-8">
         <div className="w-full max-w-md animate-fade-up">
           <div className="mb-8 flex items-center gap-3 lg:hidden">
-            <LabMark className="h-9 w-9 drop-shadow-[0_6px_14px_rgba(61,151,188,0.35)]" />
+            <LabMark className="h-7 w-auto drop-shadow-[0_6px_14px_rgba(61,151,188,0.35)]" />
             <div>
               <p className="font-display text-[16px] tracking-tight text-ink-strong">
                 CiberLab Vital

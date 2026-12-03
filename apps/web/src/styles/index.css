@@ -315,10 +315,11 @@
     background-color: #fffbd5;
   }
 
-  /* Malla luminosa: usada en el escenario de acceso. */
+  /* Malla luminosa: usada en el escenario de acceso. Sin crema: ese color
+     queda reservado para las tarjetas de variables. */
   .aurora {
     background-image:
-      radial-gradient(42% 55% at 18% 26%, rgba(255, 251, 213, 0.5), transparent 70%),
+      radial-gradient(42% 55% at 18% 26%, rgba(255, 255, 255, 0.28), transparent 70%),
       radial-gradient(38% 45% at 82% 16%, rgba(217, 235, 243, 0.45), transparent 70%),
       radial-gradient(55% 60% at 62% 88%, rgba(27, 94, 125, 0.55), transparent 72%);
     background-size: 180% 180%;
