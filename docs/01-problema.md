@@ -49,7 +49,7 @@ El mismo plano se reutiliza en el dashboard y en el informe. La fuente editable 
 2. La ocupación se representa como conteo agregado, sin identificación individual ni camaras.
 3. La frecuencia de demostración es de 60 s o menos; el histórico se genera cada 5 min para mantener el volumen manejable.
 4. El umbral de consumo debe justificarse con la línea base simulada y la tarifa electrica local.
-5. La ingesta usa HTTP/REST en el MVP; MQTT se documenta como evolucion.
+5. La ingesta usa HTTP/REST en el MVP; MQTT se documenta como evolucion. Se incluye un adaptador MQTT externo opcional que reutiliza `/api/ingest` sin modificar la API.
 6. La zona horaria de la simulación se configura con `TZ` (por defecto `America/Mexico_City`).
 
 ## Línea base

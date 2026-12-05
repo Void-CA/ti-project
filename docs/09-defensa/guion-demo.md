@@ -83,8 +83,8 @@ pnpm sim:power
 
 - Reproducibilidad: `docker compose up --build`.
 - Pruebas: `pnpm test`, `pnpm smoke`.
-- Limitaciones: datos simulados, reglas, sin ML/MQTT en el MVP.
-- Trabajo futuro: sensores físicos, MQTT, anomalías, notificaciones.
+- Limitaciones: datos simulados, reglas, sin ML; MQTT existe como adaptador externo opcional, sin TLS.
+- Trabajo futuro: sensores físicos, MQTT nativo/TLS, anomalías, notificaciones.
 
 ## Si algo falla
 

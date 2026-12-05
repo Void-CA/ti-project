@@ -8,6 +8,8 @@ El escenario del curso permite simulación documentada y el objetivo es demostra
 
 En una entrega de una semana, HTTP reduce broker, credenciales y depuracion. El PDF permite HTTP/REST. MQTT se documento como evolucion y el contrato de lectura no cambia. La decisión esta en el ADR-003.
 
+Como trabajo adicional se implemento un **adaptador MQTT externo opcional** (fuera de este repositorio, en `../ciberlab-simulator`): un broker Mosquitto, un emisor que publica una lectura por topic y un bridge que traduce MQTT a `POST /api/ingest`. La API, la base y el dashboard no cambiaron; el core sigue siendo HTTP. TLS y provisioning de dispositivos siguen como trabajo futuro.
+
 ## 3. ¿Por que PostgreSQL y no SQLite?
 
 PostgreSQL ofrece roles, integridad, concurrencia y backups mas defendibles para un sistema multiusuario. El volumen es bajo, pero la rubrica evalua la selección de plataforma de datos y su seguridad.
@@ -46,11 +48,11 @@ Latencia de ingesta, p95 de `/api/summary`, latencia de alerta, tiempo de seed, 
 
 ## 12. ¿Cuales son las limitaciones?
 
-Datos simulados, reglas sin ML, sin MQTT/TLS, rate limit en memoria, un solo laboratorio y sin notificaciones externas. Estan declaradas en el informe y en la diapositiva de trabajo futuro.
+Datos simulados, reglas sin ML, rate limit en memoria, un solo laboratorio y sin notificaciones externas. El core usa HTTP; el adaptador MQTT externo es opcional y no incluye TLS ni provisioning. Estan declaradas en el informe y en la diapositiva de trabajo futuro.
 
 ## 13. ¿Que harian con una semana mas?
 
-Sensores físicos, MQTT/TLS, detección de anomalias con benchmark, notificaciones y reporte semanal automático.
+Sensores físicos, MQTT nativo/TLS con provisioning, detección de anomalias con benchmark, notificaciones y reporte semanal automático.
 
 ## 14. ¿Como evitan el sesgo de los datos sintéticos?
 

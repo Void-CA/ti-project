@@ -23,3 +23,14 @@ El simulador pública lotes de lecturas a `POST /api/ingest` con un contrato JSO
 ## Criterio de éxito
 
 El simulador en vivo y el seed usan el mismo contrato; el smoke test demuestra el flujo completo.
+
+## Addendum 2026-12-05 · Adaptador MQTT externo
+
+Se implemento un adaptador MQTT **fuera del repositorio** (`../ciberlab-simulator`) para demostrar el flujo IoT sin cambiar la API:
+
+- Mosquitto como broker; topics por señal, no por lote ni por escenario.
+- Un emisor externo que publica telemetría y se suscribe a comandos por señal.
+- Un bridge que traduce MQTT a `POST /api/ingest` con la misma clave e idempotencia.
+- Un panel de control externo que publica comandos y lee estado por MQTT.
+
+La decisión del core sigue vigente: CiberLab usa HTTP/REST y no depende del broker. TLS, autenticación de dispositivos y provisioning quedan como trabajo futuro.

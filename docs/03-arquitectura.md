@@ -33,16 +33,16 @@ flowchart LR
 
 ## Componentes
 
-| Componente            | Responsabilidad                                                          |
-| --------------------- | ------------------------------------------------------------------------ |
-| `simulator/`          | Genera lecturas actuales y las envia a la API con escenario configurable |
-| `packages/simulation` | Perfiles diarios, escenarios historicos y generador determinista         |
-| `packages/contracts`  | Zod schemas, tipos de DTO, metadatos y helpers de horario                |
-| `apps/api`            | Ingesta, validación, reglas, auth, consultas, export, auditoría          |
-| `apps/web`            | Dashboard, plano SVG, histórico, alertas, admin                          |
-| PostgreSQL            | Fuente de verdad de lecturas, alertas, umbrales, usuarios y auditoría    |
+| Componente            | Responsabilidad                                                              |
+| --------------------- | ---------------------------------------------------------------------------- |
+| `simulator/`          | Genera lecturas actuales y las envia a la API con escenario configurable     |
+| `packages/simulation` | Perfiles diarios, escenarios historicos y generador determinista             |
+| `packages/contracts`  | Zod schemas, tipos de DTO, metadatos y helpers de horario                    |
+| `apps/api`            | Ingesta, validación, reglas, auth, consultas, export, auditoría              |
+| `apps/web`            | Dashboard, plano SVG, histórico, alertas, admin                              |
+| PostgreSQL            | Fuente de verdad de lecturas, alertas, umbrales, usuarios y auditoría        |
 | `ReadingRollup`       | Tabla derivada: buckets de 15 min por ubicacion y variable; sirve `/summary` |
-| `prisma/fixtures/`    | Fixture denso de volumen, reconstruccion y verificacion del rollup        |
+| `prisma/fixtures/`    | Fixture denso de volumen, reconstruccion y verificacion del rollup           |
 
 ## Flujo de una lectura
 
@@ -56,15 +56,19 @@ flowchart LR
 
 ## Decisiones principales
 
-| Decisión                 | Alternativa descartada | Razon                                                                                  |
-| ------------------------ | ---------------------- | -------------------------------------------------------------------------------------- |
-| Fastify + Vite/React     | Next.js full-stack     | Separacion clara API/UI, stack TS conocido y menor acoplamiento de despliegue          |
-| PostgreSQL + Prisma      | SQLite                 | Roles, integridad, concurrencia y backups mas defendibles                              |
-| HTTP/REST para ingesta   | MQTT                   | Menos piezas moviles en una semana; el PDF permite HTTP; contrato listo para adaptador |
-| Monolito modular API     | Microservicios         | Volumen bajo; menos infraestructura y mas tiempo para evidencia                        |
-| Motor de reglas sincrono | Worker/cola            | 9 flujos y 3 lecturas por regla; no se justifica una cola                              |
-| Cookie HttpOnly + JWT    | Token en localStorage  | Evita exposicion a XSS; sesión de 8 h                                                  |
-| Plano SVG 2D + vista isométrica | Gemelo digital 3D | Visualización volumétrica sin motor 3D ni calibración física; comparte coordenadas y selección |
+| Decisión                        | Alternativa descartada | Razon                                                                                          |
+| ------------------------------- | ---------------------- | ---------------------------------------------------------------------------------------------- |
+| Fastify + Vite/React            | Next.js full-stack     | Separacion clara API/UI, stack TS conocido y menor acoplamiento de despliegue                  |
+| PostgreSQL + Prisma             | SQLite                 | Roles, integridad, concurrencia y backups mas defendibles                                      |
+| HTTP/REST para ingesta          | MQTT                   | Menos piezas moviles en una semana; el PDF permite HTTP; adaptador MQTT externo disponible     |
+| Monolito modular API            | Microservicios         | Volumen bajo; menos infraestructura y mas tiempo para evidencia                                |
+| Motor de reglas sincrono        | Worker/cola            | 9 flujos y 3 lecturas por regla; no se justifica una cola                                      |
+| Cookie HttpOnly + JWT           | Token en localStorage  | Evita exposicion a XSS; sesión de 8 h                                                          |
+| Plano SVG 2D + vista isométrica | Gemelo digital 3D      | Visualización volumétrica sin motor 3D ni calibración física; comparte coordenadas y selección |
+
+### Integración MQTT externa (opcional)
+
+Fuera de este repositorio vive `../ciberlab-simulator`, un stack externo con Mosquitto, un emisor MQTT y un panel de control. El emisor publica una lectura por topic (`ciberlab/lab01/{location}/{device}/telemetry/{signal}`) y se suscribe a comandos por señal; un bridge traduce esos mensajes a `POST /api/ingest`. CiberLab no cambia: la API sigue validando, calculando el rollup y evaluando alertas. El adaptador es opcional y no forma parte del core HTTP del MVP.
 
 ## Diseño de la interfaz
 
@@ -114,7 +118,7 @@ Contrato de lectura:
 
 ## Deuda técnica y trabajo futuro
 
-- Adaptador MQTT/TLS y provisioning de dispositivos.
+- MQTT nativo/TLS y provisioning de dispositivos (el adaptador MQTT externo actual no incluye TLS).
 - Notificaciones externas (correo/Telegram/webhook).
 - Detección estadistica de anomalias y comparacion de modelos.
 - Despliegue cloud con HTTPS real y almacenamiento de sesiones.
