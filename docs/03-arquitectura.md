@@ -64,20 +64,21 @@ flowchart LR
 | Monolito modular API     | Microservicios         | Volumen bajo; menos infraestructura y mas tiempo para evidencia                        |
 | Motor de reglas sincrono | Worker/cola            | 9 flujos y 3 lecturas por regla; no se justifica una cola                              |
 | Cookie HttpOnly + JWT    | Token en localStorage  | Evita exposicion a XSS; sesión de 8 h                                                  |
-| Plano SVG propio         | Gemelo 3D              | Impacto visual alto con bajo costo y sin dependencias pesadas                          |
+| Plano SVG 2D + vista isométrica | Gemelo digital 3D | Visualización volumétrica sin motor 3D ni calibración física; comparte coordenadas y selección |
 
 ## Diseño de la interfaz
 
-La interfaz se planteó como un **panel de control industrial/académico**, no como una aplicación de consumo:
+La interfaz se rediseñó como un **panel de control académico con lenguaje neumórfico**, sin perder la orientación industrial:
 
-- Tema claro con fondo neutro y alto contraste; sin gradientes, animaciones, brillos ni “modo oscuro”.
-- Tipografía Inter para texto y monoespaciada para valores; jerarquía sobria y tamaños contenidos.
-- Tablas densas y legibles para variables, alertas y ubicaciones; el color se usa solo para estados anómalos y siempre acompañado de texto.
-- Plano esquemático con muros, zonas, puestos y tarjetas de sensor rotuladas; no se depende de puntos brillantes ni de hover.
-- Alertas como bitácora: severidad, regla, ubicación, valor, estado y acciones; el detalle y el runbook se expanden en la misma fila.
+- Superficies claras con doble sombra —una oscura y una luz— en lugar de bordes de 1 px; sidebar azul `#3D97BC` y tarjetas crema `#FFFBD5` para separar regiones.
+- Tipografías Robox Std en títulos, Chillax en secundarios y Toreno en cifras, con fallback a las fuentes del sistema. La jerarquía se resuelve por tamaño, color y tracking, no por pesos sintéticos.
+- El color funciona como superficie y no solo como filete; verde, ámbar y rojo se reservan para estados semánticos y siempre se acompañan de texto.
+- Plano 2D y vista 3D isométrica conmutables. La vista 3D muestra temperatura y humedad por zona, comparte coordenadas y contrato de selección con la 2D y **no es un gemelo digital**: no hay motor 3D ni calibración física.
+- Tablas densas, bitácora de alertas con runbook y formularios de administración; se conservan foco visible, etiquetas y mensajes de error.
+- Diseño responsive: sidebar colapsable, header móvil y tablas con desplazamiento horizontal.
 - Sin indicadores “en vivo” redundantes; se muestra una marca discreta de “Datos simulados” y la hora de actualización.
 
-Esta decisión responde al carácter académico y a la orientación industrial del proyecto: prioriza interpretación, trazabilidad y lectura rápida sobre efectos visuales.
+La decisión mantiene el carácter académico e industrial: la estética acompaña la lectura, pero la prioridad sigue siendo la interpretación, la trazabilidad y la evidencia.
 
 ## Interfaces
 
