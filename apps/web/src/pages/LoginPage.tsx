@@ -2,7 +2,7 @@ import type { Role } from '@ciberlab/contracts';
 import { ArrowRight, Droplets, Eye, EyeOff, Thermometer, Users, Zap } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { LabMark } from '@/components/LabMark';
+import { BrandLogo } from '@/components/BrandLogo';
 import { Button, Input } from '@/components/ui';
 import { ApiError } from '@/lib/api';
 import { roleLabel } from '@/lib/format';
@@ -56,79 +56,80 @@ export default function LoginPage() {
 
   return (
     <div className="grid min-h-screen bg-canvas lg:grid-cols-[1.05fr_0.95fr]">
-      <section className="hidden flex-col justify-between bg-brand px-10 py-10 text-white lg:flex xl:px-14">
-        <div>
-          <div className="flex items-center gap-3">
-            <LabMark className="h-10 w-10" inverted />
-            <div>
-              <p className="text-[16px] font-semibold">CiberLab Vital</p>
-              <p className="mt-0.5 text-[10px] uppercase tracking-wider text-blue-100">
-                Universidad Tecnológica La Salle
-              </p>
-            </div>
+      <section className="relative hidden overflow-hidden bg-gradient-to-br from-brand-dark via-brand to-brand-deeper px-10 py-10 text-white lg:flex lg:flex-col lg:justify-center xl:px-14">
+        <div
+          aria-hidden="true"
+          className="aurora animate-aurora pointer-events-none absolute inset-0 opacity-60"
+        />
+        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+          <div className="absolute inset-0 animate-drift">
+            <div className="absolute -bottom-36 right-[-6rem] h-[26rem] w-[26rem] rounded-full bg-brand-light/25 blur-3xl" />
+            <div className="absolute -left-24 top-[-4rem] h-[22rem] w-[22rem] rounded-full bg-white/10 blur-3xl" />
+          </div>
+        </div>
+
+        <div className="relative">
+          <div className="flex items-center">
+            <BrandLogo className="h-16 w-auto drop-shadow-[0_10px_22px_rgba(11,45,60,0.38)] xl:h-[74px]" />
           </div>
 
-          <div className="mt-16 max-w-xl">
-            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-blue-200">
+          <div className="mt-11 max-w-xl animate-fade-up">
+            <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 font-sans text-[11px] uppercase tracking-[0.16em] text-cream/85 backdrop-blur-sm">
               Proyecto final · Tecnología de la Información
             </p>
-            <h1 className="mt-3 text-[30px] font-semibold leading-tight">
+            <h1 className="mt-4 text-balance font-display text-[30px] leading-tight text-white">
               Sistema de monitoreo del Laboratorio de Cibernética Electrónica
             </h1>
-            <p className="mt-4 max-w-lg text-[14px] leading-relaxed text-blue-100">
+            <p className="mt-4 max-w-lg font-sans text-[14px] leading-relaxed text-cream/80">
               Panel de consulta y operación para temperatura, humedad, ocupación y consumo
               eléctrico. Los datos son simulados y el escenario está delimitado por la ficha del
               proyecto.
             </p>
           </div>
 
-          <div className="mt-10 grid max-w-xl grid-cols-2 gap-3">
+          <div className="stagger mt-8 grid max-w-xl grid-cols-2 gap-3">
             {VARIABLES.map((item) => (
-              <div
-                key={item.label}
-                className="rounded-md border border-white/15 bg-white/[0.06] px-3 py-3"
-              >
-                <item.icon className="h-4 w-4 text-blue-200" />
-                <p className="mt-2 text-[12px] font-medium">{item.label}</p>
-                <p className="mt-0.5 text-[11px] text-blue-200">{item.range}</p>
+              <div key={item.label}>
+                <div className="h-full rounded-2xl bg-cream px-3.5 py-3 shadow-cream-glow transition-all duration-300 ease-soft hover:-translate-y-0.5">
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-brand/15 text-brand-deeper">
+                    <item.icon className="h-4 w-4" />
+                  </span>
+                  <p className="mt-2.5 font-sans text-[12px] text-brand-deeper">{item.label}</p>
+                  <p className="mt-0.5 font-sans text-[11px] text-brand-deeper/65">{item.range}</p>
+                </div>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="text-[11px] text-blue-200">
-          Datos 100 % simulados · Proyecto académico sin datos personales
+        <div className="absolute inset-x-10 bottom-9 xl:inset-x-14">
+          <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 font-sans text-[11px] text-cream/80 backdrop-blur-sm">
+            <span className="h-1.5 w-1.5 rounded-full bg-cream shadow-[0_0_8px_rgba(255,251,213,0.9)]" />
+            Datos 100 % simulados · Proyecto académico sin datos personales
+          </p>
         </div>
       </section>
 
-      <section className="flex items-center justify-center px-5 py-10 sm:px-8">
-        <div className="w-full max-w-md">
-          <div className="mb-8 flex items-center gap-3 lg:hidden">
-            <LabMark className="h-9 w-9" />
-            <div>
-              <p className="text-[15px] font-semibold text-ink-strong">CiberLab Vital</p>
-              <p className="text-[10px] uppercase tracking-wider text-ink-muted">
-                Laboratorio de Cibernética Electrónica
-              </p>
-            </div>
+      <section className="relative flex items-center justify-center px-5 py-10 sm:px-8">
+        <div className="w-full max-w-md animate-fade-up">
+          <div className="mb-8 flex items-center lg:hidden">
+            <BrandLogo tone="brand" className="h-11 w-auto" />
           </div>
 
-          <div className="panel p-6 sm:p-7">
+          <div className="panel rounded-2xl p-6 shadow-neo-xl sm:p-8">
             <div className="mb-6">
-              <p className="text-[11px] font-medium text-brand">Acceso al panel</p>
-              <h2 className="mt-1 text-[22px] font-semibold tracking-tight text-ink-strong">
+              <p className="eyebrow">Acceso al panel</p>
+              <h2 className="mt-2 font-display text-[26px] leading-tight text-ink-strong">
                 Iniciar sesión
               </h2>
-              <p className="mt-1 text-[12px] leading-relaxed text-ink-muted">
+              <p className="mt-1.5 font-sans text-[12px] leading-relaxed text-ink-muted">
                 Ingresa con una cuenta de demostración según el rol que quieras revisar.
               </p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <label className="block">
-                <span className="mb-1.5 block text-[11px] font-medium text-ink-muted">
-                  Correo institucional
-                </span>
+                <span className="label mb-1.5 block">Correo institucional</span>
                 <Input
                   type="email"
                   value={email}
@@ -140,9 +141,7 @@ export default function LoginPage() {
               </label>
 
               <label className="block">
-                <span className="mb-1.5 block text-[11px] font-medium text-ink-muted">
-                  Contraseña
-                </span>
+                <span className="label mb-1.5 block">Contraseña</span>
                 <div className="relative">
                   <Input
                     type={showPassword ? 'text' : 'password'}
@@ -155,7 +154,7 @@ export default function LoginPage() {
                   <button
                     type="button"
                     onClick={() => setShowPassword((value) => !value)}
-                    className="focus-ring absolute right-1.5 top-1/2 -translate-y-1/2 rounded p-1.5 text-ink-soft hover:bg-slate-100 hover:text-ink"
+                    className="focus-ring absolute right-1.5 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-ink-muted transition-all duration-200 ease-soft hover:bg-white/70 hover:text-ink hover:shadow-neo-sm"
                     aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -164,7 +163,7 @@ export default function LoginPage() {
               </label>
 
               {errorMessage ? (
-                <div className="rounded-md border border-danger-border bg-danger-bg px-3 py-2 text-[12px] text-danger">
+                <div className="animate-fade-in rounded-lg border border-danger-border bg-danger-bg px-3 py-2 text-[12px] text-danger shadow-neo-xs">
                   {errorMessage}
                 </div>
               ) : null}
@@ -175,35 +174,38 @@ export default function LoginPage() {
               </Button>
             </form>
 
-            <div className="mt-6 border-t border-line pt-4">
-              <p className="mb-2 text-[11px] font-medium text-ink-muted">Cuentas de demostración</p>
-              <div className="divide-y divide-line rounded-md border border-line">
+            <div className="mt-6 border-t border-white/70 pt-4">
+              <p className="label mb-2">Cuentas de demostración</p>
+              <div className="stagger mt-3 space-y-1.5">
                 {DEMO_USERS.map((user) => (
-                  <button
-                    key={user.email}
-                    type="button"
-                    onClick={() => {
-                      setEmail(user.email);
-                      setPassword(user.password);
-                    }}
-                    className="flex w-full items-center justify-between gap-3 px-3 py-2 text-left transition hover:bg-slate-50"
-                  >
-                    <span>
-                      <span className="block text-[11px] font-medium text-ink">
-                        {roleLabel(user.role)}
+                  <div key={user.email}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEmail(user.email);
+                        setPassword(user.password);
+                      }}
+                      className="focus-ring flex w-full items-center justify-between gap-3 rounded-lg bg-surface px-3.5 py-2.5 text-left shadow-neo-sm transition-all duration-300 ease-soft hover:-translate-y-px hover:shadow-neo-md"
+                    >
+                      <span className="min-w-0">
+                        <span className="block font-sans text-[12px] leading-tight text-ink">
+                          {roleLabel(user.role)}
+                        </span>
+                        <span className="mt-0.5 block truncate font-mono text-[10px] leading-tight text-ink-muted">
+                          {user.email}
+                        </span>
                       </span>
-                      <span className="block font-mono text-[10px] text-ink-muted">
-                        {user.email}
+                      <span className="shrink-0 font-mono text-[10px] text-ink-muted">
+                        {user.password}
                       </span>
-                    </span>
-                    <span className="font-mono text-[10px] text-ink-soft">{user.password}</span>
-                  </button>
+                    </button>
+                  </div>
                 ))}
               </div>
             </div>
           </div>
 
-          <p className="mt-5 text-center text-[10px] leading-relaxed text-ink-soft">
+          <p className="mt-5 text-center font-sans text-[10px] leading-relaxed text-ink-soft">
             Proyecto académico · ULSA · Las credenciales son solo para demostración.
           </p>
         </div>

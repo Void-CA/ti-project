@@ -12,7 +12,6 @@ import {
   Skeleton,
 } from '@/components/ui';
 import { exportUrl } from '@/lib/api';
-import { cn } from '@/lib/cn';
 import { formatDateTime, formatNumber, formatTableDate, formatVariableValue } from '@/lib/format';
 import { useReadings, useSummary } from '@/lib/queries';
 
@@ -69,7 +68,7 @@ export default function HistoryPage() {
   ];
 
   return (
-    <div>
+    <div className="space-y-4">
       <PageHeader
         eyebrow="Análisis de datos"
         title="Histórico de variables"
@@ -87,7 +86,7 @@ export default function HistoryPage() {
             <a
               href={downloadUrl}
               download
-              className="focus-ring inline-flex h-8 items-center gap-1.5 rounded-md bg-brand px-3 text-[11px] font-medium text-white hover:bg-brand-dark"
+              className="focus-ring press inline-flex h-8 items-center gap-1.5 rounded-lg bg-gradient-to-br from-brand to-brand-dark px-3 font-sans text-[11px] tracking-wide text-white shadow-brand-glow transition-all duration-200 ease-soft hover:-translate-y-0.5 hover:shadow-brand-glow-lg"
             >
               <Download className="h-3.5 w-3.5" />
               Exportar CSV
@@ -96,10 +95,10 @@ export default function HistoryPage() {
         }
       />
 
-      <Card className="mb-4">
-        <div className="grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-4">
-          <label className="block">
-            <span className="mb-1.5 block text-[11px] font-medium text-ink-muted">Variable</span>
+      <Card className="animate-fade-up">
+        <div className="grid gap-3 p-4 sm:grid-cols-3">
+          <label className="block min-w-0">
+            <span className="label mb-1.5 block">Variable</span>
             <Select
               value={variable}
               onChange={(event) => setVariable(event.target.value as Variable)}
@@ -112,8 +111,8 @@ export default function HistoryPage() {
             </Select>
           </label>
 
-          <label className="block">
-            <span className="mb-1.5 block text-[11px] font-medium text-ink-muted">Ubicación</span>
+          <label className="block min-w-0">
+            <span className="label mb-1.5 block">Ubicación</span>
             <Select value={locationCode} onChange={(event) => setLocationCode(event.target.value)}>
               <option value="">Laboratorio completo</option>
               {locations.map((location) => (
@@ -124,29 +123,8 @@ export default function HistoryPage() {
             </Select>
           </label>
 
-          <div>
-            <span className="mb-1.5 block text-[11px] font-medium text-ink-muted">Rango</span>
-            <div className="flex rounded-md border border-line bg-surface p-0.5">
-              {RANGES.map((item) => (
-                <button
-                  key={item.key}
-                  type="button"
-                  onClick={() => setRange(item.key)}
-                  className={cn(
-                    'focus-ring flex-1 rounded px-1.5 py-1.5 text-[11px] font-medium transition',
-                    range === item.key
-                      ? 'bg-brand text-white'
-                      : 'text-ink-muted hover:bg-slate-50 hover:text-ink',
-                  )}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <label className="block">
-            <span className="mb-1.5 block text-[11px] font-medium text-ink-muted">Resolución</span>
+          <label className="block min-w-0">
+            <span className="label mb-1.5 block">Resolución</span>
             <Select value={bucket} onChange={(event) => setBucket(event.target.value)}>
               <option value="raw">Cada lectura</option>
               <option value="15m">Cada 15 minutos</option>
@@ -154,29 +132,45 @@ export default function HistoryPage() {
               <option value="1d">Cada día</option>
             </Select>
           </label>
+
+          <div className="min-w-0 sm:col-span-3">
+            <span className="label mb-1.5 block">Rango</span>
+            <div className="segmented flex w-full max-w-xl">
+              {RANGES.map((item) => (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => setRange(item.key)}
+                  data-active={range === item.key}
+                  className="segmented-item focus-ring flex h-9 items-center justify-center whitespace-nowrap px-2"
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-2 text-[11px] text-ink-muted">
-          <span>
+        <div className="mx-4 mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg bg-neo-sunken/70 px-3 py-2 font-sans text-[11px] text-ink-muted shadow-neo-inset-sm">
+          <span className="tabular-nums">
             {formatDateTime(from)} — {formatDateTime(to)}
           </span>
           <span>
-            {locationCode || 'Agregado del laboratorio'} · {stats?.count ?? 0} puntos
+            {locationCode || 'Agregado del laboratorio'} ·{' '}
+            <span className="tabular-nums">{stats?.count ?? 0}</span> puntos
           </span>
         </div>
       </Card>
 
-      <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="stagger grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {statItems.map((item) => (
-          <Card key={item.label} className="px-4 py-3">
-            <p className="text-[10px] font-medium uppercase tracking-wide text-ink-muted">
-              {item.label}
-            </p>
-            <p className="mono mt-1 text-[18px] font-semibold text-ink-strong">{item.value}</p>
+          <Card key={item.label} className="panel-interactive p-4">
+            <p className="label">{item.label}</p>
+            <p className="num animate-pop mt-2 text-[20px] text-ink-strong">{item.value}</p>
           </Card>
         ))}
       </div>
 
-      <Card>
+      <Card className="animate-fade-up">
         <CardHeader
           title={`${meta.label} · ${locationCode || 'agregado del laboratorio'}`}
           subtitle={`Serie en ${meta.unit} · ${bucket === 'raw' ? 'cada lectura' : bucket === '15m' ? 'intervalos de 15 minutos' : bucket === '1h' ? 'intervalos de 1 hora' : 'intervalos diarios'}`}
@@ -196,14 +190,14 @@ export default function HistoryPage() {
         </div>
       </Card>
 
-      <Card className="mt-4">
+      <Card className="animate-fade-up">
         <CardHeader
           title="Últimos registros"
           subtitle="Los 20 puntos más recientes de la serie seleccionada"
         />
-        <div className="max-h-[420px] overflow-auto">
+        <div className="max-h-[420px] overflow-auto rounded-lg">
           <table className="table-base">
-            <thead className="sticky top-0 bg-slate-50">
+            <thead className="sticky top-0 bg-surface">
               <tr>
                 <th>Fecha y hora</th>
                 <th>Ubicación</th>
@@ -213,16 +207,18 @@ export default function HistoryPage() {
             <tbody>
               {tableRows.length === 0 ? (
                 <tr>
-                  <td colSpan={3} className="py-8 text-center text-ink-soft">
+                  <td colSpan={3} className="py-8 text-center text-ink-muted">
                     Sin registros
                   </td>
                 </tr>
               ) : (
                 tableRows.map((point) => (
                   <tr key={point.ts}>
-                    <td className="text-ink-muted">{formatTableDate(point.ts)}</td>
+                    <td className="font-sans tabular-nums text-ink-muted">
+                      {formatTableDate(point.ts)}
+                    </td>
                     <td>{locationCode || 'Laboratorio completo'}</td>
-                    <td className="mono text-right">
+                    <td className="text-right font-sans tabular-nums">
                       {formatVariableValue(variable, point.value)}
                     </td>
                   </tr>

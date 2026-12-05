@@ -10,7 +10,7 @@ import {
   Activity,
 } from 'lucide-react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { LabMark } from '@/components/LabMark';
+import { BrandLogo } from '@/components/BrandLogo';
 import { cn } from '@/lib/cn';
 import { formatTime, roleLabel } from '@/lib/format';
 import { useLogout, useSummary } from '@/lib/queries';
@@ -64,20 +64,16 @@ export function DashboardLayout({ user, children }: { user: SessionUser; childre
 
   return (
     <div className="min-h-screen bg-canvas">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[232px] flex-col border-r border-line bg-surface lg:flex">
-        <div className="flex items-center gap-2.5 border-b border-line px-4 py-4">
-          <LabMark className="h-8 w-8" />
-          <div>
-            <p className="text-[14px] font-semibold text-ink-strong">CiberLab Vital</p>
-            <p className="mt-0.5 text-[10px] text-ink-muted">
-              Laboratorio de Cibernética Electrónica
-            </p>
+      <aside className="surface-sidebar fixed inset-y-0 left-0 z-40 hidden w-[232px] flex-col border-r border-white/10 shadow-[10px_0_30px_-18px_rgba(23,48,61,0.55)] lg:flex">
+        <div className="relative flex items-center px-4 py-4">
+          <div className="animate-float-y">
+            <BrandLogo className="h-8 w-auto drop-shadow-[0_4px_10px_rgba(11,45,60,0.35)]" />
           </div>
         </div>
 
-        <nav className="flex-1 px-2 py-3">
-          <p className="label px-2 pb-2">Monitoreo</p>
-          <div className="space-y-0.5">
+        <nav className="animate-fade-left flex-1 px-2 py-3">
+          <p className="label px-2 pb-2 pt-1 text-white/50">Monitoreo</p>
+          <div className="stagger space-y-1">
             {visibleItems.map((item) => (
               <NavLink
                 key={item.to}
@@ -85,17 +81,17 @@ export function DashboardLayout({ user, children }: { user: SessionUser; childre
                 end={item.end}
                 className={({ isActive }) =>
                   cn(
-                    'flex items-center gap-2.5 rounded-md border-l-2 px-2.5 py-2 text-[13px] transition',
+                    'relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] transition-all duration-300 ease-soft',
                     isActive
-                      ? 'border-brand bg-brand-light font-medium text-brand'
-                      : 'border-transparent text-ink-muted hover:bg-slate-50 hover:text-ink',
+                      ? 'bg-cream font-medium text-brand-deeper shadow-sidebar-active'
+                      : 'text-white/75 hover:-translate-y-px hover:bg-white/10 hover:text-white',
                   )
                 }
               >
                 <item.icon className="h-4 w-4 shrink-0" />
                 <span className="flex-1">{item.label}</span>
                 {item.badge ? (
-                  <span className="rounded bg-danger px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                  <span className="animate-breathe rounded-full bg-danger px-1.5 py-0.5 text-[10px] text-white shadow-[0_4px_12px_rgba(192,58,58,0.45)]">
                     {item.badge}
                   </span>
                 ) : null}
@@ -104,20 +100,20 @@ export function DashboardLayout({ user, children }: { user: SessionUser; childre
           </div>
         </nav>
 
-        <div className="border-t border-line p-3">
-          <div className="flex items-center gap-2.5 rounded-md px-1 py-1.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-[11px] font-semibold text-ink-muted">
+        <div className="border-t border-white/10 p-3">
+          <div className="flex items-center gap-2.5 rounded-xl bg-white/10 px-2 py-1.5 shadow-sidebar-inset transition-all duration-300 ease-soft hover:bg-white/15">
+            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-cream text-[11px] text-brand-deeper shadow-neo-sm">
               {initials || 'CB'}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-[11px] font-medium leading-tight text-ink">{user.name}</p>
-              <p className="text-[10px] text-ink-muted">{roleLabel(user.role)}</p>
+              <p className="text-[11px] font-medium leading-tight text-white">{user.name}</p>
+              <p className="font-sans text-[10px] text-white/60">{roleLabel(user.role)}</p>
             </div>
             <button
               type="button"
               onClick={() => void handleLogout()}
               disabled={logout.isPending}
-              className="focus-ring rounded p-1.5 text-ink-soft transition hover:bg-danger-bg hover:text-danger"
+              className="focus-ring rounded-lg p-1.5 text-white/60 transition-all duration-300 ease-soft hover:bg-white/15 hover:text-white"
               aria-label="Cerrar sesión"
             >
               <LogOut className="h-4 w-4" />
@@ -127,38 +123,38 @@ export function DashboardLayout({ user, children }: { user: SessionUser; childre
       </aside>
 
       <div className="lg:pl-[232px]">
-        <header className="sticky top-0 z-30 border-b border-line bg-surface">
+        <header className="sticky top-0 z-30 border-b border-white/70 bg-surface/85 shadow-[0_6px_18px_-14px_rgba(148,168,182,0.9)] backdrop-blur-md">
           <div className="flex h-14 items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
             <div className="flex min-w-0 items-center gap-2">
               <div className="lg:hidden">
-                <LabMark className="h-7 w-7" />
+                <BrandLogo tone="brand" className="h-6 w-auto" />
               </div>
               <div className="min-w-0">
-                <div className="flex items-center gap-1.5 text-[11px] text-ink-soft">
+                <div className="flex items-center gap-1.5 text-[11px] text-ink-muted">
                   <span className="hidden sm:inline">Laboratorio de Cibernética Electrónica</span>
-                  <ChevronRight className="hidden h-3 w-3 sm:inline" />
-                  <span className="font-medium text-ink-muted">{title}</span>
+                  <ChevronRight className="hidden h-3 w-3 text-ink-muted/60 sm:inline" />
+                  <span className="hidden font-medium text-ink-muted sm:inline">{title}</span>
                 </div>
-                <p className="truncate text-[13px] font-medium text-ink-strong sm:hidden">
+                <p className="truncate font-display text-[13px] text-ink-strong sm:hidden">
                   {title}
                 </p>
               </div>
             </div>
 
             <div className="flex items-center gap-3">
-              <span className="hidden rounded border border-line bg-slate-50 px-2 py-1 text-[10px] font-medium text-ink-muted sm:inline">
+              <span className="hidden rounded-full bg-neo-sunken px-2.5 py-1 font-sans text-[10px] text-ink-muted shadow-neo-inset-sm sm:inline">
                 Datos simulados
               </span>
-              <span className="hidden text-[11px] text-ink-soft md:inline">
+              <span className="hidden rounded-full bg-neo-sunken px-2.5 py-1 font-sans text-[11px] text-ink-muted shadow-neo-inset-sm md:inline">
                 Actualizado: {lastUpdate ? formatTime(lastUpdate) : '—'}
               </span>
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-[10px] font-semibold text-ink-muted lg:hidden">
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-surface text-[10px] text-brand-deeper shadow-neo-sm lg:hidden">
                 {initials || 'CB'}
               </div>
             </div>
           </div>
 
-          <nav className="flex gap-1 overflow-x-auto border-t border-line px-3 py-2 lg:hidden">
+          <nav className="no-scrollbar flex gap-1.5 overflow-x-auto border-t border-white/60 px-3 py-2 lg:hidden">
             {visibleItems.map((item) => (
               <NavLink
                 key={item.to}
@@ -166,17 +162,17 @@ export function DashboardLayout({ user, children }: { user: SessionUser; childre
                 end={item.end}
                 className={({ isActive }) =>
                   cn(
-                    'flex shrink-0 items-center gap-1.5 rounded px-2.5 py-1.5 text-[11px] font-medium transition',
+                    'flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1.5 font-sans text-[11px] transition-all duration-300 ease-soft',
                     isActive
-                      ? 'bg-brand-light text-brand'
-                      : 'text-ink-muted hover:bg-slate-50 hover:text-ink',
+                      ? 'bg-gradient-to-br from-brand to-brand-dark font-medium text-white shadow-brand-glow'
+                      : 'text-ink-muted hover:-translate-y-px hover:bg-white/60 hover:text-ink hover:shadow-neo-xs',
                   )
                 }
               >
                 <item.icon className="h-3.5 w-3.5" />
                 {item.label}
                 {item.badge ? (
-                  <span className="rounded bg-danger px-1 text-[9px] font-semibold text-white">
+                  <span className="rounded-full bg-danger px-1 text-[9px] text-white shadow-[0_4px_12px_rgba(192,58,58,0.45)]">
                     {item.badge}
                   </span>
                 ) : null}
@@ -187,7 +183,7 @@ export function DashboardLayout({ user, children }: { user: SessionUser; childre
 
         <main className="mx-auto max-w-[1420px] px-4 py-6 sm:px-6 lg:px-8">{children}</main>
 
-        <footer className="mx-auto flex max-w-[1420px] flex-wrap items-center justify-between gap-2 px-4 pb-6 text-[10px] text-ink-soft sm:px-6 lg:px-8">
+        <footer className="mx-auto flex max-w-[1420px] flex-wrap items-center justify-between gap-2 px-4 pb-6 font-sans text-[10px] text-ink-muted sm:px-6 lg:px-8">
           <span className="flex items-center gap-1.5">
             <Activity className="h-3 w-3" />
             CiberLab Vital v0.1.0 · Proyecto académico con datos simulados

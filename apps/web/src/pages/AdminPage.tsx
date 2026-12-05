@@ -18,7 +18,14 @@ import {
   Select,
   Skeleton,
 } from '@/components/ui';
-import { dayLabel, formatDateTime, formatMinutes, formatRelative, roleLabel } from '@/lib/format';
+import {
+  dayLabel,
+  formatDateTime,
+  formatMinutes,
+  formatNumber,
+  formatRelative,
+  roleLabel,
+} from '@/lib/format';
 import {
   useAudit,
   useMe,
@@ -63,20 +70,34 @@ function ThresholdRow({
   const maxValue = parse(max);
   const invalidRange = minValue !== null && maxValue !== null && minValue >= maxValue;
 
+  const savedValue =
+    threshold.min !== null && threshold.max !== null
+      ? `${formatNumber(threshold.min, meta.decimals)} – ${formatNumber(threshold.max, meta.decimals)}`
+      : threshold.max !== null
+        ? formatNumber(threshold.max, meta.decimals)
+        : threshold.min !== null
+          ? formatNumber(threshold.min, meta.decimals)
+          : '—';
+
   return (
-    <div className="rounded-md border border-line p-3">
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <div>
-          <p className="text-[12px] font-medium text-ink">{meta.label}</p>
-          <p className="mt-0.5 text-[10px] text-ink-muted">{meta.unit}</p>
+    <div className="rounded-lg bg-surface p-3 shadow-neo-sm">
+      <div className="mb-3">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate font-display text-[13px] leading-tight text-ink-strong">
+              {meta.label}
+            </p>
+            <p className="mt-1 font-sans text-[10px] text-ink-muted">{meta.unit}</p>
+          </div>
+          <p className="num shrink-0 text-[16px] leading-none text-ink-strong">{savedValue}</p>
         </div>
-        <span className="text-[10px] text-ink-soft">
+        <p className="mt-1.5 truncate font-sans text-[10px] text-ink-muted">
           Actualizado {formatRelative(threshold.updatedAt)}
-        </span>
+        </p>
       </div>
       <div className="grid grid-cols-2 gap-2">
-        <label className="block">
-          <span className="mb-1 block text-[10px] text-ink-muted">Mínimo</span>
+        <label className="block min-w-0">
+          <span className="label mb-1 block">Mínimo</span>
           <Input
             type="number"
             step={threshold.variable === 'POWER' ? 50 : 0.1}
@@ -85,8 +106,8 @@ function ThresholdRow({
             placeholder="Sin mínimo"
           />
         </label>
-        <label className="block">
-          <span className="mb-1 block text-[10px] text-ink-muted">Máximo</span>
+        <label className="block min-w-0">
+          <span className="label mb-1 block">Máximo</span>
           <Input
             type="number"
             step={threshold.variable === 'POWER' ? 50 : 0.1}
@@ -96,9 +117,9 @@ function ThresholdRow({
           />
         </label>
       </div>
-      <div className="mt-2 grid grid-cols-[1fr_auto] items-end gap-2">
-        <label className="block">
-          <span className="mb-1 block text-[10px] text-ink-muted">Severidad</span>
+      <div className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
+        <label className="block min-w-0">
+          <span className="label mb-1 block">Severidad</span>
           <Select
             value={severity}
             onChange={(event) => setSeverity(event.target.value as Severity)}
@@ -126,9 +147,11 @@ function ThresholdRow({
         </Button>
       </div>
       {invalidRange ? (
-        <p className="mt-2 text-[10px] text-danger">El mínimo debe ser menor que el máximo.</p>
+        <p className="mt-2 font-sans text-[10px] text-danger">
+          El mínimo debe ser menor que el máximo.
+        </p>
       ) : null}
-      {error ? <p className="mt-2 text-[10px] text-danger">{error}</p> : null}
+      {error ? <p className="mt-2 font-sans text-[10px] text-danger">{error}</p> : null}
     </div>
   );
 }
@@ -144,13 +167,13 @@ export default function AdminPage() {
 
   if (!isAdmin) {
     return (
-      <div>
+      <div className="space-y-4">
         <PageHeader
           eyebrow="Configuración"
           title="Administración"
           subtitle="Esta sección está disponible únicamente para el rol de administrador."
         />
-        <Card className="mx-auto max-w-xl">
+        <Card className="mx-auto w-full max-w-xl animate-fade-up">
           <EmptyState
             icon={<ShieldAlert className="h-7 w-7 text-warn" />}
             title="Acceso restringido"
@@ -158,7 +181,7 @@ export default function AdminPage() {
             action={
               <Link
                 to="/"
-                className="inline-flex h-9 items-center rounded-md border border-line bg-surface px-3 text-[12px] font-medium text-ink hover:bg-slate-50"
+                className="focus-ring press inline-flex h-9 items-center rounded-lg bg-surface px-3 font-sans text-[12px] tracking-wide text-ink shadow-neo-sm transition-all duration-200 ease-soft hover:-translate-y-0.5 hover:bg-neo-raised hover:text-ink-strong hover:shadow-neo-md"
               >
                 Volver al resumen
               </Link>
@@ -170,7 +193,7 @@ export default function AdminPage() {
   }
 
   return (
-    <div>
+    <div className="space-y-4">
       <PageHeader
         eyebrow="Configuración y auditoría"
         title="Administración"
@@ -192,7 +215,7 @@ export default function AdminPage() {
         }
       />
 
-      <Card className="mb-4">
+      <Card className="animate-fade-up">
         <CardHeader
           title="Umbrales de alerta"
           subtitle="Los cambios se aplican a las próximas lecturas y quedan registrados en la auditoría."
@@ -211,7 +234,7 @@ export default function AdminPage() {
             description="Verifica la conexión con la API y vuelve a intentarlo."
           />
         ) : (
-          <div className="grid gap-3 p-4 lg:grid-cols-2">
+          <div className="stagger grid gap-3 p-4 lg:grid-cols-2">
             {(thresholds.data ?? [])
               .slice()
               .sort((a, b) => VARIABLES.indexOf(a.variable) - VARIABLES.indexOf(b.variable))
@@ -232,7 +255,7 @@ export default function AdminPage() {
         )}
       </Card>
 
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="stagger grid gap-4 xl:grid-cols-2">
         <Card>
           <CardHeader
             title="Horario autorizado"
@@ -243,7 +266,7 @@ export default function AdminPage() {
               <Skeleton className="h-48" />
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto rounded-lg">
               <table className="table-base">
                 <thead>
                   <tr>
@@ -257,14 +280,18 @@ export default function AdminPage() {
                   {(schedules.data ?? []).map((schedule) => (
                     <tr key={schedule.id}>
                       <td>{dayLabel(schedule.dayOfWeek)}</td>
-                      <td className="mono">{formatMinutes(schedule.startMinute)}</td>
-                      <td className="mono">{formatMinutes(schedule.endMinute)}</td>
-                      <td className="mono text-right">{schedule.capacity}</td>
+                      <td className="font-sans tabular-nums">
+                        {formatMinutes(schedule.startMinute)}
+                      </td>
+                      <td className="font-sans tabular-nums">
+                        {formatMinutes(schedule.endMinute)}
+                      </td>
+                      <td className="text-right font-sans tabular-nums">{schedule.capacity}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-              <p className="border-t border-line px-3 py-2 text-[10px] text-ink-soft">
+              <p className="border-t border-line px-3 py-2 font-sans text-[10px] text-ink-muted">
                 Domingo: cerrado · sin ventana de ocupación.
               </p>
             </div>
@@ -281,7 +308,7 @@ export default function AdminPage() {
               <Skeleton className="h-48" />
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto rounded-lg">
               <table className="table-base">
                 <thead>
                   <tr>
@@ -294,8 +321,8 @@ export default function AdminPage() {
                   {(users.data ?? []).map((user) => (
                     <tr key={user.id}>
                       <td>
-                        <span className="block font-medium text-ink">{user.name}</span>
-                        <span className="block font-mono text-[10px] text-ink-soft">
+                        <span className="block font-sans font-medium text-ink">{user.name}</span>
+                        <span className="block break-all font-mono text-[10px] text-ink-muted">
                           {user.email}
                         </span>
                       </td>
@@ -304,8 +331,8 @@ export default function AdminPage() {
                         <span
                           className={
                             user.isActive
-                              ? 'rounded border border-ok-border bg-ok-bg px-1.5 py-0.5 text-[10px] font-medium text-ok'
-                              : 'rounded border border-line bg-slate-50 px-1.5 py-0.5 text-[10px] font-medium text-ink-muted'
+                              ? 'inline-flex rounded-full border border-ok-border bg-ok-bg px-2 py-0.5 font-sans text-[10px] text-ok shadow-neo-xs'
+                              : 'inline-flex rounded-full bg-neo-sunken px-2 py-0.5 font-sans text-[10px] text-ink-muted shadow-neo-inset-sm'
                           }
                         >
                           {user.isActive ? 'Activo' : 'Inactivo'}
@@ -317,14 +344,14 @@ export default function AdminPage() {
               </table>
             </div>
           )}
-          <p className="border-t border-line px-3 py-2 text-[10px] text-ink-soft">
+          <p className="border-t border-line px-3 py-2 font-sans text-[10px] text-ink-muted">
             Los usuarios se crean desde el seed; el alta y edición de usuarios no forman parte de
             esta versión.
           </p>
         </Card>
       </div>
 
-      <Card className="mt-4">
+      <Card className="animate-fade-up">
         <CardHeader
           title="Auditoría"
           subtitle="Últimas acciones sensibles registradas por el sistema."
@@ -334,9 +361,9 @@ export default function AdminPage() {
             <Skeleton className="h-56" />
           </div>
         ) : (
-          <div className="max-h-[420px] overflow-auto">
+          <div className="max-h-[420px] overflow-auto rounded-lg">
             <table className="table-base">
-              <thead className="sticky top-0 bg-slate-50">
+              <thead className="sticky top-0 bg-surface">
                 <tr>
                   <th>Fecha</th>
                   <th>Acción</th>
@@ -347,23 +374,23 @@ export default function AdminPage() {
               <tbody>
                 {(audit.data ?? []).map((entry) => (
                   <tr key={entry.id}>
-                    <td className="whitespace-nowrap text-ink-muted">
+                    <td className="whitespace-nowrap py-3 font-sans tabular-nums text-ink-muted">
                       {formatDateTime(entry.createdAt)}
                     </td>
-                    <td>
-                      <span className="rounded border border-line bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] text-ink">
+                    <td className="py-3">
+                      <span className="inline-flex max-w-[320px] break-all rounded-full bg-neo-sunken px-2 py-0.5 font-mono text-[10px] text-ink shadow-neo-inset-sm">
                         {entry.action}
                       </span>
                     </td>
-                    <td className="text-ink-muted">
+                    <td className="max-w-[320px] break-all py-3 text-ink-muted">
                       {entry.entity}
                       {entry.entityId ? (
-                        <span className="ml-1 font-mono text-[9px] text-ink-soft">
+                        <span className="ml-1 font-mono text-[10px] text-ink-muted">
                           {entry.entityId.slice(0, 8)}
                         </span>
                       ) : null}
                     </td>
-                    <td className="text-ink-muted">{entry.user?.name ?? 'Sistema'}</td>
+                    <td className="py-3 text-ink-muted">{entry.user?.name ?? 'Sistema'}</td>
                   </tr>
                 ))}
               </tbody>

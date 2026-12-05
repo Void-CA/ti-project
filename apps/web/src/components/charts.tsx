@@ -4,6 +4,7 @@ import {
   type Variable,
   type VariableSummary,
 } from '@ciberlab/contracts';
+import { useId } from 'react';
 import {
   Area,
   AreaChart,
@@ -21,15 +22,19 @@ import {
 import { chartDayTime, chartTime, formatNumber } from '@/lib/format';
 import { VARIABLE_COLORS } from './VariableIcon';
 
-const axisTick = { fill: '#64748b', fontSize: 11 };
-const gridStroke = '#e2e8f0';
+const FONT_SANS = "Chillax, 'Inter Variable', system-ui, sans-serif";
+
+const axisTick = { fill: '#7C93A0', fontSize: 11, fontFamily: FONT_SANS };
+const axisLabel = { fill: '#7C93A0', fontSize: 11, fontFamily: FONT_SANS };
+const gridStroke = '#DCE7EE';
 const tooltipStyle = {
-  backgroundColor: '#ffffff',
-  border: '1px solid #d7dee6',
-  borderRadius: 6,
+  backgroundColor: '#F6FAFC',
+  border: '1px solid rgba(255,255,255,0.8)',
+  borderRadius: 14,
+  boxShadow: '10px 10px 26px rgba(148,168,182,0.45), -8px -8px 22px rgba(255,255,255,0.9)',
+  color: '#17303D',
+  fontFamily: FONT_SANS,
   fontSize: 12,
-  color: '#1f2937',
-  boxShadow: '0 4px 12px rgba(15, 23, 42, 0.08)',
 };
 
 function SeriesTooltip({
@@ -45,7 +50,7 @@ function SeriesTooltip({
   return (
     <div style={tooltipStyle} className="px-2.5 py-2">
       <p className="mb-1 text-[10px] text-ink-muted">{chartDayTime(String(label))}</p>
-      <p className="mono text-[13px] text-ink-strong">
+      <p className="num text-[13px] text-ink-strong">
         {formatNumber(value, decimals)} <span className="text-ink-muted">{unit}</span>
       </p>
     </div>
@@ -73,9 +78,12 @@ function chartData(points: ReadingPoint[]) {
   return points.map((point) => ({ ts: point.ts, value: point.value }));
 }
 
+/** Well insets the plot inside the neumorphic surface of the chart card. */
+const plotWell = 'h-full w-full rounded-xl bg-neo-sunken/60 p-2 shadow-neo-inset-sm';
+
 export function MiniSparkline({
   data,
-  color = '#1f4e79',
+  color = '#3D97BC',
 }: {
   data: ReadingPoint[];
   color?: string;
@@ -91,6 +99,7 @@ export function MiniSparkline({
             dataKey="value"
             stroke={color}
             strokeWidth={1.5}
+            strokeLinecap="round"
             dot={false}
             isAnimationActive={false}
           />
@@ -107,6 +116,8 @@ export function VariableChart({
   summary: VariableSummary;
   height?: number;
 }) {
+  const uid = useId().replace(/:/g, '');
+  const fillId = `varchart-fill-${uid}`;
   const meta = VARIABLE_META[summary.variable];
   const color = VARIABLE_COLORS[summary.variable];
   const values = summary.series.map((point) => point.value);
@@ -127,9 +138,60 @@ export function VariableChart({
   if (summary.variable === 'OCCUPANCY') {
     return (
       <div style={{ height }} className="w-full">
+        <div className={plotWell}>
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+              <defs>
+                <linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor={color} stopOpacity={0.95} />
+                  <stop offset="100%" stopColor={color} stopOpacity={0.45} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid stroke={gridStroke} strokeDasharray="3 6" vertical={false} />
+              <XAxis
+                dataKey="ts"
+                tickFormatter={(value: string) => chartTime(value)}
+                tick={axisTick}
+                axisLine={false}
+                tickLine={false}
+                minTickGap={28}
+              />
+              <YAxis
+                domain={domain as [number, number]}
+                tickCount={5}
+                tick={axisTick}
+                axisLine={false}
+                tickLine={false}
+                width={40}
+              />
+              <Tooltip content={<SeriesTooltip unit={meta.unit} decimals={0} />} />
+              <Bar
+                dataKey="value"
+                fill={`url(#${fillId})`}
+                radius={[8, 8, 4, 4]}
+                isAnimationActive
+                animationDuration={700}
+                animationEasing="ease-out"
+              />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ height }} className="w-full">
+      <div className={plotWell}>
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-            <CartesianGrid stroke={gridStroke} vertical={false} />
+          <AreaChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+            <defs>
+              <linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor={color} stopOpacity={0.28} />
+                <stop offset="100%" stopColor={color} stopOpacity={0} />
+              </linearGradient>
+            </defs>
+            <CartesianGrid stroke={gridStroke} strokeDasharray="3 6" vertical={false} />
             <XAxis
               dataKey="ts"
               tickFormatter={(value: string) => chartTime(value)}
@@ -144,55 +206,33 @@ export function VariableChart({
               tick={axisTick}
               axisLine={false}
               tickLine={false}
-              width={40}
+              width={48}
             />
-            <Tooltip content={<SeriesTooltip unit={meta.unit} decimals={0} />} />
-            <Bar dataKey="value" fill={color} radius={[2, 2, 0, 0]} isAnimationActive={false} />
-          </BarChart>
+            <Tooltip content={<SeriesTooltip unit={meta.unit} decimals={meta.decimals} />} />
+            <Area
+              type="monotone"
+              dataKey="value"
+              stroke={color}
+              strokeWidth={2.2}
+              fill={`url(#${fillId})`}
+              fillOpacity={1}
+              dot={false}
+              activeDot={{ r: 4, stroke: '#FFFFFF', strokeWidth: 2 }}
+              isAnimationActive
+              animationDuration={700}
+              animationEasing="ease-out"
+            />
+          </AreaChart>
         </ResponsiveContainer>
       </div>
-    );
-  }
-
-  return (
-    <div style={{ height }} className="w-full">
-      <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-          <CartesianGrid stroke={gridStroke} vertical={false} />
-          <XAxis
-            dataKey="ts"
-            tickFormatter={(value: string) => chartTime(value)}
-            tick={axisTick}
-            axisLine={false}
-            tickLine={false}
-            minTickGap={28}
-          />
-          <YAxis
-            domain={domain as [number, number]}
-            tickCount={5}
-            tick={axisTick}
-            axisLine={false}
-            tickLine={false}
-            width={48}
-          />
-          <Tooltip content={<SeriesTooltip unit={meta.unit} decimals={meta.decimals} />} />
-          <Area
-            type="monotone"
-            dataKey="value"
-            stroke={color}
-            strokeWidth={1.8}
-            fill={color}
-            fillOpacity={0.08}
-            dot={false}
-            isAnimationActive={false}
-          />
-        </AreaChart>
-      </ResponsiveContainer>
     </div>
   );
 }
 
 export function HistoryChart({ variable, points }: { variable: Variable; points: ReadingPoint[] }) {
+  const uid = useId().replace(/:/g, '');
+  const fillId = `historychart-fill-${uid}`;
+
   if (points.length < 2) {
     return (
       <div className="flex h-[340px] items-center justify-center text-[12px] text-ink-soft">
@@ -215,9 +255,74 @@ export function HistoryChart({ variable, points }: { variable: Variable; points:
   if (variable === 'OCCUPANCY') {
     return (
       <div className="h-[340px] w-full">
+        <div className={plotWell}>
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={data} margin={{ top: 12, right: 12, left: 4, bottom: 28 }}>
+              <defs>
+                <linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor={color} stopOpacity={0.95} />
+                  <stop offset="100%" stopColor={color} stopOpacity={0.45} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid stroke={gridStroke} strokeDasharray="3 6" vertical={false} />
+              <XAxis
+                dataKey="ts"
+                tickFormatter={tickFormatter}
+                tick={axisTick}
+                axisLine={false}
+                tickLine={false}
+                minTickGap={36}
+                height={44}
+                label={{
+                  value: 'Fecha y hora',
+                  position: 'insideBottom',
+                  offset: -12,
+                  style: axisLabel,
+                }}
+              />
+              <YAxis
+                domain={domain as [number, number]}
+                tickCount={5}
+                tick={axisTick}
+                axisLine={false}
+                tickLine={false}
+                width={44}
+                label={{
+                  value: 'Personas',
+                  angle: -90,
+                  position: 'insideLeft',
+                  offset: 10,
+                  style: axisLabel,
+                }}
+              />
+              <Tooltip content={<SeriesTooltip unit={meta.unit} decimals={0} />} />
+              <Bar
+                dataKey="value"
+                fill={`url(#${fillId})`}
+                radius={[8, 8, 4, 4]}
+                isAnimationActive
+                animationDuration={700}
+                animationEasing="ease-out"
+              />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="h-[340px] w-full">
+      <div className={plotWell}>
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} margin={{ top: 12, right: 12, left: 4, bottom: 28 }}>
-            <CartesianGrid stroke={gridStroke} vertical={false} />
+          <AreaChart data={data} margin={{ top: 12, right: 12, left: 4, bottom: 28 }}>
+            <defs>
+              <linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor={color} stopOpacity={0.28} />
+                <stop offset="100%" stopColor={color} stopOpacity={0} />
+              </linearGradient>
+            </defs>
+            <CartesianGrid stroke={gridStroke} strokeDasharray="3 6" vertical={false} />
             <XAxis
               dataKey="ts"
               tickFormatter={tickFormatter}
@@ -230,80 +335,41 @@ export function HistoryChart({ variable, points }: { variable: Variable; points:
                 value: 'Fecha y hora',
                 position: 'insideBottom',
                 offset: -12,
-                style: { fill: '#64748b', fontSize: 11 },
+                style: axisLabel,
               }}
             />
             <YAxis
-              domain={domain as [number, number]}
+              domain={domain}
               tickCount={5}
               tick={axisTick}
               axisLine={false}
               tickLine={false}
-              width={44}
+              width={52}
               label={{
-                value: 'Personas',
+                value: meta.unit,
                 angle: -90,
                 position: 'insideLeft',
                 offset: 10,
-                style: { fill: '#64748b', fontSize: 11 },
+                style: axisLabel,
               }}
             />
-            <Tooltip content={<SeriesTooltip unit={meta.unit} decimals={0} />} />
-            <Bar dataKey="value" fill={color} radius={[2, 2, 0, 0]} isAnimationActive={false} />
-          </BarChart>
+            <Tooltip content={<SeriesTooltip unit={meta.unit} decimals={meta.decimals} />} />
+            <Area
+              type="monotone"
+              dataKey="value"
+              stroke={color}
+              strokeWidth={2.2}
+              fill={`url(#${fillId})`}
+              fillOpacity={1}
+              dot={false}
+              activeDot={{ r: 4, stroke: '#FFFFFF', strokeWidth: 2 }}
+              isAnimationActive
+              animationDuration={700}
+              animationEasing="ease-out"
+            />
+          </AreaChart>
         </ResponsiveContainer>
       </div>
-    );
-  }
-
-  return (
-    <div className="h-[340px] w-full">
-      <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={data} margin={{ top: 12, right: 12, left: 4, bottom: 28 }}>
-          <CartesianGrid stroke={gridStroke} vertical={false} />
-          <XAxis
-            dataKey="ts"
-            tickFormatter={tickFormatter}
-            tick={axisTick}
-            axisLine={false}
-            tickLine={false}
-            minTickGap={36}
-            height={44}
-            label={{
-              value: 'Fecha y hora',
-              position: 'insideBottom',
-              offset: -12,
-              style: { fill: '#64748b', fontSize: 11 },
-            }}
-          />
-          <YAxis
-            domain={domain}
-            tickCount={5}
-            tick={axisTick}
-            axisLine={false}
-            tickLine={false}
-            width={52}
-            label={{
-              value: meta.unit,
-              angle: -90,
-              position: 'insideLeft',
-              offset: 10,
-              style: { fill: '#64748b', fontSize: 11 },
-            }}
-          />
-          <Tooltip content={<SeriesTooltip unit={meta.unit} decimals={meta.decimals} />} />
-          <Area
-            type="monotone"
-            dataKey="value"
-            stroke={color}
-            strokeWidth={1.8}
-            fill={color}
-            fillOpacity={0.08}
-            dot={false}
-            isAnimationActive={false}
-          />
-        </AreaChart>
-      </ResponsiveContainer>
     </div>
   );
 }

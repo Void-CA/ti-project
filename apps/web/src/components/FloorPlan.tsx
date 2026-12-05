@@ -3,18 +3,21 @@ import { cn } from '@/lib/cn';
 import { formatNumber, statusLabel } from '@/lib/format';
 
 const STATUS_COLOR: Record<Status, string> = {
-  NORMAL: '#15803d',
-  INFO: '#1d4ed8',
-  WARNING: '#b45309',
-  CRITICAL: '#b91c1c',
+  NORMAL: '#1B7F4B',
+  INFO: '#2B6FA8',
+  WARNING: '#B26A00',
+  CRITICAL: '#C03A3A',
 };
 
 const BORDER_COLOR: Record<Status, string> = {
-  NORMAL: '#cbd5e1',
-  INFO: '#bfdbfe',
-  WARNING: '#b45309',
-  CRITICAL: '#b91c1c',
+  NORMAL: '#CFDDE7',
+  INFO: '#B6D3EA',
+  WARNING: '#F2D69B',
+  CRITICAL: '#F3BFBF',
 };
+
+const BRAND = '#3D97BC';
+const CREAM = '#FFFBD5';
 
 function sensorValues(location: LocationSummary) {
   if (location.type === 'ZONE') {
@@ -67,10 +70,17 @@ function SensorCard({
 }) {
   const values = sensorValues(location);
   const abnormal = location.status !== 'NORMAL';
+  /** Las tres líneas se calculan sobre la altura real para que nunca se salgan. */
+  const titleY = y + height * 0.3;
+  const primaryY = y + height * 0.63;
+  const secondaryY = y + height * 0.87;
 
   return (
     <g
-      className={onSelect ? 'cursor-pointer' : undefined}
+      className={cn(
+        'group transition-opacity duration-300 ease-soft',
+        onSelect ? 'cursor-pointer' : undefined,
+      )}
       onClick={() => onSelect?.(location.code)}
       role={onSelect ? 'button' : undefined}
       tabIndex={onSelect ? 0 : undefined}
@@ -81,42 +91,74 @@ function SensorCard({
         }
       }}
     >
+      {selected ? (
+        <rect
+          x={x - 2}
+          y={y - 2}
+          width={width + 4}
+          height={height + 4}
+          rx="6"
+          fill="none"
+          stroke={BRAND}
+          strokeOpacity="0.32"
+          strokeWidth="3"
+        />
+      ) : null}
       <rect
         x={x}
         y={y}
         width={width}
         height={height}
-        rx="4"
-        fill="#ffffff"
-        stroke={selected ? '#1f4e79' : BORDER_COLOR[location.status]}
+        rx="7"
+        fill="#FFFFFF"
+        stroke={selected ? BRAND : BORDER_COLOR[location.status]}
         strokeWidth={selected ? 2 : 1}
+        filter="url(#fp-card-shadow)"
       />
-      <rect x={x} y={y} width="4" height={height} fill={STATUS_COLOR[location.status]} />
+      <rect
+        x={x}
+        y={y}
+        width={width}
+        height={height}
+        rx="7"
+        fill={BRAND}
+        className="pointer-events-none opacity-0 transition-opacity duration-300 ease-soft group-hover:opacity-[0.07]"
+      />
+      <rect
+        x={x}
+        y={y + 1}
+        width="4"
+        height={height - 2}
+        rx="2"
+        fill={STATUS_COLOR[location.status]}
+      />
+      {selected ? (
+        <rect x={x + width - 4} y={y + 1} width="4" height={height - 2} rx="2" fill={CREAM} />
+      ) : null}
       <text
         x={x + 12}
-        y={y + 18}
-        fill="#334155"
-        fontSize="11"
-        fontFamily="Inter Variable, Inter, sans-serif"
-        fontWeight="600"
+        y={titleY}
+        fill="#4B6876"
+        fontSize="10.5"
+        fontFamily="Chillax, 'Inter Variable', system-ui, sans-serif"
       >
         {values.title}
       </text>
       <text
         x={x + 12}
-        y={y + 36}
-        fill="#0f172a"
+        y={primaryY}
+        fill="#17303D"
         fontSize="14"
-        fontFamily="JetBrains Mono Variable, monospace"
+        fontFamily="Toreno, ui-monospace, monospace"
       >
         {values.primary}
       </text>
       <text
         x={x + 12}
-        y={y + 51}
-        fill="#64748b"
-        fontSize="10"
-        fontFamily="Inter Variable, Inter, sans-serif"
+        y={secondaryY}
+        fill="#7C93A0"
+        fontSize="9.5"
+        fontFamily="Chillax, 'Inter Variable', system-ui, sans-serif"
       >
         {abnormal ? statusLabel(location.status) : values.secondary}
       </text>
@@ -150,7 +192,23 @@ export function FloorPlan({
       role="img"
       aria-label="Plano esquemático del Laboratorio de Cibernética Electrónica"
     >
-      <rect width="1000" height="620" fill="#ffffff" />
+      <defs>
+        <filter id="fp-card-shadow" x="-15%" y="-25%" width="130%" height="160%">
+          <feDropShadow
+            dx="0"
+            dy="1.6"
+            stdDeviation="1.8"
+            floodColor="#94A8B6"
+            floodOpacity="0.38"
+          />
+        </filter>
+        <linearGradient id="fp-floor" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#FFFDF2" />
+          <stop offset="100%" stopColor="#FBF6DE" />
+        </linearGradient>
+      </defs>
+
+      <rect width="1000" height="620" fill="#F6FAFC" />
 
       {/* Muros exteriores */}
       <rect
@@ -158,30 +216,36 @@ export function FloorPlan({
         y="50"
         width="900"
         height="500"
-        fill="#fbfcfd"
-        stroke="#334155"
+        fill="url(#fp-floor)"
+        stroke="#C4D8E4"
         strokeWidth="2"
       />
 
       {/* Ventanas superiores */}
       {[170, 390, 610].map((x) => (
         <g key={x}>
-          <line x1={x} y1="50" x2={x + 130} y2="50" stroke="#2563eb" strokeWidth="5" />
-          <line x1={x + 8} y1="44" x2={x + 8} y2="56" stroke="#94a3b8" strokeWidth="1" />
-          <line x1={x + 122} y1="44" x2={x + 122} y2="56" stroke="#94a3b8" strokeWidth="1" />
+          <line x1={x} y1="50" x2={x + 130} y2="50" stroke="#3D97BC" strokeWidth="5" />
+          <line x1={x + 8} y1="44" x2={x + 8} y2="56" stroke="#B7C9D4" strokeWidth="1" />
+          <line x1={x + 122} y1="44" x2={x + 122} y2="56" stroke="#B7C9D4" strokeWidth="1" />
         </g>
       ))}
 
       {/* Divisiones */}
-      <line x1="500" y1="50" x2="500" y2="310" stroke="#94a3b8" strokeWidth="1.5" />
-      <line x1="50" y1="310" x2="950" y2="310" stroke="#94a3b8" strokeWidth="1.5" />
+      <line x1="500" y1="50" x2="500" y2="310" stroke="#CFDDE7" strokeWidth="1.5" />
+      <line x1="50" y1="310" x2="950" y2="310" stroke="#CFDDE7" strokeWidth="1.5" />
 
       {/* Zona 01 */}
-      <rect x="70" y="70" width="410" height="220" rx="3" fill="#f8fafc" stroke="#d7dee6" />
-      <text x="88" y="96" fill="#334155" fontSize="13" fontWeight="600">
+      <rect x="70" y="70" width="410" height="220" rx="10" fill="#F1F8FC" stroke="#C9E0EE" />
+      <text
+        x="88"
+        y="96"
+        fill="#17303D"
+        fontSize="13"
+        fontFamily="Robox Std, Chillax, system-ui, sans-serif"
+      >
         Zona 01 · Electrónica
       </text>
-      <text x="88" y="113" fill="#94a3b8" fontSize="10">
+      <text x="88" y="113" fill="#7C93A0" fontSize="10">
         Instrumentación y bancos de trabajo
       </text>
       {(byCode.get('Z01') ? [byCode.get('Z01')] : zones.slice(0, 1)).map((location) =>
@@ -200,11 +264,17 @@ export function FloorPlan({
       )}
 
       {/* Zona 02 */}
-      <rect x="520" y="70" width="410" height="220" rx="3" fill="#f8fafc" stroke="#d7dee6" />
-      <text x="538" y="96" fill="#334155" fontSize="13" fontWeight="600">
+      <rect x="520" y="70" width="410" height="220" rx="10" fill="#F1F8FC" stroke="#C9E0EE" />
+      <text
+        x="538"
+        y="96"
+        fill="#17303D"
+        fontSize="13"
+        fontFamily="Robox Std, Chillax, system-ui, sans-serif"
+      >
         Zona 02 · Cómputo
       </text>
-      <text x="538" y="113" fill="#94a3b8" fontSize="10">
+      <text x="538" y="113" fill="#7C93A0" fontSize="10">
         Servidores, red y equipos de cómputo
       </text>
       {(byCode.get('Z02') ? [byCode.get('Z02')] : zones.slice(1, 2)).map((location) =>
@@ -223,7 +293,7 @@ export function FloorPlan({
       )}
 
       {/* Rack */}
-      <rect x="850" y="86" width="64" height="130" rx="2" fill="#ffffff" stroke="#94a3b8" />
+      <rect x="850" y="86" width="64" height="130" rx="2" fill="#F6FAFC" stroke="#B7C9D4" />
       {[0, 1, 2, 3].map((index) => (
         <g key={index}>
           <rect
@@ -232,52 +302,59 @@ export function FloorPlan({
             width="48"
             height="20"
             rx="1"
-            fill="#f1f5f9"
-            stroke="#cbd5e1"
+            fill="#DEE8EF"
+            stroke="#CFDDE7"
           />
-          <circle cx="896" cy={106 + index * 28} r="1.8" fill="#15803d" />
+          <circle cx="896" cy={106 + index * 28} r="1.8" fill="#1B7F4B" />
         </g>
       ))}
-      <text x="882" y="230" textAnchor="middle" fill="#64748b" fontSize="9">
+      <text x="882" y="230" textAnchor="middle" fill="#7C93A0" fontSize="9">
         Rack
       </text>
 
       {/* Puestos de trabajo */}
-      <rect x="70" y="330" width="860" height="200" rx="3" fill="#f8fafc" stroke="#d7dee6" />
-      <text x="88" y="356" fill="#334155" fontSize="13" fontWeight="600">
+      <rect x="70" y="330" width="860" height="200" rx="10" fill="#F1F8FC" stroke="#C9E0EE" />
+      <text
+        x="88"
+        y="356"
+        fill="#17303D"
+        fontSize="13"
+        fontFamily="Robox Std, Chillax, system-ui, sans-serif"
+      >
         Puestos de trabajo
       </text>
-      <text x="88" y="373" fill="#94a3b8" fontSize="10">
+      <text x="88" y="373" fill="#7C93A0" fontSize="10">
         P01 a P04 · capacidad autorizada: 20 personas
       </text>
 
       {workstations.map((location) => (
-        <g key={location.id}>
+        <g key={location.id} className="transition-opacity duration-300 ease-soft">
           <rect
             x={location.x - 62}
             y={location.y - 4}
             width="124"
             height="36"
-            rx="2"
-            fill="#ffffff"
-            stroke={selectedCode === location.code ? '#1f4e79' : '#cbd5e1'}
+            rx="7"
+            fill="#FFFFFF"
+            stroke={selectedCode === location.code ? BRAND : '#CFDDE7'}
             strokeWidth={selectedCode === location.code ? 2 : 1}
+            filter="url(#fp-card-shadow)"
           />
           <rect
             x={location.x - 20}
             y={location.y - 26}
             width="40"
             height="16"
-            rx="1"
-            fill="#f1f5f9"
-            stroke="#94a3b8"
+            rx="3"
+            fill="#FFFBD5"
+            stroke="#E9DFA4"
           />
           <line
             x1={location.x - 12}
             y1={location.y - 18}
             x2={location.x + 12}
             y2={location.y - 18}
-            stroke="#64748b"
+            stroke="#C9B96A"
             strokeWidth="1.5"
           />
           <SensorCard
@@ -295,7 +372,10 @@ export function FloorPlan({
       {/* Medidor general */}
       {lab ? (
         <g
-          className={onSelect ? 'cursor-pointer' : undefined}
+          className={cn(
+            'group transition-opacity duration-300 ease-soft',
+            onSelect ? 'cursor-pointer' : undefined,
+          )}
           onClick={() => onSelect?.(lab.code)}
           role={onSelect ? 'button' : undefined}
           tabIndex={onSelect ? 0 : undefined}
@@ -306,15 +386,37 @@ export function FloorPlan({
             }
           }}
         >
+          {selectedCode === lab.code ? (
+            <rect
+              x={lab.x - 80}
+              y={lab.y - 40}
+              width="160"
+              height="42"
+              rx="5"
+              fill="none"
+              stroke={BRAND}
+              strokeOpacity="0.32"
+              strokeWidth="3"
+            />
+          ) : null}
           <rect
             x={lab.x - 78}
             y={lab.y - 38}
             width="156"
             height="38"
             rx="3"
-            fill="#ffffff"
-            stroke={selectedCode === lab.code ? '#1f4e79' : BORDER_COLOR[lab.status]}
+            fill="#F6FAFC"
+            stroke={selectedCode === lab.code ? BRAND : BORDER_COLOR[lab.status]}
             strokeWidth={selectedCode === lab.code ? 2 : 1}
+          />
+          <rect
+            x={lab.x - 78}
+            y={lab.y - 38}
+            width="156"
+            height="38"
+            rx="3"
+            fill={BRAND}
+            className="pointer-events-none opacity-0 transition-opacity duration-300 ease-soft group-hover:opacity-[0.07]"
           />
           <rect
             x={lab.x - 78}
@@ -323,22 +425,33 @@ export function FloorPlan({
             height="38"
             fill={STATUS_COLOR[lab.status]}
           />
+          {selectedCode === lab.code ? (
+            <rect x={lab.x + 74} y={lab.y - 38} width="4" height="38" fill={CREAM} />
+          ) : null}
+          {lab.status === 'CRITICAL' ? (
+            <circle
+              cx={lab.x + 66}
+              cy={lab.y - 28}
+              r="3"
+              fill="#C03A3A"
+              className="animate-pulse"
+            />
+          ) : null}
           <text
             x={lab.x - 66}
             y={lab.y - 23}
-            fill="#334155"
+            fill="#4B6876"
             fontSize="10"
-            fontFamily="Inter Variable, Inter, sans-serif"
-            fontWeight="600"
+            fontFamily="Chillax, 'Inter Variable', system-ui, sans-serif"
           >
             Medidor general
           </text>
           <text
             x={lab.x - 66}
             y={lab.y - 10}
-            fill="#0f172a"
+            fill="#17303D"
             fontSize="11"
-            fontFamily="JetBrains Mono Variable, monospace"
+            fontFamily="Toreno, ui-monospace, monospace"
           >
             {lab.values.POWER !== undefined ? `${formatNumber(lab.values.POWER, 0)} W` : '—'}
           </text>
@@ -346,19 +459,19 @@ export function FloorPlan({
       ) : null}
 
       {/* Acceso */}
-      <line x1="430" y1="550" x2="530" y2="550" stroke="#ffffff" strokeWidth="7" />
+      <line x1="430" y1="550" x2="530" y2="550" stroke="#EDF3F7" strokeWidth="7" />
       <path
         d="M430 550 A100 100 0 0 1 530 450"
         fill="none"
-        stroke="#94a3b8"
+        stroke="#B7C9D4"
         strokeDasharray="4 4"
       />
-      <text x="480" y="580" textAnchor="middle" fill="#64748b" fontSize="10">
+      <text x="480" y="580" textAnchor="middle" fill="#7C93A0" fontSize="10">
         Acceso
       </text>
 
       {/* Nota de escala */}
-      <text x="938" y="540" textAnchor="end" fill="#94a3b8" fontSize="9">
+      <text x="938" y="540" textAnchor="end" fill="#7C93A0" fontSize="9">
         Esquema sin escala
       </text>
     </svg>
