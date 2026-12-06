@@ -63,13 +63,13 @@ async function sendBatch(): Promise<void> {
       'x-ingest-key': ingestKey,
     },
     body: JSON.stringify({ readings }),
+    signal: AbortSignal.timeout(10_000),
   });
 
   const body = (await response.json().catch(() => ({}))) as IngestResponse;
 
   if (!response.ok) {
-    console.error(`[sim] error HTTP ${response.status}:`, body);
-    return;
+    throw new Error(`ingesta HTTP ${response.status}: ${JSON.stringify(body)}`);
   }
 
   const timestamp = new Date().toLocaleTimeString('es-MX');
@@ -114,7 +114,10 @@ async function main(): Promise<void> {
     try {
       await sendBatch();
     } catch (error) {
-      console.error('[sim] error de red:', error instanceof Error ? error.message : String(error));
+      console.error(
+        '[sim] error de envío:',
+        error instanceof Error ? error.message : String(error),
+      );
     }
 
     await new Promise((resolve) => setTimeout(resolve, intervalSeconds * 1000));

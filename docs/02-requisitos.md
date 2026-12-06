@@ -17,7 +17,7 @@
 | ------ | ----------------------------- | --------------------------------------------------------------------- |
 | RNF-01 | Seguridad y mínimo privilegio | RBAC, Argon2id, cookie HttpOnly, rate limit, auditoría                |
 | RNF-02 | Usabilidad                    | Dashboard responsive, estados vacios, badges y runbooks               |
-| RNF-03 | Interoperabilidad             | Contrato JSON/Zod, REST/OpenAPI, CSV                                  |
+| RNF-03 | Interoperabilidad             | Contrato JSON/Zod compartido, REST y CSV                              |
 | RNF-04 | Rendimiento                   | Índices, agregacion en servidor, polling de 5 s; medir con autocannon |
 | RNF-05 | Sostenibilidad                | Docker local, recurso único, costo estimado y mantenimiento           |
 | RNF-06 | Reproducibilidad              | `make setup`, seed automático, Docker Compose, README                 |

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   aggregatePoints,
+  aggregateRollupPoints,
   integrateKwh,
   latestValue,
   pointStats,
@@ -20,13 +21,7 @@ function reading(
   value: number,
   ts: Date,
 ): ReadingLike {
-  return {
-    variable,
-    locationId,
-    value,
-    ts,
-    location: { code: locationId },
-  };
+  return { variable, locationId, value, ts };
 }
 
 describe('agregacion de series', () => {
@@ -55,6 +50,51 @@ describe('agregacion de series', () => {
     );
 
     expect(points[0].value).toBe(12);
+  });
+
+  it('compone la serie desde rollups de 15 minutos', () => {
+    const bucket = new Date('2026-11-30T15:00:00.000Z');
+    const points = aggregateRollupPoints(
+      [
+        { locationId: 'z1', bucketStart: bucket, sum: 40, count: 2 },
+        { locationId: 'z2', bucketStart: bucket, sum: 50, count: 2 },
+      ],
+      'TEMPERATURE',
+      15,
+    );
+
+    expect(points).toHaveLength(1);
+    expect(points[0].value).toBe(22.5);
+  });
+
+  it('suma promedios por ubicacion al componer ocupacion', () => {
+    const bucket = new Date('2026-11-30T15:00:00.000Z');
+    const points = aggregateRollupPoints(
+      [
+        { locationId: 'p1', bucketStart: bucket, sum: 36, count: 2 },
+        { locationId: 'p2', bucketStart: bucket, sum: 12, count: 2 },
+      ],
+      'OCCUPANCY',
+      15,
+    );
+
+    expect(points[0].value).toBe(24);
+  });
+
+  it('compone varios rollups en un bucket horario', () => {
+    const first = new Date('2026-11-30T15:00:00.000Z');
+    const second = new Date('2026-11-30T15:15:00.000Z');
+    const points = aggregateRollupPoints(
+      [
+        { locationId: 'z1', bucketStart: first, sum: 10, count: 2 },
+        { locationId: 'z1', bucketStart: second, sum: 20, count: 2 },
+      ],
+      'HUMIDITY',
+      60,
+    );
+
+    expect(points).toHaveLength(1);
+    expect(points[0].value).toBe(7.5);
   });
 
   it('calcula el ultimo valor y sus estadisticas', () => {

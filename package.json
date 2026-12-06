@@ -16,6 +16,7 @@
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
     "lint": "prettier --check .",
+    "lint:code": "prettier --check apps packages simulator scripts",
     "format": "prettier --write .",
     "db:up": "docker compose up -d db",
     "db:down": "docker compose stop db",

@@ -274,12 +274,16 @@ async function composedWh(input: {
       FROM boundary_points
     ),
     boundary AS (
-      SELECT coalesce(
-        sum(((prev_v + v) / 2) * (extract(epoch from (ts - prev_ts)) / 3600.0)),
-        0
-      )::float8 AS wh
+      SELECT
+        coalesce(
+          sum(((prev_v + v) / 2) * (extract(epoch from (ts - prev_ts)) / 3600.0)),
+          0
+        )::float8 AS wh,
+        (array_agg(v ORDER BY ts ASC))[1]::float8 AS first_value,
+        (array_agg(v ORDER BY ts DESC))[1]::float8 AS last_value,
+        min(ts) AS first_ts,
+        max(ts) AS last_ts
       FROM boundary_pairs
-      WHERE prev_ts IS NOT NULL
     ),
     buckets AS (
       SELECT
@@ -293,6 +297,19 @@ async function composedWh(input: {
       WHERE rr.variable = 'POWER'
         AND rr."bucketMinutes" = ${BUCKET_MINUTES}
         AND rr."bucketStart" >= (${input.bucketFrom} AT TIME ZONE 'UTC')
+      UNION ALL
+      -- El tramo de borde es un bucket sintetico: su integral interna y sus
+      -- extremos permiten recomponer el segmento cruzado contra el primer
+      -- bucket de rollup, igual que energyKwhFromBuckets.
+      SELECT
+        ${input.boundaryFrom}::timestamptz AT TIME ZONE 'UTC' AS "bucketStart",
+        b.wh AS internal_wh,
+        b.first_value,
+        b.last_value,
+        b.first_ts AS "firstTs",
+        b.last_ts AS "lastTs"
+      FROM boundary b
+      WHERE b.first_ts IS NOT NULL
     ),
     composed AS (
       SELECT
@@ -301,15 +318,13 @@ async function composedWh(input: {
         lag(b."lastTs") OVER (ORDER BY b."bucketStart") AS prev_last_ts
       FROM buckets b
     )
-    SELECT (
-      (SELECT wh FROM boundary) + coalesce(sum(
-        internal_wh + CASE
-          WHEN prev_last_ts IS NULL THEN 0
-          ELSE ((prev_last_value + first_value) / 2)
-            * (extract(epoch from ("firstTs" - prev_last_ts)) / 3600.0)
-        END
-      ), 0)
-    )::float8 AS wh
+    SELECT coalesce(sum(
+      internal_wh + CASE
+        WHEN prev_last_ts IS NULL THEN 0
+        ELSE ((prev_last_value + first_value) / 2)
+          * (extract(epoch from ("firstTs" - prev_last_ts)) / 3600.0)
+      END
+    ), 0)::float8 AS wh
     FROM composed
   `;
 

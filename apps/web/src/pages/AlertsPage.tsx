@@ -1,5 +1,5 @@
 import type { AlertDto, AlertStatus, Severity } from '@ciberlab/contracts';
-import { CheckCircle2, ChevronDown, RefreshCw } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, ChevronDown, RefreshCw } from 'lucide-react';
 import { Fragment, useState } from 'react';
 import { AlertStatusBadge, SeverityBadge } from '@/components/StatusBadge';
 import {
@@ -99,11 +99,11 @@ export default function AlertsPage() {
       <div className="flex flex-wrap items-center gap-2">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-neo-sunken px-2.5 py-1 font-sans text-[11px] text-ink-muted shadow-neo-inset-sm">
           <span className="h-1.5 w-1.5 rounded-full bg-danger shadow-[0_0_6px_currentColor]" />
-          <span className="tabular-nums text-ink">{openCount}</span> abiertas
+          <span className="tabular-nums text-ink">{openCount}</span> abiertas en la vista
         </span>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-neo-sunken px-2.5 py-1 font-sans text-[11px] text-ink-muted shadow-neo-inset-sm">
           <span className="h-1.5 w-1.5 rounded-full bg-warn shadow-[0_0_6px_currentColor]" />
-          <span className="tabular-nums text-ink">{acknowledgedCount}</span> reconocidas
+          <span className="tabular-nums text-ink">{acknowledgedCount}</span> reconocidas en la vista
         </span>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-neo-sunken px-2.5 py-1 font-sans text-[11px] text-ink-muted shadow-neo-inset-sm">
           <span className="tabular-nums text-ink">{rows.length}</span> resultados en la vista
@@ -159,6 +159,18 @@ export default function AlertsPage() {
             <Skeleton className="h-10" />
             <Skeleton className="h-10" />
           </div>
+        ) : alerts.isError ? (
+          <EmptyState
+            icon={<AlertTriangle className="h-7 w-7 text-danger" />}
+            title="No se pudieron cargar las alertas"
+            description={alerts.error.message}
+            action={
+              <Button variant="secondary" onClick={() => void alerts.refetch()}>
+                <RefreshCw className="h-4 w-4" />
+                Reintentar
+              </Button>
+            }
+          />
         ) : rows.length === 0 ? (
           <EmptyState
             icon={<CheckCircle2 className="h-7 w-7 text-ok" />}

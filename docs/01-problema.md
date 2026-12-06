@@ -54,11 +54,12 @@ El mismo plano se reutiliza en el dashboard y en el informe. La fuente editable 
 
 ## Línea base
 
-El seed genera 7+ días de datos. Antes de la entrega, calcular y registrar:
+La línea base se calculó sobre `data/sample/history-7d.csv` (20 736 lecturas, 7+ días) y se registra en la Tabla 2 del informe:
 
-- promedio, mínimo, máximo y percentil 95 por variable;
-- kWh/dia y costo estimado;
-- horas de ocupación y picos;
-- número de alertas historicas por regla.
+- Temperatura: media 22,9 °C; rango 20,7–31,8 °C; p95 24,7 °C.
+- Humedad relativa: media 53,4 %; rango 34,0–77,5 %; p95 59,5 %.
+- Ocupación: media 1,5 personas; rango 0–7; p95 5.
+- Consumo: media 1 281 W; rango 272–3 235 W; p95 2 601 W.
+- Energía: 30,8 kWh/día.
 
-Estos valores alimentan la sección 1 del informe y justifican los umbrales.
+El máximo de temperatura (31,8 °C) y el de humedad (77,5 %) superan los umbrales de 28 °C y 70 %, lo que justifica las reglas. El consumo p95 queda por debajo de 3 500 W y se valida con el escenario `power-spike`.

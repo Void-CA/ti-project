@@ -1,0 +1,21 @@
+CiberLab Vital · benchmark de resumen con rollup de 15 minutos
+================================================================
+
+Escenario
+  Ventana        : 24 h congeladas
+  Volumen        : ~159 192 lecturas crudas (simulador a 5 s)
+  Variante       : ReadingRollup de 15 min + internalWh
+  Protocolo      : 5 corridas x 25 peticiones, 125 muestras,
+                   calentamiento descartado, misma máquina y base
+  Comando        : pnpm perf:bench
+
+Resultados
+  p50            : 6,8 ms
+  p95            : 8,6 ms
+  p99            : 10,0 ms
+  Filas en Node  : 997
+
+Referencia
+  La corrida completa, el diagnóstico y las alternativas descartadas
+  están en docs/10-rendimiento.md y docs/adr/0005-agregacion-resumen.md.
+  Esta salida consolida los percentiles usados en la Tabla 7 del informe.

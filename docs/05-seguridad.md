@@ -4,7 +4,7 @@
 
 | Rol           | Lectura | Alertas     | Exportar | Umbrales | Usuarios | Auditoría |
 | ------------- | ------- | ----------- | -------- | -------- | -------- | --------- |
-| `ADMIN`       | Si      | Si          | Si       | Si       | Si       | Si        |
+| `ADMIN`       | Si      | Si          | Si       | Si       | Consulta | Si        |
 | `COORDINATOR` | Si      | Ack/resolve | Si       | No       | No       | No        |
 | `VIEWER`      | Si      | No          | No       | No       | No       | No        |
 
@@ -33,8 +33,8 @@ La UI oculta acciones, pero la API es la autoridad final: `requireRole` valida e
 | Alerta inundando al usuario         | Media | Medio   | 3 lecturas consecutivas + auto-resolución                |
 | Sensor simulado con valor imposible | Media | Medio   | Validación fisica y registro en `IngestError`            |
 | Acceso no autorizado a umbrales     | Baja  | Alto    | RBAC + 403 + auditoría                                   |
-| Fuga de credenciales                | Baja  | Alto    | `.env` ignorado, gitleaks en CI, rotacion                |
-| Perdida de base                     | Baja  | Alto    | Backup diario + restore probado                          |
+| Fuga de credenciales                | Baja  | Alto    | `.env` ignorado; revisión manual; rotación propuesta     |
+| Perdida de base                     | Baja  | Alto    | Backup manual documentado + restore probado              |
 | Demo sin internet                   | Media | Bajo    | Todo local, sin dependencias cloud                       |
 | Sesión insegura en HTTP             | Media | Medio   | `COOKIE_SECURE=false` solo en local; HTTPS en produccion |
 

@@ -391,6 +391,15 @@ export default function OverviewPage() {
           <div className="p-4">
             <Skeleton className="h-24" />
           </div>
+        ) : alerts.isError ? (
+          <div className="flex flex-wrap items-center gap-2 px-4 py-8 font-sans text-[12px] text-danger">
+            <AlertTriangle className="h-4 w-4" />
+            No se pudieron cargar las alertas.
+            <Button variant="secondary" size="sm" onClick={() => void alerts.refetch()}>
+              <RefreshCw className="h-3.5 w-3.5" />
+              Reintentar
+            </Button>
+          </div>
         ) : activeAlerts.length === 0 ? (
           <div className="flex items-center gap-2 px-4 py-8 font-sans text-[12px] text-ink-muted">
             <CheckCircle2 className="h-4 w-4 text-ok" />

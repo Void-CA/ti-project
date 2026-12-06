@@ -1,7 +1,8 @@
-> ciberlab-vital@0.1.0 smoke
+
+> ciberlab-vital@0.1.0 smoke /home/void/Documents/ULSA/IV/TI/projects/final
 > node scripts/smoke.mjs
 
-CiberLab Vital ┬À smoke test
+CiberLab Vital · smoke test
 API: http://localhost:3001
 
   OK  API y base de datos responden
@@ -10,11 +11,12 @@ API: http://localhost:3001
   OK  lectura fuera de rango fisico rechazada
   OK  ingesta de 3 lecturas (insertadas: 3)
   OK  idempotencia: 3 lecturas duplicadas no se insertaron
-  OK  alerta OCC_CAPACITY agregada en LAB (valor 25, cmx5fvbp...)
+  OK  alerta OCC_CAPACITY agregada en LAB (valor 25, cmxb2rtr...)
   OK  alerta reconocida por el coordinador
   OK  auto-resolucion tras 3 lecturas normales
-  OK  export CSV con 4030 filas
-  OK  summary con 7 ubicaciones en 76 ms
+  OK  export CSV con 4653 filas
+  OK  summary con 7 ubicaciones y 11 puntos en 26 ms
   OK  RBAC bloquea a viewer al editar umbrales
+  OK  RBAC bloquea a viewer al exportar CSV
 
 Smoke test completado correctamente.

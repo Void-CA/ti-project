@@ -1,5 +1,5 @@
 import type { Severity, Variable } from '@ciberlab/contracts';
-import { isWithinSchedule, type ThresholdLike } from '../src/lib/rules';
+import { capacityFor, isWithinSchedule, severityFor } from '../src/lib/rules';
 
 export interface SeedReading {
   locationCode: string;
@@ -45,17 +45,22 @@ function snapshot(threshold: SeedThreshold, extra: Record<string, unknown> = {})
   };
 }
 
+type SeverityResolver = Severity | ((reading: SeedReading) => Severity);
+
 function collectThresholdAlerts(
   readings: SeedReading[],
   threshold: SeedThreshold,
   ruleCode: string,
   isBreach: (reading: SeedReading) => boolean,
-  severity: Severity,
+  severity: SeverityResolver,
 ): SeedAlert[] {
   const alerts: SeedAlert[] = [];
   let breachStreak = 0;
   let normalStreak = 0;
   let active: SeedAlert | null = null;
+
+  const severityOf = (reading: SeedReading): Severity =>
+    typeof severity === 'function' ? severity(reading) : severity;
 
   for (let index = 0; index < readings.length; index += 1) {
     const reading = readings[index];
@@ -69,7 +74,7 @@ function collectThresholdAlerts(
           ruleCode,
           locationCode: reading.locationCode,
           variable: reading.variable,
-          severity,
+          severity: severityOf(reading),
           value: reading.value,
           thresholdSnapshot: snapshot(threshold),
           firstSeenAt: readings[index - 2].ts,
@@ -80,6 +85,7 @@ function collectThresholdAlerts(
       } else if (active) {
         active.lastSeenAt = reading.ts;
         active.value = reading.value;
+        active.severity = severityOf(reading);
       }
     } else {
       normalStreak += 1;
@@ -133,7 +139,7 @@ export function buildHistoricalAlerts(
           (reading) =>
             (threshold.min !== null && reading.value < threshold.min) ||
             (threshold.max !== null && reading.value > threshold.max),
-          threshold.severity,
+          (reading) => severityFor(reading.variable, reading.value, threshold),
         ),
       );
     }
@@ -145,7 +151,7 @@ export function buildHistoricalAlerts(
           threshold,
           'POWER_HIGH',
           (reading) => threshold.max !== null && reading.value > threshold.max,
-          threshold.severity,
+          (reading) => severityFor(reading.variable, reading.value, threshold),
         ),
       );
     }
@@ -165,31 +171,81 @@ export function buildHistoricalAlerts(
           }),
         })),
       );
-
-      if (threshold.max !== null) {
-        alerts.push(
-          ...collectThresholdAlerts(
-            group,
-            threshold,
-            'OCC_CAPACITY',
-            (reading) => threshold.max !== null && reading.value > threshold.max,
-            'CRITICAL',
-          ),
-        );
-      }
     }
+  }
+
+  // El aforo es una propiedad del laboratorio, no de cada puesto. El motor
+  // vivo suma la ocupacion de todos los puestos por timestamp; el seed debe
+  // hacer exactamente lo mismo para no generar alertas historicas distintas.
+  const occupancyThreshold = thresholdMap.get('OCCUPANCY');
+  if (occupancyThreshold && occupancyThreshold.max !== null) {
+    const totalByTimestamp = new Map<number, number>();
+
+    for (const reading of readings) {
+      if (reading.variable !== 'OCCUPANCY') continue;
+      const key = reading.ts.getTime();
+      totalByTimestamp.set(key, (totalByTimestamp.get(key) ?? 0) + reading.value);
+    }
+
+    const labOccupancy: SeedReading[] = [...totalByTimestamp.entries()]
+      .sort((left, right) => left[0] - right[0])
+      .map(([timestamp, value]) => ({
+        locationCode: 'LAB',
+        variable: 'OCCUPANCY',
+        value,
+        ts: new Date(timestamp),
+      }));
+
+    alerts.push(
+      ...collectThresholdAlerts(
+        labOccupancy,
+        occupancyThreshold,
+        'OCC_CAPACITY',
+        (reading) =>
+          reading.value > capacityFor(reading.ts, schedules, occupancyThreshold.max ?? 20),
+        'CRITICAL',
+      ).map((alert) => ({
+        ...alert,
+        thresholdSnapshot: snapshot(occupancyThreshold, {
+          max: capacityFor(alert.firstSeenAt, schedules, occupancyThreshold.max ?? 20),
+          scope: 'laboratorio',
+          aggregation: 'suma de puestos',
+          capacitySource: 'horario',
+        }),
+      })),
+    );
   }
 
   alerts.sort((a, b) => b.firstSeenAt.getTime() - a.firstSeenAt.getTime());
 
-  return alerts.slice(0, 16).map((alert, index) => ({
-    ...alert,
-    status: index < 3 ? 'OPEN' : index < 5 ? 'ACKNOWLEDGED' : 'RESOLVED',
-    notes:
-      index < 3
-        ? null
-        : index < 5
-          ? 'Alerta reconocida por el coordinador durante la operacion simulada.'
-          : 'Resuelta durante la operacion simulada.',
-  }));
+  // El indice unico parcial solo permite UNA alerta activa por
+  // regla/ubicacion/variable. Se eligen las ultimas 5 series distintas para el
+  // estado demo (3 abiertas + 2 reconocidas); las demás, incluidas las
+  // repeticiones antiguas de la misma serie, quedan resueltas.
+  const visible = alerts.slice(0, 16);
+  const latestBySeries = new Map<string, SeedAlert>();
+  for (const alert of visible) {
+    const key = `${alert.ruleCode}:${alert.locationCode}:${alert.variable}`;
+    if (!latestBySeries.has(key)) latestBySeries.set(key, alert);
+  }
+
+  const activeStatus = new Map<SeedAlert, 'OPEN' | 'ACKNOWLEDGED'>();
+  [...latestBySeries.values()].slice(0, 5).forEach((alert, index) => {
+    activeStatus.set(alert, index < 3 ? 'OPEN' : 'ACKNOWLEDGED');
+  });
+
+  return visible.map((alert) => {
+    const status = activeStatus.get(alert) ?? 'RESOLVED';
+
+    return {
+      ...alert,
+      status,
+      notes:
+        status === 'OPEN'
+          ? null
+          : status === 'ACKNOWLEDGED'
+            ? 'Alerta reconocida por el coordinador durante la operacion simulada.'
+            : 'Resuelta durante la operacion simulada.',
+    };
+  });
 }

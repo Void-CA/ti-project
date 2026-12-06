@@ -57,7 +57,7 @@ Simulador TS  ->  API Fastify  ->  PostgreSQL  ->  Dashboard React
 | Infra         | Docker Compose + pnpm workspaces + GitHub Actions      |
 | Pruebas       | Vitest + smoke test E2E con Node `fetch`               |
 
-**Decisión de alcance:** el MVP usa HTTP/REST para la ingesta porque el documento permite explicitamente esa alternativa y reduce piezas moviles en una entrega de una semana. El contrato JSON esta preparado para un adaptador MQTT futuro; ver `docs/adr/0003-http-vs-mqtt.md`.
+**Decisión de alcance:** el MVP usa HTTP/REST para la ingesta porque el documento permite explicitamente esa alternativa y reduce piezas moviles en una entrega de una semana. El core no depende de un broker; el adaptador MQTT externo opcional (`../ciberlab-simulator`) reutiliza el mismo contrato y la misma clave de ingesta. Ver `docs/adr/0003-http-vs-mqtt.md`.
 
 ---
 
@@ -123,7 +123,7 @@ pnpm smoke
 
 ---
 
-## Docker: demo completa con un comando
+## Docker: dashboard con un comando
 
 ```bash
 docker compose up --build
@@ -151,7 +151,7 @@ SIM_SCENARIO=heatwave docker compose --profile demo up --build
 
 | Rol           | Correo                       | Contraseña   | Puede                                        |
 | ------------- | ---------------------------- | ------------ | -------------------------------------------- |
-| Administrador | `admin@ciberlab.local`       | `Admin123!`  | Todo: umbrales, usuarios, auditoría, alertas |
+| Administrador | `admin@ciberlab.local`       | `Admin123!`  | Umbrales, consulta de usuarios/horarios, auditoría y alertas |
 | Coordinador   | `coordinador@ciberlab.local` | `Coord123!`  | Dashboard, acknowledge/resolve, exportar     |
 | Consulta      | `viewer@ciberlab.local`      | `Viewer123!` | Solo lectura                                 |
 
@@ -265,6 +265,13 @@ El costo se paga en la escritura: la ingesta pasa de 34,3 ms a 39,5 ms p50 (+15,
 Los resultados reales deben registrarse en [`docs/06-pruebas.md`](docs/06-pruebas.md) antes de la entrega.
 
 ---
+
+## Entregables
+
+- [Informe técnico (Word)](deliverables/01_Informe_Tecnico.docx) y [PDF](deliverables/01_Informe_Tecnico.pdf).
+- [Presentación de defensa (PPTX)](deliverables/04_Presentacion.pptx) y [PDF](deliverables/04_Presentacion.pdf).
+- Video de demostración: pendiente de enlace.
+- Figuras y capturas: `deliverables/assets/`.
 
 ## Equipo
 

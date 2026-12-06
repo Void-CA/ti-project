@@ -13,7 +13,7 @@ import {
 } from '@/components/ui';
 import { exportUrl } from '@/lib/api';
 import { formatDateTime, formatNumber, formatTableDate, formatVariableValue } from '@/lib/format';
-import { useReadings, useSummary } from '@/lib/queries';
+import { useMe, useReadings, useSummary } from '@/lib/queries';
 
 type RangeKey = '24h' | '7d' | '30d';
 
@@ -27,6 +27,8 @@ const VARIABLES: Variable[] = ['TEMPERATURE', 'HUMIDITY', 'OCCUPANCY', 'POWER'];
 
 export default function HistoryPage() {
   const summary = useSummary();
+  const me = useMe();
+  const canExport = me.data?.user.role === 'ADMIN' || me.data?.user.role === 'COORDINATOR';
   const [variable, setVariable] = useState<Variable>('TEMPERATURE');
   const [range, setRange] = useState<RangeKey>('24h');
   const [bucket, setBucket] = useState('15m');
@@ -83,14 +85,16 @@ export default function HistoryPage() {
               <RefreshCw className="h-3.5 w-3.5" />
               Actualizar
             </Button>
-            <a
-              href={downloadUrl}
-              download
-              className="focus-ring press inline-flex h-8 items-center gap-1.5 rounded-lg bg-gradient-to-br from-brand to-brand-dark px-3 font-sans text-[11px] tracking-wide text-white shadow-brand-glow transition-all duration-200 ease-soft hover:-translate-y-0.5 hover:shadow-brand-glow-lg"
-            >
-              <Download className="h-3.5 w-3.5" />
-              Exportar CSV
-            </a>
+            {canExport ? (
+              <a
+                href={downloadUrl}
+                download
+                className="focus-ring press inline-flex h-8 items-center gap-1.5 rounded-lg bg-gradient-to-br from-brand to-brand-dark px-3 font-sans text-[11px] tracking-wide text-white shadow-brand-glow transition-all duration-200 ease-soft hover:-translate-y-0.5 hover:shadow-brand-glow-lg"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Exportar CSV
+              </a>
+            ) : null}
           </>
         }
       />
@@ -126,7 +130,9 @@ export default function HistoryPage() {
           <label className="block min-w-0">
             <span className="label mb-1.5 block">Resolución</span>
             <Select value={bucket} onChange={(event) => setBucket(event.target.value)}>
-              <option value="raw">Cada lectura</option>
+              <option value="raw" disabled={range !== '24h'}>
+                Cada lectura (máx. 24 h)
+              </option>
               <option value="15m">Cada 15 minutos</option>
               <option value="1h">Cada hora</option>
               <option value="1d">Cada día</option>
@@ -140,7 +146,10 @@ export default function HistoryPage() {
                 <button
                   key={item.key}
                   type="button"
-                  onClick={() => setRange(item.key)}
+                  onClick={() => {
+                    setRange(item.key);
+                    if (item.key !== '24h' && bucket === 'raw') setBucket('15m');
+                  }}
                   data-active={range === item.key}
                   className="segmented-item focus-ring flex h-9 items-center justify-center whitespace-nowrap px-2"
                 >
@@ -178,6 +187,18 @@ export default function HistoryPage() {
         <div className="p-4">
           {readings.isLoading ? (
             <Skeleton className="h-[340px]" />
+          ) : readings.isError ? (
+            <EmptyState
+              icon={<Download className="h-7 w-7" />}
+              title="No se pudo cargar el histórico"
+              description={readings.error.message}
+              action={
+                <Button variant="secondary" onClick={() => void readings.refetch()}>
+                  <RefreshCw className="h-4 w-4" />
+                  Reintentar
+                </Button>
+              }
+            />
           ) : points.length === 0 ? (
             <EmptyState
               icon={<Download className="h-7 w-7" />}

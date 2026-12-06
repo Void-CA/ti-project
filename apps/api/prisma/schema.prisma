@@ -44,8 +44,8 @@ enum LocationType {
 }
 
 model Location {
-  id        String       @id @default(cuid())
-  code      String       @unique
+  id        String          @id @default(cuid())
+  code      String          @unique
   name      String
   type      LocationType
   x         Float
@@ -53,7 +53,7 @@ model Location {
   readings  Reading[]
   rollups   ReadingRollup[]
   alerts    Alert[]
-  createdAt DateTime     @default(now())
+  createdAt DateTime        @default(now())
 }
 
 model Reading {
@@ -116,6 +116,7 @@ model Threshold {
   severity    Severity @default(WARNING)
   updatedAt   DateTime @updatedAt
   updatedById String?
+  updatedBy   User?    @relation("ThresholdUpdates", fields: [updatedById], references: [id], onDelete: SetNull)
 }
 
 model Schedule {
@@ -146,20 +147,24 @@ model Alert {
   resolvedAt        DateTime?
   notes             String?
   createdAt         DateTime    @default(now())
+  // La unicidad de alertas activas es un indice parcial creado en la migracion
+  // 20261205235000_alert_active_unique: (ruleCode, locationId, variable)
+  // WHERE status <> 'RESOLVED'.
 
   @@index([status, firstSeenAt])
   @@index([ruleCode, locationId, variable, status])
 }
 
 model User {
-  id                 String     @id @default(cuid())
-  email              String     @unique
+  id                 String      @id @default(cuid())
+  email              String      @unique
   name               String
   passwordHash       String
   role               Role
-  isActive           Boolean    @default(true)
-  createdAt          DateTime   @default(now())
-  acknowledgedAlerts Alert[]    @relation("AcknowledgedAlerts")
+  isActive           Boolean     @default(true)
+  createdAt          DateTime    @default(now())
+  acknowledgedAlerts Alert[]     @relation("AcknowledgedAlerts")
+  thresholdUpdates   Threshold[] @relation("ThresholdUpdates")
   auditLogs          AuditLog[]
 }
 

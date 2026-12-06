@@ -7,6 +7,7 @@ import {
   type Variable as ContractVariable,
 } from '@ciberlab/contracts';
 import { generateHistoricalReadings, sevenDayWindow } from '@ciberlab/simulation';
+import { recomputeBuckets } from '../src/lib/rollup';
 import { buildHistoricalAlerts } from './historical-alerts';
 
 const prisma = new PrismaClient();
@@ -118,6 +119,14 @@ async function main() {
     process.stdout.write(`\r  lecturas insertadas: ${Math.min(index + CHUNK, readingRows.length)}`);
   }
   process.stdout.write('\n');
+
+  // El resumen y el historico leen `ReadingRollup`, no la tabla cruda. Sin este
+  // paso una base recien sembrada responde con datos de hace 24 h (o vacios)
+  // hasta que la ingesta viva vuelva a llenar los buckets. Se usa el mismo
+  // camino que la ingesta para no duplicar la logica de agregacion.
+  console.log('Reconstruyendo rollup de 15 minutos...');
+  const rollups = await recomputeBuckets(readingRows, prisma);
+  console.log(`  buckets escritos    : ${rollups.upserted}`);
 
   console.log('Reconstruyendo alertas historicas...');
   const seedAlerts = buildHistoricalAlerts(

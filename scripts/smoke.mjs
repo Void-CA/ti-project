@@ -89,13 +89,35 @@ async function main() {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email: 'admin@ciberlab.local', password: 'ClaveIncorrecta123!' }),
   });
-  if (badLogin.status !== 401) fail(`login invalido: se esperaba 401, se obtuvo ${badLogin.status}`);
+  if (badLogin.status !== 401)
+    fail(`login invalido: se esperaba 401, se obtuvo ${badLogin.status}`);
   ok('login con clave incorrecta devuelve 401');
 
   const cookie = await login('coordinador@ciberlab.local', 'Coord123!');
   ok('login de coordinador');
 
+  const readingsFrom = new Date(Date.now() - 24 * 60 * 60_000).toISOString();
+  const readingsTo = new Date().toISOString();
+  const readingsResponse = await fetch(
+    `${API_URL}/api/readings?variable=TEMPERATURE&bucket=15m` +
+      `&from=${encodeURIComponent(readingsFrom)}&to=${encodeURIComponent(readingsTo)}`,
+    { headers: { cookie } },
+  );
+  const readingsBody = await readingsResponse.json().catch(() => ({}));
+  if (
+    !readingsResponse.ok ||
+    !Array.isArray(readingsBody.points) ||
+    readingsBody.points.length === 0
+  ) {
+    fail('el historico agregado no devolvio puntos');
+  }
+  ok(`historico agregado con ${readingsBody.points.length} puntos`);
+
   const now = Date.now();
+
+  // Ventana futura corta: el motor evalua hasta el timestamp del lote, asi
+  // que no necesita esperar al siguiente tick del simulador MQTT.
+  const highBase = now + 30_000;
 
   const rejected = await ingestRaw([
     {
@@ -108,16 +130,36 @@ async function main() {
     },
   ]);
   if (rejected.status !== 400 || (rejected.body.rejected ?? 0) < 1) {
-    fail(`validacion de rango: se esperaba rechazo, se obtuvo ${rejected.status} ${JSON.stringify(rejected.body)}`);
+    fail(
+      `validacion de rango: se esperaba rechazo, se obtuvo ${rejected.status} ${JSON.stringify(rejected.body)}`,
+    );
   }
   ok('lectura fuera de rango fisico rechazada');
+
+  const rejectedLocationVariable = await ingestRaw([
+    {
+      locationCode: 'P01',
+      variable: 'TEMPERATURE',
+      value: 22,
+      unit: '\u00b0C',
+      ts: new Date(now).toISOString(),
+      source: 'smoke',
+    },
+  ]);
+  if (
+    rejectedLocationVariable.status !== 400 ||
+    (rejectedLocationVariable.body.rejected ?? 0) < 1
+  ) {
+    fail('se esperaba rechazo de temperatura en un puesto de trabajo');
+  }
+  ok('variable incompatible con el tipo de ubicacion rechazada');
 
   const highReadings = [0, 1, 2].map((index) => ({
     locationCode: 'P03',
     variable: 'OCCUPANCY',
     value: 25,
     unit: 'personas',
-    ts: new Date(now - (2 - index) * 1_000).toISOString(),
+    ts: new Date(highBase + index * 1_000).toISOString(),
     source: 'smoke',
   }));
 
@@ -153,12 +195,23 @@ async function main() {
   if (!ack.ok) fail(`acknowledge: ${ack.status} ${await ack.text()}`);
   ok('alerta reconocida por el coordinador');
 
+  const duplicateAfterAck = await ingest(highReadings);
+  if ((duplicateAfterAck.inserted ?? 0) !== 0) {
+    fail('el reintento posterior al acknowledge no fue idempotente');
+  }
+  await sleep(500);
+  const afterDuplicate = await findAlert(cookie, alert.id);
+  if (afterDuplicate?.status !== 'ACKNOWLEDGED') {
+    fail(`el reintento no debe reevaluar alertas (estado: ${afterDuplicate?.status ?? '?'})`);
+  }
+  ok('reintento de un lote no reevalúa ni reabre la alerta');
+
   const normalReadings = [0, 1, 2].map((index) => ({
     locationCode: 'P03',
     variable: 'OCCUPANCY',
-    value: 3,
+    value: 0,
     unit: 'personas',
-    ts: new Date(now + 1_000 + index * 1_000).toISOString(),
+    ts: new Date(highBase + 10_000 + index * 1_000).toISOString(),
     source: 'smoke',
   }));
   await ingest(normalReadings);
@@ -188,7 +241,16 @@ async function main() {
   if (!summaryResponse.ok || !summary.variables?.TEMPERATURE) {
     fail('summary invalido');
   }
-  ok(`summary con ${summary.locations?.length ?? 0} ubicaciones en ${summaryMs} ms`);
+  if (
+    !Array.isArray(summary.variables.TEMPERATURE.series) ||
+    summary.variables.TEMPERATURE.series.length === 0
+  ) {
+    fail('summary sin serie de temperatura; revisa el rollup del seed');
+  }
+  ok(
+    `summary con ${summary.locations?.length ?? 0} ubicaciones y ` +
+      `${summary.variables.TEMPERATURE.series.length} puntos en ${summaryMs} ms`,
+  );
 
   const viewerCookie = await login('viewer@ciberlab.local', 'Viewer123!');
   const forbidden = await fetch(`${API_URL}/api/thresholds/TEMPERATURE`, {
@@ -198,6 +260,14 @@ async function main() {
   });
   if (forbidden.status !== 403) fail(`RBAC: se esperaba 403, se obtuvo ${forbidden.status}`);
   ok('RBAC bloquea a viewer al editar umbrales');
+
+  const forbiddenExport = await fetch(`${API_URL}/api/export?variable=TEMPERATURE`, {
+    headers: { cookie: viewerCookie },
+  });
+  if (forbiddenExport.status !== 403) {
+    fail(`RBAC de exportacion: se esperaba 403, se obtuvo ${forbiddenExport.status}`);
+  }
+  ok('RBAC bloquea a viewer al exportar CSV');
 
   console.log('\nSmoke test completado correctamente.');
 }

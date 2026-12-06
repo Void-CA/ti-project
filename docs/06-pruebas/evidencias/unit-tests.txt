@@ -1,31 +1,30 @@
-> ciberlab-vital@0.1.0 test
-> pnpm -r test
 
-> ciberlab-vital@0.1.0 test C:\Users\Jcarl\Downloads\Proyecto-TI
+> ciberlab-vital@0.1.0 test /home/void/Documents/ULSA/IV/TI/projects/final
 > pnpm -r test
 
 Scope: 5 of 6 workspace projects
 apps/web test$ vitest run --passWithNoTests
 packages/simulation test$ vitest run
-packages/simulation test:  RUN  v2.1.9 C:/Users/Jcarl/Downloads/Proyecto-TI/packages/simulation
-apps/web test:  RUN  v2.1.9 C:/Users/Jcarl/Downloads/Proyecto-TI/apps/web
-packages/simulation test:  Ô£ô src/simulation.test.ts (4 tests) 22ms
+packages/simulation test:  RUN  v2.1.9 /home/void/Documents/ULSA/IV/TI/projects/final/packages/simulation
+apps/web test:  RUN  v2.1.9 /home/void/Documents/ULSA/IV/TI/projects/final/apps/web
+apps/web test: include: **/*.{test,spec}.?(c|m)[jt]s?(x)
+apps/web test: exclude:  **/node_modules/**, **/dist/**, **/cypress/**, **/.{idea,git,cache,output,temp}/**, **/{karma,rollup,webpack,vite,vitest,jest,ava,babel,nyc,cypress,tsup,build,eslint,prettier}.config.*
+apps/web test: No test files found, exiting with code 0
+apps/web test: Done
+packages/simulation test:  ✓ src/simulation.test.ts (4 tests) 22ms
 packages/simulation test:  Test Files  1 passed (1)
 packages/simulation test:       Tests  4 passed (4)
-packages/simulation test:    Start at  19:20:01
-packages/simulation test:    Duration  747ms (transform 98ms, setup 0ms, collect 138ms, tests 22ms, environment 0ms, prepare 161ms)
+packages/simulation test:    Start at  18:13:18
+packages/simulation test:    Duration  595ms (transform 70ms, setup 0ms, collect 75ms, tests 22ms, environment 0ms, prepare 64ms)
 packages/simulation test: Done
-apps/web test: include: **/*.{test,spec}.?(c|m)[jt]s?(x)
-apps/web test: No test files found, exiting with code 0
-apps/web test: exclude:  **/node_modules/**, **/dist/**, **/cypress/**, **/.{idea,git,cache,output,temp}/**, **/{karma,rollup,webpack,vite,vitest,jest,ava,babel,nyc,cypress,tsup,build,eslint,prettier}.config.*
-apps/web test: Done
 apps/api test$ vitest run
-apps/api test:  RUN  v2.1.9 C:/Users/Jcarl/Downloads/Proyecto-TI/apps/api
-apps/api test:  Ô£ô tests/occupancy.test.ts (8 tests) 4ms
-apps/api test:  Ô£ô tests/rules.test.ts (7 tests) 5ms
-apps/api test:  Ô£ô tests/metrics.test.ts (7 tests) 6ms
-apps/api test:  Test Files  3 passed (3)
-apps/api test:       Tests  22 passed (22)
-apps/api test:    Start at  19:20:05
-apps/api test:    Duration  599ms (transform 103ms, setup 0ms, collect 189ms, tests 15ms, environment 0ms, prepare 410ms)
+apps/api test:  RUN  v2.1.9 /home/void/Documents/ULSA/IV/TI/projects/final/apps/api
+apps/api test:  ✓ tests/occupancy.test.ts (8 tests) 8ms
+apps/api test:  ✓ tests/historical-alerts.test.ts (5 tests) 7ms
+apps/api test:  ✓ tests/rules.test.ts (7 tests) 7ms
+apps/api test:  ✓ tests/metrics.test.ts (10 tests) 8ms
+apps/api test:  Test Files  4 passed (4)
+apps/api test:       Tests  30 passed (30)
+apps/api test:    Start at  18:13:19
+apps/api test:    Duration  597ms (transform 166ms, setup 0ms, collect 246ms, tests 30ms, environment 1ms, prepare 330ms)
 apps/api test: Done

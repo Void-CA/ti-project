@@ -88,6 +88,22 @@ export const VARIABLE_META: Record<Variable, VariableMeta> = {
   },
 };
 
+/**
+ * Variables que puede reportar cada tipo de ubicacion.
+ *
+ * La ingesta valida esta tabla para evitar, por ejemplo, una lectura de
+ * `POWER` en un puesto de trabajo o de `OCCUPANCY` en una zona ambiental.
+ */
+export const LOCATION_VARIABLES: Record<LocationType, readonly Variable[]> = {
+  LAB: ['POWER'],
+  ZONE: ['TEMPERATURE', 'HUMIDITY'],
+  WORKSTATION: ['OCCUPANCY'],
+};
+
+export function isVariableAllowedInLocation(type: LocationType, variable: Variable): boolean {
+  return LOCATION_VARIABLES[type].includes(variable);
+}
+
 export interface ThresholdSeed {
   min: number | null;
   max: number | null;

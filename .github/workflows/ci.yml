@@ -63,8 +63,29 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
+      - name: Format check (code)
+        run: pnpm lint:code
+
       - name: Unit tests
         run: pnpm test
 
       - name: Build
         run: pnpm build
+
+      - name: Seed test database
+        run: pnpm db:seed
+
+      - name: Start API
+        run: |
+          node apps/api/dist/server.js > /tmp/ciberlab-api.log 2>&1 &
+          for attempt in {1..30}; do
+            if curl -sf http://localhost:3001/api/health > /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/ciberlab-api.log
+          exit 1
+
+      - name: Smoke test E2E
+        run: pnpm smoke

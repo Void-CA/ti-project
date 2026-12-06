@@ -2,6 +2,7 @@ import { timingSafeEqual } from 'node:crypto';
 import {
   VARIABLE_META,
   ingestRequestSchema,
+  isVariableAllowedInLocation,
   type IngestResult,
   type Variable,
 } from '@ciberlab/contracts';
@@ -72,6 +73,11 @@ const ingestRoutes: FastifyPluginAsync = async (app) => {
         continue;
       }
 
+      if (!isVariableAllowedInLocation(location.type, reading.variable)) {
+        reject(`Variable ${reading.variable} no permitida en ${location.code}`);
+        continue;
+      }
+
       if (reading.unit !== meta.unit) {
         reject(`Unidad invalida para ${reading.variable}: se esperaba ${meta.unit}`);
         continue;
@@ -112,24 +118,31 @@ const ingestRoutes: FastifyPluginAsync = async (app) => {
 
     let inserted = 0;
     if (valid.length > 0) {
-      const result = await prisma.reading.createMany({
+      // `createManyAndReturn` devuelve SOLO las filas que entraron. Asi un
+      // reintento del mismo lote no vuelve a evaluar las reglas de alerta.
+      const created = await prisma.reading.createManyAndReturn({
         data: valid,
         skipDuplicates: true,
+        select: {
+          locationId: true,
+          variable: true,
+          value: true,
+          ts: true,
+        },
       });
-      inserted = result.count;
+      inserted = created.length;
 
-      // Rollup incremental: se recalcula el bucket completo desde
-      // la tabla cruda, no se incrementa ningun contador, de modo que el
-      // reintento de un lote (skipDuplicates) no puede duplicar nada.
+      // Rollup incremental: se recalcula el bucket completo desde la tabla
+      // cruda, no se incrementa ningun contador. Se usan tambien las lecturas
+      // duplicadas para reparar un rollup que haya quedado incompleto si una
+      // ingesta previa fallo despues del createMany.
       await recomputeBuckets(valid);
 
-      const incoming: IncomingReading[] = valid.map((reading) => ({
-        locationId: reading.locationId,
-        variable: reading.variable,
-        value: reading.value,
-        ts: reading.ts,
-      }));
-      await evaluateAlerts(incoming);
+      // Las alertas, en cambio, solo se evaluan con filas nuevas: reintentar el
+      // mismo lote no debe reabrir una alerta que el usuario ya resolvio.
+      if (created.length > 0) {
+        await evaluateAlerts(created as IncomingReading[]);
+      }
     }
 
     if (rawErrors.length > 0) {

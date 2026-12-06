@@ -17,7 +17,14 @@ export interface ReadingLike {
   value: number;
   variable: Variable;
   locationId: string;
-  location: { code: string };
+}
+
+/** Fila minima de `ReadingRollup` que necesita el historico. */
+export interface RollupReading {
+  locationId: string;
+  bucketStart: Date;
+  sum: number;
+  count: number;
 }
 
 function average(values: number[]): number {
@@ -83,6 +90,66 @@ export function aggregatePoints(
   }
 
   return points;
+}
+
+/**
+ * Compone la serie historica desde `ReadingRollup` sin leer la tabla cruda.
+ *
+ * Los rollups son de 15 minutos y guardan `sum`/`count` por ubicacion. Para
+ * buckets mayores se suman los `sum` y los `count` antes de promediar; para
+ * OCCUPANCY se promedia por ubicacion y recien despues se suman las
+ * ubicaciones, igual que `aggregatePoints`.
+ */
+export function aggregateRollupPoints(
+  rows: RollupReading[],
+  variable: Variable,
+  bucketMinutes: number,
+): ReadingPoint[] {
+  if (rows.length === 0) return [];
+
+  const bucketMs = bucketMinutes * 60_000;
+  interface Accumulator {
+    total: number;
+    count: number;
+    perLocation: Map<string, { total: number; count: number }>;
+  }
+
+  const buckets = new Map<number, Accumulator>();
+
+  for (const row of rows) {
+    const key = Math.floor(row.bucketStart.getTime() / bucketMs) * bucketMs;
+    let bucket = buckets.get(key);
+    if (!bucket) {
+      bucket = { total: 0, count: 0, perLocation: new Map() };
+      buckets.set(key, bucket);
+    }
+
+    bucket.total += row.sum;
+    bucket.count += row.count;
+
+    if (variable === 'OCCUPANCY') {
+      const location = bucket.perLocation.get(row.locationId) ?? { total: 0, count: 0 };
+      location.total += row.sum;
+      location.count += row.count;
+      bucket.perLocation.set(row.locationId, location);
+    }
+  }
+
+  return [...buckets.entries()]
+    .sort((left, right) => left[0] - right[0])
+    .map(([key, bucket]) => {
+      const value =
+        variable === 'OCCUPANCY'
+          ? [...bucket.perLocation.values()].reduce(
+              (sum, location) => sum + (location.count === 0 ? 0 : location.total / location.count),
+              0,
+            )
+          : bucket.count === 0
+            ? 0
+            : bucket.total / bucket.count;
+
+      return { ts: new Date(key).toISOString(), value: rounded(value, variable) };
+    });
 }
 
 export function latestValue(

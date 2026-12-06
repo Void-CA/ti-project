@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ThresholdLike } from '../src/lib/rules';
-import {
-  capacityVerdict,
-  labOccupancySeries,
-  type OccupancyRow,
-} from '../src/lib/occupancy';
+import { capacityVerdict, labOccupancySeries, type OccupancyRow } from '../src/lib/occupancy';
 
 const occupancyThreshold: ThresholdLike = {
   variable: 'OCCUPANCY',
@@ -96,9 +92,7 @@ describe('ocupacion a nivel de laboratorio', () => {
       { ts: at(10), total: 24 },
     ];
 
-    expect(
-      capacityVerdict(series, { ...occupancyThreshold, max: null }),
-    ).toBe('UNKNOWN');
+    expect(capacityVerdict(series, { ...occupancyThreshold, max: null })).toBe('UNKNOWN');
   });
 
   it('detecta el aforo excedido aunque ningun puesto lo supere por separado', () => {

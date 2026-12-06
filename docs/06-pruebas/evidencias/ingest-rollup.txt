@@ -1,0 +1,27 @@
+CiberLab Vital · benchmark de ingesta con mantenimiento de rollup
+================================================================
+
+Escenario
+  Endpoint       : POST /api/ingest
+  Lote           : 9 lecturas (2 zonas, 4 puestos, 1 medidor)
+  Lotes          : 60 (+10 de calentamiento)
+  Variante       : con recomputo de buckets de 15 min
+  Comando        : pnpm perf:rollup-write
+
+Resultados con rollup
+  p50            : 39,5 ms
+  p95            : 43,1 ms
+  p99            : 44,2 ms
+
+Baseline sin rollup
+  p50            : 34,3 ms
+  p95            : 36,5 ms
+  p99            : 36,8 ms
+
+Costo
+  +15,2 % en p50 y +18,0 % en p95.
+
+Referencia
+  La metodología y la comparación completa están en
+  docs/10-rendimiento.md y docs/adr/0005-agregacion-resumen.md.
+  Esta salida consolida los percentiles usados en la Tabla 7 del informe.

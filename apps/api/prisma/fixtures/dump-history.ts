@@ -49,4 +49,6 @@ writeFileSync(target, `${[header, ...body].join('\n')}\n`, 'utf8');
 
 console.log(`Dataset de ${DAYS} dias escrito en ${target}`);
 console.log(`  ventana : ${start.toISOString()} -> ${end.toISOString()}`);
-console.log(`  lecturas: ${readings.length} (${EXPECTED_STREAMS} flujos cada ${INTERVAL_MINUTES} min)`);
+console.log(
+  `  lecturas: ${readings.length} (${EXPECTED_STREAMS} flujos cada ${INTERVAL_MINUTES} min)`,
+);

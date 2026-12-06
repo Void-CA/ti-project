@@ -7,16 +7,25 @@ Capturas y salidas generadas durante la validación del prototipo.
 | `01-login.png`            | Autenticación y cuentas de demostración               |
 | `02-overview.png`         | Dashboard con las cuatro variables y alertas          |
 | `02b-overview-charts.png` | Gráficas de las cuatro variables                      |
-| `03-plano.png`            | Plano vivo y estado por ubicación                     |
+| `03-plano.png`            | Plano 2D y vista 3D isométrica con estado por ubicación |
 | `04-historico.png`        | Serie histórica, estadísticas y exportación           |
 | `05-alertas.png`          | Ciclo de vida, runbook y RBAC                         |
 | `06-admin.png`            | Umbrales, horarios, usuarios y auditoría              |
-| `unit-tests.txt`          | Pruebas unitarias de reglas y métricas                |
-| `smoke-test.txt`          | Flujo E2E: login, ingesta, alerta, ack, export y RBAC |
-| `benchmark.txt`           | p95 de `/api/summary`                                 |
-| `ingest-benchmark.txt`    | p95 de `POST /api/ingest`                             |
+| `unit-tests.txt`          | 34 pruebas unitarias: reglas, métricas, ocupación, alertas históricas y simulación |
+| `smoke-test.txt`          | Flujo E2E (13 verificaciones): login, ingesta, alerta, ack, export y RBAC |
+| `benchmark.txt`           | Baseline de `/api/summary` sobre el seed de 5 min (p95 50,4 ms) |
+| `benchmark-rollup.txt`    | `/api/summary` con rollup de 15 min sobre ~159 000 lecturas (p95 8,6 ms) |
+| `ingest-benchmark.txt`    | Baseline de ingesta sin mantenimiento de rollup (p95 23,7 ms) |
+| `ingest-rollup.txt`       | Ingesta con mantenimiento de rollup (p95 43,1 ms; +18,0 %) |
 | `seed.txt`                | Seed de 7 días y duración                             |
 | `backup.txt`              | Backup con checksum                                   |
 | `restore.txt`             | Restauración y conteos de verificación                |
 
-Fecha de captura: 30 de noviembre de 2026. Entorno: Docker Compose, PostgreSQL 16, datos simulados.
+Fecha de captura: 2 de diciembre de 2026 (UI); salidas automáticas: 30 de noviembre a 5 de diciembre de 2026. Entorno: Docker Compose, PostgreSQL 16, datos simulados.
+
+## Notas de lectura
+
+- `04-historico.png` muestra el selector de rango en **24 h**; la interfaz permite cambiar a **7 días** y **30 días**. El informe describe el selector, no afirma que la captura sea de siete días.
+- `benchmark.txt` y `ingest-benchmark.txt` corresponden al baseline sobre el seed de 5 minutos. No deben citarse como evidencia de la corrida de 159 000 lecturas.
+- `benchmark-rollup.txt` e `ingest-rollup.txt` consolidan los percentiles de la corrida documentada en `docs/10-rendimiento.md`; la metodología y los comandos están ahí.
+- La revisión manual de las vistas principales está registrada en `docs/06-pruebas.md`; las pruebas dinámicas de escenarios siguen marcadas como parciales cuando no hay captura específica.

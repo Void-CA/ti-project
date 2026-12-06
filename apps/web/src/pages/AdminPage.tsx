@@ -265,6 +265,18 @@ export default function AdminPage() {
             <div className="p-4">
               <Skeleton className="h-48" />
             </div>
+          ) : schedules.isError ? (
+            <EmptyState
+              icon={<AlertTriangle className="h-7 w-7" />}
+              title="No se pudo cargar el horario"
+              description="Verifica la conexión con la API y vuelve a intentarlo."
+              action={
+                <Button variant="secondary" onClick={() => void schedules.refetch()}>
+                  <RefreshCw className="h-4 w-4" />
+                  Reintentar
+                </Button>
+              }
+            />
           ) : (
             <div className="overflow-x-auto rounded-lg">
               <table className="table-base">
@@ -307,6 +319,18 @@ export default function AdminPage() {
             <div className="p-4">
               <Skeleton className="h-48" />
             </div>
+          ) : users.isError ? (
+            <EmptyState
+              icon={<AlertTriangle className="h-7 w-7" />}
+              title="No se pudieron cargar los usuarios"
+              description="Verifica la conexión con la API y vuelve a intentarlo."
+              action={
+                <Button variant="secondary" onClick={() => void users.refetch()}>
+                  <RefreshCw className="h-4 w-4" />
+                  Reintentar
+                </Button>
+              }
+            />
           ) : (
             <div className="overflow-x-auto rounded-lg">
               <table className="table-base">
@@ -360,6 +384,18 @@ export default function AdminPage() {
           <div className="p-4">
             <Skeleton className="h-56" />
           </div>
+        ) : audit.isError ? (
+          <EmptyState
+            icon={<AlertTriangle className="h-7 w-7" />}
+            title="No se pudo cargar la auditoría"
+            description="Verifica la conexión con la API y vuelve a intentarlo."
+            action={
+              <Button variant="secondary" onClick={() => void audit.refetch()}>
+                <RefreshCw className="h-4 w-4" />
+                Reintentar
+              </Button>
+            }
+          />
         ) : (
           <div className="max-h-[420px] overflow-auto rounded-lg">
             <table className="table-base">
