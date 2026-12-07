@@ -96,24 +96,24 @@ export default function AlertsPage() {
         }
       />
 
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-neo-sunken px-2.5 py-1 font-sans text-[11px] text-ink-muted shadow-neo-inset-sm">
-          <span className="h-1.5 w-1.5 rounded-full bg-danger shadow-[0_0_6px_currentColor]" />
-          <span className="tabular-nums text-ink">{openCount}</span> abiertas en la vista
-        </span>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-neo-sunken px-2.5 py-1 font-sans text-[11px] text-ink-muted shadow-neo-inset-sm">
-          <span className="h-1.5 w-1.5 rounded-full bg-warn shadow-[0_0_6px_currentColor]" />
-          <span className="tabular-nums text-ink">{acknowledgedCount}</span> reconocidas en la vista
-        </span>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-neo-sunken px-2.5 py-1 font-sans text-[11px] text-ink-muted shadow-neo-inset-sm">
-          <span className="tabular-nums text-ink">{rows.length}</span> resultados en la vista
-        </span>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-neo-sunken px-2.5 py-1 font-sans text-[11px] text-ink-muted shadow-neo-inset-sm">
-          Evaluación: <span className="tabular-nums text-ink">3</span> lecturas consecutivas
-        </span>
-      </div>
-
       <Card className="animate-fade-up">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line/60 px-3 py-2.5 font-sans text-[12px] text-ink-muted">
+          <span className="inline-flex items-center gap-1.5 rounded bg-neo-sunken px-2.5 py-1">
+            <span className="h-1.5 w-1.5 rounded-full bg-danger" />
+            <span className="tabular-nums text-ink">{openCount}</span> abiertas en la vista
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded bg-neo-sunken px-2.5 py-1">
+            <span className="h-1.5 w-1.5 rounded-full bg-warn" />
+            <span className="tabular-nums text-ink">{acknowledgedCount}</span> reconocidas en la
+            vista
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded bg-neo-sunken px-2.5 py-1">
+            <span className="tabular-nums text-ink">{rows.length}</span> resultados en la vista
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded bg-neo-sunken px-2.5 py-1">
+            Evaluación: <span className="tabular-nums text-ink">3</span> lecturas consecutivas
+          </span>
+        </div>
         <div className="grid gap-3 p-3 sm:grid-cols-[minmax(0,1fr)_220px] sm:items-center">
           <div className="segmented flex w-full">
             {STATUS_FILTERS.map((filter) => (
@@ -200,7 +200,7 @@ export default function AlertsPage() {
                         className="cursor-pointer"
                         onClick={() => setExpandedId(expanded ? null : alert.id)}
                       >
-                        <td className="whitespace-nowrap font-mono text-[11px] text-ink-muted">
+                        <td className="whitespace-nowrap font-mono text-[12px] text-ink-muted">
                           {formatTableDate(alert.lastSeenAt)}
                         </td>
                         <td>
@@ -210,15 +210,15 @@ export default function AlertsPage() {
                           <span className="font-sans font-medium text-ink">
                             {ruleTitle(alert.ruleCode)}
                           </span>
-                          <span className="mt-0.5 block font-sans text-[11px] text-ink-muted">
+                          <span className="mt-0.5 block font-sans text-[12px] text-ink-muted">
                             {conditionLabel(alert)}
                           </span>
                         </td>
                         <td>
-                          <span className="font-mono text-[11px] text-ink">
+                          <span className="font-mono text-[12px] text-ink">
                             {alert.location.code}
                           </span>
-                          <span className="mt-0.5 block font-sans text-[11px] text-ink-muted">
+                          <span className="mt-0.5 block font-sans text-[12px] text-ink-muted">
                             {alert.location.name}
                           </span>
                         </td>
@@ -242,13 +242,13 @@ export default function AlertsPage() {
                       {expanded ? (
                         <tr key={`${alert.id}-detail`} className="hover:bg-transparent">
                           <td colSpan={7} className="p-0">
-                            <div className="m-2 animate-fade-in rounded-lg bg-neo-sunken/60 p-3 shadow-neo-inset-sm">
+                            <div className="m-2 animate-fade-in rounded-lg border border-line/40 bg-neo-sunken/60 p-3 shadow-neo-inset-sm">
                               <div className="grid gap-4 md:grid-cols-[1.2fr_1fr]">
                                 <div>
-                                  <p className="font-display text-[12px] text-ink-strong">
+                                  <p className="font-display text-[13px] text-ink-strong">
                                     Acciones recomendadas
                                   </p>
-                                  <ul className="mt-2 space-y-1.5 font-sans text-[11px] leading-relaxed text-ink-muted">
+                                  <ul className="mt-2 space-y-1.5 font-sans text-[12px] leading-relaxed text-ink-muted">
                                     {ruleRunbook(alert.ruleCode).map((step) => (
                                       <li key={step} className="flex gap-2">
                                         <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-brand" />
@@ -257,7 +257,7 @@ export default function AlertsPage() {
                                     ))}
                                   </ul>
                                 </div>
-                                <div className="space-y-2 font-sans text-[11px] text-ink-muted">
+                                <div className="space-y-2 font-sans text-[12px] text-ink-muted">
                                   <p>
                                     <span className="font-medium text-ink">Primera detección:</span>{' '}
                                     {formatTableDate(alert.firstSeenAt)}
@@ -347,7 +347,7 @@ export default function AlertsPage() {
         }
       >
         <div className="space-y-3">
-          <p className="text-[12px] leading-relaxed text-ink-muted">
+          <p className="text-[13px] leading-relaxed text-ink-muted">
             {selected?.action === 'ack'
               ? 'Registra que el responsable ya revisó la alerta. La condición puede seguir activa hasta que se normalice.'
               : 'Cierra la alerta cuando la condición haya sido atendida. La acción queda en la bitácora de auditoría.'}
@@ -359,16 +359,16 @@ export default function AlertsPage() {
               onChange={(event) => setNote(event.target.value)}
               rows={3}
               placeholder="Ej. Se revisó el aire acondicionado y se registró la incidencia."
-              className="w-full resize-none rounded-lg border border-transparent bg-neo-sunken px-3 py-2.5 font-sans text-[13px] text-ink shadow-neo-inset-sm transition-all duration-200 ease-soft placeholder:text-ink-soft hover:shadow-neo-inset focus:border-brand/40 focus:bg-neo-raised focus:shadow-neo-inset focus:ring-2 focus:ring-brand/20"
+              className="w-full resize-none rounded-lg border border-line/60 bg-neo-sunken px-3 py-2.5 font-sans text-[13px] text-ink shadow-neo-inset-sm transition-all duration-200 ease-soft placeholder:text-ink-soft hover:shadow-neo-inset focus:border-brand-dark/50 focus:bg-neo-raised focus:shadow-neo-inset focus:ring-2 focus:ring-brand-dark/20"
             />
           </label>
           {action.error ? (
-            <p className="rounded-lg border border-danger-border bg-danger-bg px-3 py-2 text-[12px] text-danger shadow-neo-xs">
+            <p className="rounded-lg border border-danger-border bg-danger-bg px-3 py-2 text-[13px] text-danger">
               {action.error.message}
             </p>
           ) : null}
           {selected ? (
-            <p className="rounded-lg bg-neo-sunken/60 px-3 py-2 font-sans text-[11px] text-ink-muted shadow-neo-inset-sm">
+            <p className="rounded-lg border border-line/50 bg-neo-sunken/60 px-3 py-2 font-sans text-[12px] text-ink-muted shadow-neo-inset-sm">
               Valor detectado:{' '}
               <span className="tabular-nums text-ink">
                 {formatVariableValue(selected.alert.variable, selected.alert.value)}

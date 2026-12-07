@@ -83,18 +83,33 @@ erDiagram
 | Completitud  | 7 días continuos; intervalos de 5 min; detección de huecos en el informe |
 | Validez      | Zod, unidad, rango físico y timestamp                                    |
 | Unicidad     | `UNIQUE(locationId, variable, ts)` + `skipDuplicates`                    |
-| Consistencia | La unidad se valida contra `VARIABLE_META`                               |
+| Consistencia | La unidad se valida contra `VARIABLE_META`; P01–P04 suman el total       |
 | Trazabilidad | `receivedAt`, `source` y `IngestError`                                   |
 | Privacidad   | Ocupación agregada; sin identificadores personales                       |
 
 ## Dataset card
 
 - **Propósito:** demostrar el flujo E2E y permitir pruebas reproducibles.
-- **Generación:** `packages/simulation`, semilla determinista por marca temporal.
-- **Escenarios:** ola de calor, pico de humedad, pico de consumo y ocupación fuera de horario.
+- **Generación:** el dataset `data/sample/history-7d.csv` lo produce el proyecto externo `../ciberlab-simulator`; el seed de la API lo carga y desplaza sus timestamps a la ventana actual.
+- **Ocupación:** llegadas Poisson no homogéneas por bloques de 15 min, permanencia lognormal (mediana 90 min, σ 0.4) y asignación al puesto menos cargado.
+- **Escenarios:** ola de calor, pico de humedad, pico de consumo, ocupación fuera de horario y `overcrowd` en vivo.
 - **Etiquetas:** `data/anomaly_labels.csv` con ventanas relativas al inicio del seed.
 - **Limitaciones:** no reproduce el comportamiento real de un laboratorio; los umbrales deben validarse.
 - **Licencia:** datos sintéticos generados por el equipo.
+
+### Modelo de ocupación
+
+La ocupación es la única variable de conteo y se deriva de un proceso de llegadas, no de un sorteo independiente por muestra:
+
+```text
+λ(t) = ocupación base(t) / E[S]
+N_b ~ Poisson(λ(b) · 15 min)          // llegadas por bloque
+a_i ~ uniforme dentro del bloque      // hora de llegada
+S_i ~ lognormal(mediana 90 min, σ 0.4) // permanencia acotada a 20–240 min
+ocupación(t) = #{i : a_i ≤ t < a_i + S_i}
+```
+
+Cada llegada se asigna al puesto con menor carga activa (pesos P01 0.29, P02 0.27, P03 0.24, P04 0.20). Con λ constante, el resultado se aproxima a un sistema M/G/∞: la ocupación en un instante es Poisson(λ·E[S]). La semilla se deriva por día local en el proyecto externo, de modo que el CSV versionado es reproducible; el repo principal solo lo consume. La media de ocupación del dataset es 1,19 personas por puesto; el escenario `overcrowd` del emisor externo permite demostrar `OCC_CAPACITY` sin depender de una fluctuación aleatoria.
 
 ## Muestra de 20 lecturas
 

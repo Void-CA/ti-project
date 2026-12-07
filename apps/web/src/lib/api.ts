@@ -9,13 +9,18 @@ export class ApiError extends Error {
 }
 
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const headers = new Headers(init.headers);
+
+  // Fastify rechaza con 400 un cuerpo vacío si declaramos JSON (FST_ERR_CTP_EMPTY_JSON_BODY),
+  // así que solo anunciamos el tipo de contenido cuando realmente enviamos datos.
+  if (init.body != null && !headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json');
+  }
+
   const response = await fetch(`/api${path}`, {
     credentials: 'include',
     ...init,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(init.headers ?? {}),
-    },
+    headers,
   });
 
   if (!response.ok) {

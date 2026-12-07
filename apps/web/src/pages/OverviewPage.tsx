@@ -4,24 +4,29 @@ import {
   type Variable,
   type VariableSummary,
 } from '@ciberlab/contracts';
-import { AlertTriangle, ArrowRight, CheckCircle2, History, RefreshCw } from 'lucide-react';
+import { AlertTriangle, ArrowRight, Bell, History, RefreshCw } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { MiniSparkline, VariableChart } from '@/components/charts';
-import { SeverityBadge, AlertStatusBadge } from '@/components/StatusBadge';
-import { Button, Card, CardHeader, EmptyState, PageHeader, Skeleton } from '@/components/ui';
+import {
+  Button,
+  Card,
+  CardHeader,
+  EmptyState,
+  PageHeader,
+  SectionHeader,
+  Skeleton,
+} from '@/components/ui';
 import { VARIABLE_COLORS, VariableIcon } from '@/components/VariableIcon';
 import { cn } from '@/lib/cn';
 import {
   formatCurrency,
   formatNumber,
-  formatRelative,
   formatVariableValue,
-  ruleTitle,
   statusLabel,
   statusTextClass,
   trendLabel,
 } from '@/lib/format';
-import { useAlerts, useSummary } from '@/lib/queries';
+import { useSummary } from '@/lib/queries';
 
 const VARIABLES: Variable[] = ['TEMPERATURE', 'HUMIDITY', 'OCCUPANCY', 'POWER'];
 
@@ -55,31 +60,31 @@ function KpiCard({
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <span
-            className="flex h-9 w-9 items-center justify-center rounded-xl bg-surface shadow-neo-sm"
+            className="flex h-9 w-9 items-center justify-center rounded-lg bg-surface shadow-neo-sm"
             style={{ backgroundColor: `${color}24`, color }}
           >
             <VariableIcon variable={variable} />
           </span>
           <div className="min-w-0">
-            <p className="truncate font-sans text-[12px] text-ink">{meta.label}</p>
-            <p className="mt-0.5 truncate font-sans text-[10px] text-ink-muted">
+            <p className="truncate font-sans text-[13px] text-ink">{meta.label}</p>
+            <p className="mt-0.5 truncate font-sans text-[11px] text-ink-muted">
               {rangeLabel(variable, threshold)}
             </p>
           </div>
         </div>
-        <span className="shrink-0 rounded-full bg-neo-sunken px-2 py-0.5 font-sans text-[10px] text-ink-muted shadow-neo-inset-sm">
+        <span className="shrink-0 rounded bg-neo-sunken px-2 py-0.5 font-sans text-[11px] text-ink-muted">
           24 h
         </span>
       </div>
 
       <div className="mt-4 flex items-end justify-between gap-3">
         <div className="min-w-0">
-          <p className="num animate-pop text-[26px] text-ink-strong">
+          <p className="num text-[28px] text-ink-strong">
             {summary.current === null ? '—' : formatNumber(summary.current, meta.decimals)}
-            <span className="ml-1 font-sans text-[12px] text-ink-muted">{meta.unit}</span>
+            <span className="ml-1 font-sans text-[13px] text-ink-muted">{meta.unit}</span>
           </p>
         </div>
-        <div className="w-24 shrink-0 rounded-lg bg-neo-sunken/50 px-1 py-1 shadow-neo-inset-sm">
+        <div className="w-24 shrink-0 rounded-md bg-neo-sunken/50 px-1 py-1 shadow-neo-inset-sm">
           <MiniSparkline data={summary.series.slice(-36)} color={color} />
         </div>
       </div>
@@ -87,7 +92,7 @@ function KpiCard({
       <p
         className={cn(
           'mt-2 truncate font-sans leading-tight',
-          abnormal ? 'text-[10px]' : 'text-[11px]',
+          abnormal ? 'text-[11px]' : 'text-[12px]',
           abnormal ? statusTextClass(summary.status) : 'text-ink-muted',
         )}
       >
@@ -99,7 +104,6 @@ function KpiCard({
 
 export default function OverviewPage() {
   const summary = useSummary();
-  const alerts = useAlerts('ALL');
 
   if (summary.isLoading) {
     return (
@@ -138,7 +142,6 @@ export default function OverviewPage() {
 
   const data = summary.data;
   const thresholdMap = new Map(data.thresholds.map((threshold) => [threshold.variable, threshold]));
-  const activeAlerts = (alerts.data ?? []).filter((alert) => alert.status !== 'RESOLVED');
   const power = data.variables.POWER;
   const powerThreshold = thresholdMap.get('POWER');
   const powerRatio = Math.min(
@@ -151,7 +154,7 @@ export default function OverviewPage() {
       <PageHeader
         eyebrow="Panel de control"
         title="Resumen del laboratorio"
-        subtitle="Estado actual de las cuatro variables monitoreadas y de las alertas generadas por el motor de reglas."
+        subtitle="Estado actual de las cuatro variables monitoreadas, consumo eléctrico y alertas generadas por el motor de reglas."
         actions={
           <>
             <Button variant="secondary" size="sm" onClick={() => void summary.refetch()}>
@@ -159,8 +162,20 @@ export default function OverviewPage() {
               Actualizar
             </Button>
             <Link
+              to="/alertas"
+              className="focus-ring press inline-flex h-8 items-center gap-1.5 rounded-lg border border-line/80 bg-surface px-3 font-sans text-[12px] tracking-wide text-brand-deeper shadow-neo-sm transition-colors duration-150 ease-soft hover:bg-neo-raised hover:shadow-neo-md"
+            >
+              <Bell className="h-3.5 w-3.5" />
+              Alertas
+              {data.activeAlerts > 0 ? (
+                <span className="rounded bg-danger px-1.5 py-0.5 font-sans text-[11px] leading-none text-white">
+                  {data.activeAlerts}
+                </span>
+              ) : null}
+            </Link>
+            <Link
               to="/historico"
-              className="focus-ring press inline-flex h-8 items-center gap-1.5 rounded-lg bg-gradient-to-br from-brand to-brand-dark px-3 font-sans text-[11px] tracking-wide text-white shadow-brand-glow transition-all duration-200 ease-soft hover:-translate-y-0.5 hover:shadow-brand-glow-lg"
+              className="focus-ring press inline-flex h-8 items-center gap-1.5 rounded-lg bg-gradient-to-br from-brand-dark to-brand-deeper px-3 font-sans text-[12px] tracking-wide text-white shadow-neo-sm transition-colors duration-150 ease-soft hover:shadow-neo-md"
             >
               <History className="h-3.5 w-3.5" />
               Histórico
@@ -169,36 +184,7 @@ export default function OverviewPage() {
         }
       />
 
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl bg-surface px-4 py-2.5 font-sans text-[11px] text-ink shadow-neo-xs">
-        <span
-          className={cn(
-            'flex items-center gap-1.5 rounded-full bg-white/70 px-2 py-0.5 shadow-neo-xs',
-            data.activeAlerts > 0 ? 'text-warn' : 'text-ok',
-          )}
-        >
-          <span className="relative flex h-1.5 w-1.5">
-            {data.activeAlerts > 0 ? (
-              <span className="absolute inset-0 rounded-full bg-warn animate-pulse-ring" />
-            ) : null}
-            <span
-              className={cn(
-                'relative h-1.5 w-1.5 rounded-full',
-                data.activeAlerts > 0 ? 'bg-warn' : 'bg-ok',
-              )}
-            />
-          </span>
-          {data.activeAlerts === 0 ? 'Sin alertas activas' : `${data.activeAlerts} alertas activas`}
-        </span>
-        <span className="opacity-40">·</span>
-        <span>
-          {data.locations.filter((location) => location.status !== 'NORMAL').length} ubicaciones
-          fuera de rango
-        </span>
-        <span className="opacity-40">·</span>
-        <span>Última lectura: {data.lastReadingAt ? formatRelative(data.lastReadingAt) : '—'}</span>
-      </div>
-
-      <div className="stagger grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {VARIABLES.map((variable) => (
           <KpiCard
             key={variable}
@@ -209,6 +195,13 @@ export default function OverviewPage() {
         ))}
       </div>
 
+      <SectionHeader
+        index="01"
+        title="Variables y consumo"
+        description="Lecturas actuales, estadísticas de 24 h y consumo eléctrico del día."
+        className="mt-6"
+      />
+
       <div className="grid gap-4 xl:grid-cols-3">
         <Card className="xl:col-span-2 animate-fade-up">
           <CardHeader
@@ -217,7 +210,7 @@ export default function OverviewPage() {
             action={
               <Link
                 to="/historico"
-                className="focus-ring inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] text-brand-deeper transition hover:bg-brand-light/70 hover:shadow-neo-xs"
+                className="focus-ring inline-flex items-center gap-1 rounded px-2.5 py-1 text-[12px] text-brand-deeper transition-colors hover:bg-brand-light/70"
               >
                 Ver histórico
                 <ArrowRight className="h-3 w-3" />
@@ -230,10 +223,10 @@ export default function OverviewPage() {
                 <tr>
                   <th>Variable</th>
                   <th className="text-right">Actual</th>
-                  <th className="text-right">Mín. 24 h</th>
-                  <th className="text-right">Máx. 24 h</th>
-                  <th className="text-right">Promedio</th>
-                  <th>Rango configurado</th>
+                  <th className="hidden text-right md:table-cell">Mín. 24 h</th>
+                  <th className="hidden text-right md:table-cell">Máx. 24 h</th>
+                  <th className="hidden text-right md:table-cell">Promedio</th>
+                  <th className="hidden md:table-cell">Rango configurado</th>
                   <th>Estado</th>
                 </tr>
               </thead>
@@ -252,25 +245,25 @@ export default function OverviewPage() {
                       <td className="text-right font-sans tabular-nums">
                         {formatVariableValue(variable, item.current)}
                       </td>
-                      <td className="text-right font-sans tabular-nums text-ink-muted">
+                      <td className="hidden text-right font-sans tabular-nums text-ink-muted md:table-cell">
                         {formatVariableValue(variable, item.min24h)}
                       </td>
-                      <td className="text-right font-sans tabular-nums text-ink-muted">
+                      <td className="hidden text-right font-sans tabular-nums text-ink-muted md:table-cell">
                         {formatVariableValue(variable, item.max24h)}
                       </td>
-                      <td className="text-right font-sans tabular-nums text-ink-muted">
+                      <td className="hidden text-right font-sans tabular-nums text-ink-muted md:table-cell">
                         {formatVariableValue(variable, item.avg24h)}
                       </td>
-                      <td className="text-[11px] text-ink-muted">
+                      <td className="hidden text-[12px] text-ink-muted md:table-cell">
                         {rangeLabel(variable, threshold)}
                       </td>
                       <td>
                         {item.status === 'NORMAL' ? (
-                          <span className="text-[11px] text-ink-soft">—</span>
+                          <span className="text-[12px] text-ink-soft">—</span>
                         ) : (
                           <span
                             className={cn(
-                              'inline-flex items-center gap-1.5 text-[11px] font-medium',
+                              'inline-flex items-center gap-1.5 text-[12px] font-medium',
                               statusTextClass(item.status),
                             )}
                           >
@@ -285,7 +278,7 @@ export default function OverviewPage() {
               </tbody>
             </table>
           </div>
-          <p className="border-t border-line px-3 py-2 text-[10px] text-ink-soft">
+          <p className="border-t border-line px-3 py-2 text-[11px] text-ink-soft">
             — = dentro del rango configurado. Las alertas se generan tras 3 lecturas consecutivas.
           </p>
         </Card>
@@ -301,13 +294,13 @@ export default function OverviewPage() {
               {formatNumber(data.energy.kwhToday, 2)}
               <span className="ml-1 font-sans text-[12px] text-ink-muted">kWh</span>
             </p>
-            <p className="mt-1.5 font-sans text-[11px] text-ink-muted">
+            <p className="mt-1.5 font-sans text-[12px] text-ink-muted">
               {formatCurrency(data.energy.costToday, data.energy.currency)} · tarifa{' '}
               {formatCurrency(data.energy.tariff, data.energy.currency)}/kWh
             </p>
 
             <div className="mt-5">
-              <div className="flex items-center justify-between gap-2 font-sans text-[10px] text-ink-muted">
+              <div className="flex items-center justify-between gap-2 font-sans text-[11px] text-ink-muted">
                 <span>Potencia actual</span>
                 <span className="tabular-nums">{formatVariableValue('POWER', power.current)}</span>
               </div>
@@ -315,27 +308,29 @@ export default function OverviewPage() {
                 <div
                   className={cn(
                     'h-full rounded-full transition-[width] duration-700 ease-soft',
-                    powerRatio > 90 ? 'bg-danger' : 'bg-gradient-to-r from-brand to-brand-dark',
+                    powerRatio > 90
+                      ? 'bg-danger'
+                      : 'bg-gradient-to-r from-brand-dark to-brand-deeper',
                   )}
                   style={{ width: `${powerRatio}%` }}
                 />
               </div>
-              <div className="mt-1.5 flex justify-between font-sans text-[10px] text-ink-soft">
+              <div className="mt-1.5 flex justify-between font-sans text-[11px] text-ink-muted">
                 <span>0 W</span>
                 <span>{rangeLabel('POWER', powerThreshold)}</span>
               </div>
             </div>
 
             <div className="mt-5 grid grid-cols-2 gap-2">
-              <div className="rounded-lg bg-neo-sunken/70 px-3 py-2 shadow-neo-inset-sm">
+              <div className="rounded-lg border border-line/50 bg-neo-sunken/70 px-3 py-2 shadow-neo-inset-sm">
                 <p className="label">Promedio 24 h</p>
-                <p className="mt-1 font-sans text-[12px] tabular-nums text-ink">
+                <p className="mt-1 font-sans text-[13px] tabular-nums text-ink">
                   {formatVariableValue('POWER', power.avg24h)}
                 </p>
               </div>
-              <div className="rounded-lg bg-neo-sunken/70 px-3 py-2 shadow-neo-inset-sm">
+              <div className="rounded-lg border border-line/50 bg-neo-sunken/70 px-3 py-2 shadow-neo-inset-sm">
                 <p className="label">Pico 24 h</p>
-                <p className="mt-1 font-sans text-[12px] tabular-nums text-ink">
+                <p className="mt-1 font-sans text-[13px] tabular-nums text-ink">
                   {formatVariableValue('POWER', power.max24h)}
                 </p>
               </div>
@@ -343,6 +338,13 @@ export default function OverviewPage() {
           </div>
         </Card>
       </div>
+
+      <SectionHeader
+        index="02"
+        title="Tendencias 24 h"
+        description="Evolución de cada variable con la última lectura como referencia."
+        className="mt-6"
+      />
 
       <div className="grid gap-4 lg:grid-cols-2">
         {VARIABLES.map((variable) => {
@@ -360,157 +362,18 @@ export default function OverviewPage() {
                       : 'Promedio de zonas · últimas 24 h'
                 }
                 action={
-                  <span className="font-sans text-[11px] tabular-nums text-ink-muted">
+                  <span className="font-sans text-[12px] tabular-nums text-ink-muted">
                     {formatVariableValue(variable, item.current)}
                   </span>
                 }
               />
               <div className="p-3">
-                <VariableChart summary={item} height={220} />
+                <VariableChart variable={variable} series={item.series} height={220} />
               </div>
             </Card>
           );
         })}
       </div>
-
-      <Card className="animate-fade-up">
-        <CardHeader
-          title="Alertas activas"
-          subtitle="Incidentes abiertos o reconocidos por el motor de reglas"
-          action={
-            <Link
-              to="/alertas"
-              className="focus-ring inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] text-brand-deeper transition hover:bg-brand-light/70 hover:shadow-neo-xs"
-            >
-              Ver todas
-              <ArrowRight className="h-3 w-3" />
-            </Link>
-          }
-        />
-        {alerts.isLoading ? (
-          <div className="p-4">
-            <Skeleton className="h-24" />
-          </div>
-        ) : alerts.isError ? (
-          <div className="flex flex-wrap items-center gap-2 px-4 py-8 font-sans text-[12px] text-danger">
-            <AlertTriangle className="h-4 w-4" />
-            No se pudieron cargar las alertas.
-            <Button variant="secondary" size="sm" onClick={() => void alerts.refetch()}>
-              <RefreshCw className="h-3.5 w-3.5" />
-              Reintentar
-            </Button>
-          </div>
-        ) : activeAlerts.length === 0 ? (
-          <div className="flex items-center gap-2 px-4 py-8 font-sans text-[12px] text-ink-muted">
-            <CheckCircle2 className="h-4 w-4 text-ok" />
-            Sin alertas activas. El motor seguirá evaluando cada lectura.
-          </div>
-        ) : (
-          <div className="overflow-x-auto rounded-lg">
-            <table className="table-base">
-              <thead>
-                <tr>
-                  <th>Severidad</th>
-                  <th>Regla</th>
-                  <th>Ubicación</th>
-                  <th>Valor</th>
-                  <th>Última detección</th>
-                  <th>Estado</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody>
-                {activeAlerts.slice(0, 6).map((alert) => (
-                  <tr key={alert.id}>
-                    <td>
-                      <SeverityBadge severity={alert.severity} />
-                    </td>
-                    <td className="font-medium">{ruleTitle(alert.ruleCode)}</td>
-                    <td className="font-sans text-ink-muted tabular-nums">{alert.location.code}</td>
-                    <td className="font-sans tabular-nums">
-                      {formatVariableValue(alert.variable, alert.value)}
-                    </td>
-                    <td className="text-ink-muted">{formatRelative(alert.lastSeenAt)}</td>
-                    <td>
-                      <AlertStatusBadge status={alert.status} />
-                    </td>
-                    <td className="text-right">
-                      <Link
-                        to="/alertas"
-                        className="focus-ring inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] text-brand-deeper transition hover:bg-brand-light/70 hover:shadow-neo-xs"
-                      >
-                        Revisar
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </Card>
-
-      <Card className="animate-fade-up">
-        <CardHeader
-          title="Estado por ubicación"
-          subtitle="Últimos valores disponibles por zona y puesto"
-          action={
-            <Link
-              to="/plano"
-              className="focus-ring inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] text-brand-deeper transition hover:bg-brand-light/70 hover:shadow-neo-xs"
-            >
-              Ver plano
-              <ArrowRight className="h-3 w-3" />
-            </Link>
-          }
-        />
-        <div className="overflow-x-auto rounded-lg">
-          <table className="table-base">
-            <thead>
-              <tr>
-                <th>Código</th>
-                <th>Ubicación</th>
-                <th>Variable principal</th>
-                <th>Valor</th>
-                <th>Estado</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.locations.map((location) => {
-                const firstVariable = (Object.keys(location.values) as Variable[])[0];
-                const value = firstVariable ? location.values[firstVariable] : undefined;
-                return (
-                  <tr key={location.id}>
-                    <td className="font-sans font-medium tabular-nums">{location.code}</td>
-                    <td>{location.name}</td>
-                    <td className="text-ink-muted">
-                      {firstVariable ? VARIABLE_META[firstVariable].label : '—'}
-                    </td>
-                    <td className="font-sans tabular-nums">
-                      {firstVariable ? formatVariableValue(firstVariable, value ?? null) : '—'}
-                    </td>
-                    <td>
-                      {location.status === 'NORMAL' ? (
-                        <span className="text-[11px] text-ink-soft">—</span>
-                      ) : (
-                        <span
-                          className={cn(
-                            'inline-flex items-center gap-1.5 text-[11px] font-medium',
-                            statusTextClass(location.status),
-                          )}
-                        >
-                          <span className="h-1.5 w-1.5 rounded-full bg-current" />
-                          {statusLabel(location.status)}
-                        </span>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </Card>
     </div>
   );
 }

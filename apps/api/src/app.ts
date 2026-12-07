@@ -9,6 +9,7 @@ import authRoutes from './routes/auth';
 import exportRoutes from './routes/export';
 import healthRoutes from './routes/health';
 import ingestRoutes from './routes/ingest';
+import liveRoutes from './routes/live';
 import readingsRoutes from './routes/readings';
 
 export async function buildApp() {
@@ -41,6 +42,7 @@ export async function buildApp() {
   await app.register(authRoutes, { prefix: '/api/auth' });
   await app.register(ingestRoutes, { prefix: '/api' });
   await app.register(readingsRoutes, { prefix: '/api' });
+  await app.register(liveRoutes, { prefix: '/api' });
   await app.register(alertRoutes, { prefix: '/api' });
   await app.register(adminRoutes, { prefix: '/api' });
   await app.register(exportRoutes, { prefix: '/api' });

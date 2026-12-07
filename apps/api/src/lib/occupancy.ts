@@ -29,7 +29,7 @@ export type CapacityVerdict = 'BREACH' | 'RECOVERED' | 'UNKNOWN';
  * `samples` marcas mas recientes en orden ascendente.
  *
  * Nota: si un lote llega incompleto (no todos los puestos en el mismo `ts`),
- * la suma de esa marca queda subestimada. El simulador emite los cuatro
+ * la suma de esa marca queda subestimada. El emisor externo emite los cuatro
  * puestos en el mismo lote, asi que en la practica no ocurre.
  */
 export function labOccupancySeries(rows: OccupancyRow[], samples = 3): OccupancySample[] {

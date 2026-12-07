@@ -59,6 +59,8 @@ Guardar una copia del PDF en `deliverables/01_Informe_Tecnico.pdf`.
 
 > El equipo utilizo herramientas de IA generativa para ideacion, scaffolding, revisión de código y apoyo de redaccion. Todas las decisiones tecnicas, resultados, pruebas y afirmaciones fueron verificados por los integrantes. Las fuentes se citan en APA 7 y el contenido final es responsabilidad del equipo.
 
+> **Nota de actualización (2026-12-06).** El simulador salió del repo: el modelo de ocupación y el emisor viven en `../ciberlab-simulator`, y el seed carga el dataset versionado. La Tabla 2, la descripción de la captura, el conteo de pruebas y las figuras con ocupación deben regenerarse antes de la entrega. La línea base vigente está en `docs/01-problema.md` y el detalle del modelo en `docs/adr/0007-llegadas-poisson.md`.
+
 Ajustar segun las herramientas realmente usadas y las normas del profesor.
 
 ## Referencias

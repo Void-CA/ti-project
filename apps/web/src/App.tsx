@@ -6,6 +6,7 @@ import AdminPage from './pages/AdminPage';
 import AlertsPage from './pages/AlertsPage';
 import FloorPlanPage from './pages/FloorPlanPage';
 import HistoryPage from './pages/HistoryPage';
+import LivePage from './pages/LivePage';
 import LoginPage from './pages/LoginPage';
 import NotFoundPage from './pages/NotFoundPage';
 import OverviewPage from './pages/OverviewPage';
@@ -42,6 +43,7 @@ export default function App() {
       <Route path="/login" element={<LoginPage />} />
       <Route element={<ProtectedLayout />}>
         <Route path="/" element={<OverviewPage />} />
+        <Route path="/monitoreo" element={<LivePage />} />
         <Route path="/plano" element={<FloorPlanPage />} />
         <Route path="/historico" element={<HistoryPage />} />
         <Route path="/alertas" element={<AlertsPage />} />

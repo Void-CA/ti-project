@@ -1,9 +1,4 @@
-import {
-  VARIABLE_META,
-  type ReadingPoint,
-  type Variable,
-  type VariableSummary,
-} from '@ciberlab/contracts';
+import { VARIABLE_META, type ReadingPoint, type Variable } from '@ciberlab/contracts';
 import { useId } from 'react';
 import {
   Area,
@@ -24,14 +19,14 @@ import { VARIABLE_COLORS } from './VariableIcon';
 
 const FONT_SANS = "Chillax, 'Inter Variable', system-ui, sans-serif";
 
-const axisTick = { fill: '#7C93A0', fontSize: 11, fontFamily: FONT_SANS };
-const axisLabel = { fill: '#7C93A0', fontSize: 11, fontFamily: FONT_SANS };
-const gridStroke = '#DCE7EE';
+const axisTick = { fill: '#566A77', fontSize: 12, fontFamily: FONT_SANS };
+const axisLabel = { fill: '#566A77', fontSize: 12, fontFamily: FONT_SANS };
+const gridStroke = '#D3DEE6';
 const tooltipStyle = {
-  backgroundColor: '#F6FAFC',
-  border: '1px solid rgba(255,255,255,0.8)',
-  borderRadius: 14,
-  boxShadow: '10px 10px 26px rgba(148,168,182,0.45), -8px -8px 22px rgba(255,255,255,0.9)',
+  backgroundColor: '#FFFFFF',
+  border: '1px solid #C9D8E2',
+  borderRadius: 10,
+  boxShadow: '0 6px 18px rgba(148,168,182,0.25)',
   color: '#17303D',
   fontFamily: FONT_SANS,
   fontSize: 12,
@@ -43,13 +38,18 @@ function SeriesTooltip({
   label,
   unit,
   decimals = 1,
-}: TooltipProps<number, string> & { unit: string; decimals?: number }) {
+  labelFormatter = chartDayTime,
+}: TooltipProps<number, string> & {
+  unit: string;
+  decimals?: number;
+  labelFormatter?: (value: string) => string;
+}) {
   if (!active || !payload?.length) return null;
   const value = Number(payload[0]?.value ?? 0);
 
   return (
     <div style={tooltipStyle} className="px-2.5 py-2">
-      <p className="mb-1 text-[10px] text-ink-muted">{chartDayTime(String(label))}</p>
+      <p className="mb-1 text-[11px] text-ink-muted">{labelFormatter(String(label))}</p>
       <p className="num text-[13px] text-ink-strong">
         {formatNumber(value, decimals)} <span className="text-ink-muted">{unit}</span>
       </p>
@@ -74,12 +74,39 @@ function domainFor(variable: Variable, values: number[]): [number, number] {
   return [Math.floor(min - 1), Math.ceil(max + 1)];
 }
 
+/**
+ * Dominio para ventanas cortas: el rango de 24 h necesita contexto, pero en
+ * cinco minutos un margen de +-1 unidad deja la curva pegada al borde. Aqui se
+ * usa un colchon proporcional al recorrido de la ventana.
+ */
+function windowDomain(variable: Variable, values: number[]): [number, number] {
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const span = max - min;
+  const base =
+    variable === 'TEMPERATURE' ? 0.5 : variable === 'HUMIDITY' ? 1 : variable === 'POWER' ? 20 : 1;
+  const pad = Math.max(base, span * 0.25);
+
+  let lower = min - pad;
+  let upper = max + pad;
+
+  if (variable === 'HUMIDITY') {
+    lower = Math.max(0, lower);
+    upper = Math.min(100, upper);
+  } else if (variable === 'OCCUPANCY' || variable === 'POWER') {
+    lower = Math.max(0, lower);
+  }
+
+  return [Number(lower.toFixed(2)), Number(upper.toFixed(2))];
+}
+
 function chartData(points: ReadingPoint[]) {
   return points.map((point) => ({ ts: point.ts, value: point.value }));
 }
 
 /** Well insets the plot inside the neumorphic surface of the chart card. */
-const plotWell = 'h-full w-full rounded-xl bg-neo-sunken/60 p-2 shadow-neo-inset-sm';
+const plotWell =
+  'h-full w-full rounded-lg border border-line/40 bg-neo-sunken/50 p-2 shadow-neo-inset-sm';
 
 export function MiniSparkline({
   data,
@@ -110,19 +137,34 @@ export function MiniSparkline({
 }
 
 export function VariableChart({
-  summary,
+  variable,
+  series,
   height = 220,
+  animate = true,
+  domainMode = 'context',
+  tickFormatter = chartTime,
+  tooltipFormatter = chartDayTime,
 }: {
-  summary: VariableSummary;
+  variable: Variable;
+  series: ReadingPoint[];
   height?: number;
+  animate?: boolean;
+  domainMode?: 'context' | 'window';
+  tickFormatter?: (value: string) => string;
+  tooltipFormatter?: (value: string) => string;
 }) {
   const uid = useId().replace(/:/g, '');
   const fillId = `varchart-fill-${uid}`;
-  const meta = VARIABLE_META[summary.variable];
-  const color = VARIABLE_COLORS[summary.variable];
-  const values = summary.series.map((point) => point.value);
-  const domain = values.length > 0 ? domainFor(summary.variable, values) : [0, 1];
-  const data = chartData(summary.series);
+  const meta = VARIABLE_META[variable];
+  const color = VARIABLE_COLORS[variable];
+  const values = series.map((point) => point.value);
+  const domain =
+    values.length > 0
+      ? domainMode === 'window'
+        ? windowDomain(variable, values)
+        : domainFor(variable, values)
+      : ([0, 1] as [number, number]);
+  const data = chartData(series);
 
   if (data.length < 2) {
     return (
@@ -135,7 +177,7 @@ export function VariableChart({
     );
   }
 
-  if (summary.variable === 'OCCUPANCY') {
+  if (variable === 'OCCUPANCY') {
     return (
       <div style={{ height }} className="w-full">
         <div className={plotWell}>
@@ -150,7 +192,7 @@ export function VariableChart({
               <CartesianGrid stroke={gridStroke} strokeDasharray="3 6" vertical={false} />
               <XAxis
                 dataKey="ts"
-                tickFormatter={(value: string) => chartTime(value)}
+                tickFormatter={tickFormatter}
                 tick={axisTick}
                 axisLine={false}
                 tickLine={false}
@@ -164,12 +206,16 @@ export function VariableChart({
                 tickLine={false}
                 width={40}
               />
-              <Tooltip content={<SeriesTooltip unit={meta.unit} decimals={0} />} />
+              <Tooltip
+                content={
+                  <SeriesTooltip unit={meta.unit} decimals={0} labelFormatter={tooltipFormatter} />
+                }
+              />
               <Bar
                 dataKey="value"
                 fill={`url(#${fillId})`}
-                radius={[8, 8, 4, 4]}
-                isAnimationActive
+                radius={[3, 3, 1, 1]}
+                isAnimationActive={animate}
                 animationDuration={700}
                 animationEasing="ease-out"
               />
@@ -194,7 +240,7 @@ export function VariableChart({
             <CartesianGrid stroke={gridStroke} strokeDasharray="3 6" vertical={false} />
             <XAxis
               dataKey="ts"
-              tickFormatter={(value: string) => chartTime(value)}
+              tickFormatter={tickFormatter}
               tick={axisTick}
               axisLine={false}
               tickLine={false}
@@ -208,7 +254,15 @@ export function VariableChart({
               tickLine={false}
               width={48}
             />
-            <Tooltip content={<SeriesTooltip unit={meta.unit} decimals={meta.decimals} />} />
+            <Tooltip
+              content={
+                <SeriesTooltip
+                  unit={meta.unit}
+                  decimals={meta.decimals}
+                  labelFormatter={tooltipFormatter}
+                />
+              }
+            />
             <Area
               type="monotone"
               dataKey="value"
@@ -218,7 +272,7 @@ export function VariableChart({
               fillOpacity={1}
               dot={false}
               activeDot={{ r: 4, stroke: '#FFFFFF', strokeWidth: 2 }}
-              isAnimationActive
+              isAnimationActive={animate}
               animationDuration={700}
               animationEasing="ease-out"
             />
@@ -299,7 +353,7 @@ export function HistoryChart({ variable, points }: { variable: Variable; points:
               <Bar
                 dataKey="value"
                 fill={`url(#${fillId})`}
-                radius={[8, 8, 4, 4]}
+                radius={[3, 3, 1, 1]}
                 isAnimationActive
                 animationDuration={700}
                 animationEasing="ease-out"

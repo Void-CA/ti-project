@@ -24,7 +24,6 @@
   },
   "dependencies": {
     "@ciberlab/contracts": "workspace:*",
-    "@ciberlab/simulation": "workspace:*",
     "@fastify/cookie": "^11.0.1",
     "@fastify/cors": "^10.0.1",
     "@fastify/jwt": "^9.0.1",

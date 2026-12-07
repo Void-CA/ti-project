@@ -5,6 +5,7 @@ import type {
   AlertStatus,
   AuditDto,
   LoginResponse,
+  LiveResponse,
   MeResponse,
   ReadingsResponse,
   ScheduleDto,
@@ -20,6 +21,7 @@ import { apiFetch } from './api';
 export const queryKeys = {
   me: ['me'] as const,
   summary: ['summary'] as const,
+  live: ['live'] as const,
   thresholds: ['thresholds'] as const,
   schedules: ['schedules'] as const,
   users: ['users'] as const,
@@ -41,6 +43,16 @@ export function useSummary() {
     queryFn: () => apiFetch<SummaryResponse>('/summary'),
     refetchInterval: 5_000,
     staleTime: 0,
+  });
+}
+
+export function useLive() {
+  return useQuery({
+    queryKey: queryKeys.live,
+    queryFn: () => apiFetch<LiveResponse>('/live'),
+    refetchInterval: 2_000,
+    staleTime: 0,
+    retry: 1,
   });
 }
 

@@ -12,43 +12,26 @@ import {
 } from '@/lib/format';
 
 /**
- * Píldora de estado: borde y fondo semánticos (rojo / ámbar / verde / azul)
- * sobre un relieve mínima para que no parezca un rectángulo plano.
+ * Píldora de estado: borde y fondo semánticos con esquinas suaves.
+ * Sin pulso ni halo para mantener la lectura tranquila.
  */
 function Pill({
   className,
   dotClassName,
-  live,
   children,
 }: {
   className?: string;
   dotClassName?: string;
-  live?: boolean;
   children: ReactNode;
 }) {
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border px-2 py-[3px] font-sans text-[10px] tracking-wide shadow-neo-xs',
+        'inline-flex items-center gap-1.5 rounded border px-2 py-[3px] font-sans text-[11px] tracking-wide',
         className,
       )}
     >
-      <span className="relative flex h-1.5 w-1.5 shrink-0">
-        {live ? (
-          <span
-            className={cn(
-              'absolute inset-0 rounded-full opacity-60 animate-pulse-ring',
-              dotClassName,
-            )}
-          />
-        ) : null}
-        <span
-          className={cn(
-            'relative h-1.5 w-1.5 rounded-full shadow-[0_0_6px_currentColor]',
-            dotClassName,
-          )}
-        />
-      </span>
+      <span className={cn('h-1.5 w-1.5 shrink-0 rounded-full', dotClassName)} />
       {children}
     </span>
   );
@@ -56,11 +39,7 @@ function Pill({
 
 export function StatusBadge({ status, className }: { status: Status; className?: string }) {
   return (
-    <Pill
-      className={cn(statusBadgeClass(status), className)}
-      dotClassName={statusDotClass(status)}
-      live={status === 'CRITICAL'}
-    >
+    <Pill className={cn(statusBadgeClass(status), className)} dotClassName={statusDotClass(status)}>
       {statusLabel(status)}
     </Pill>
   );
@@ -71,7 +50,6 @@ export function SeverityBadge({ severity, className }: { severity: Severity; cla
     <Pill
       className={cn(severityBadgeClass(severity), className)}
       dotClassName={statusDotClass(severity)}
-      live={severity === 'CRITICAL'}
     >
       {statusLabel(severity)}
     </Pill>
@@ -89,7 +67,6 @@ export function AlertStatusBadge({
     <Pill
       className={cn(alertStatusClass(status), className)}
       dotClassName={alertStatusDotClass(status)}
-      live={status === 'OPEN'}
     >
       {alertStatusLabel(status)}
     </Pill>

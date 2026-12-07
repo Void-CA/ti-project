@@ -15,6 +15,7 @@ import {
   EmptyState,
   Input,
   PageHeader,
+  SectionHeader,
   Select,
   Skeleton,
 } from '@/components/ui';
@@ -80,18 +81,18 @@ function ThresholdRow({
           : '—';
 
   return (
-    <div className="rounded-lg bg-surface p-3 shadow-neo-sm">
+    <div className="rounded-lg border border-line/60 bg-surface p-3 shadow-neo-sm">
       <div className="mb-3">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="truncate font-display text-[13px] leading-tight text-ink-strong">
+            <p className="truncate font-display text-[14px] leading-tight text-ink-strong">
               {meta.label}
             </p>
-            <p className="mt-1 font-sans text-[10px] text-ink-muted">{meta.unit}</p>
+            <p className="mt-1 font-sans text-[11px] text-ink-muted">{meta.unit}</p>
           </div>
-          <p className="num shrink-0 text-[16px] leading-none text-ink-strong">{savedValue}</p>
+          <p className="num shrink-0 text-[18px] leading-none text-ink-strong">{savedValue}</p>
         </div>
-        <p className="mt-1.5 truncate font-sans text-[10px] text-ink-muted">
+        <p className="mt-1.5 truncate font-sans text-[11px] text-ink-muted">
           Actualizado {formatRelative(threshold.updatedAt)}
         </p>
       </div>
@@ -147,11 +148,11 @@ function ThresholdRow({
         </Button>
       </div>
       {invalidRange ? (
-        <p className="mt-2 font-sans text-[10px] text-danger">
+        <p className="mt-2 font-sans text-[11px] text-danger">
           El mínimo debe ser menor que el máximo.
         </p>
       ) : null}
-      {error ? <p className="mt-2 font-sans text-[10px] text-danger">{error}</p> : null}
+      {error ? <p className="mt-2 font-sans text-[11px] text-danger">{error}</p> : null}
     </div>
   );
 }
@@ -181,7 +182,7 @@ export default function AdminPage() {
             action={
               <Link
                 to="/"
-                className="focus-ring press inline-flex h-9 items-center rounded-lg bg-surface px-3 font-sans text-[12px] tracking-wide text-ink shadow-neo-sm transition-all duration-200 ease-soft hover:-translate-y-0.5 hover:bg-neo-raised hover:text-ink-strong hover:shadow-neo-md"
+                className="focus-ring press inline-flex h-9 items-center rounded-lg border border-line/70 bg-surface px-3 font-sans text-[13px] tracking-wide text-ink shadow-neo-sm transition-colors duration-150 ease-soft hover:bg-neo-raised hover:text-ink-strong hover:shadow-neo-md"
               >
                 Volver al resumen
               </Link>
@@ -213,6 +214,13 @@ export default function AdminPage() {
             Actualizar
           </Button>
         }
+      />
+
+      <SectionHeader
+        index="01"
+        title="Configuración"
+        description="Límites operativos que disparan las alertas del laboratorio."
+        className="mt-2"
       />
 
       <Card className="animate-fade-up">
@@ -254,6 +262,13 @@ export default function AdminPage() {
           </div>
         )}
       </Card>
+
+      <SectionHeader
+        index="02"
+        title="Operación"
+        description="Horario autorizado y cuentas registradas en el sistema."
+        className="mt-6"
+      />
 
       <div className="stagger grid gap-4 xl:grid-cols-2">
         <Card>
@@ -303,7 +318,7 @@ export default function AdminPage() {
                   ))}
                 </tbody>
               </table>
-              <p className="border-t border-line px-3 py-2 font-sans text-[10px] text-ink-muted">
+              <p className="border-t border-line px-3 py-2 font-sans text-[11px] text-ink-muted">
                 Domingo: cerrado · sin ventana de ocupación.
               </p>
             </div>
@@ -346,7 +361,7 @@ export default function AdminPage() {
                     <tr key={user.id}>
                       <td>
                         <span className="block font-sans font-medium text-ink">{user.name}</span>
-                        <span className="block break-all font-mono text-[10px] text-ink-muted">
+                        <span className="block break-all font-mono text-[11px] text-ink-muted">
                           {user.email}
                         </span>
                       </td>
@@ -355,8 +370,8 @@ export default function AdminPage() {
                         <span
                           className={
                             user.isActive
-                              ? 'inline-flex rounded-full border border-ok-border bg-ok-bg px-2 py-0.5 font-sans text-[10px] text-ok shadow-neo-xs'
-                              : 'inline-flex rounded-full bg-neo-sunken px-2 py-0.5 font-sans text-[10px] text-ink-muted shadow-neo-inset-sm'
+                              ? 'inline-flex rounded border border-ok-border bg-ok-bg px-2 py-0.5 font-sans text-[11px] text-ok'
+                              : 'inline-flex rounded bg-neo-sunken px-2 py-0.5 font-sans text-[11px] text-ink-muted'
                           }
                         >
                           {user.isActive ? 'Activo' : 'Inactivo'}
@@ -368,12 +383,19 @@ export default function AdminPage() {
               </table>
             </div>
           )}
-          <p className="border-t border-line px-3 py-2 font-sans text-[10px] text-ink-muted">
+          <p className="border-t border-line px-3 py-2 font-sans text-[11px] text-ink-muted">
             Los usuarios se crean desde el seed; el alta y edición de usuarios no forman parte de
             esta versión.
           </p>
         </Card>
       </div>
+
+      <SectionHeader
+        index="03"
+        title="Trazabilidad"
+        description="Acciones sensibles registradas por el sistema."
+        className="mt-6"
+      />
 
       <Card className="animate-fade-up">
         <CardHeader
@@ -414,14 +436,14 @@ export default function AdminPage() {
                       {formatDateTime(entry.createdAt)}
                     </td>
                     <td className="py-3">
-                      <span className="inline-flex max-w-[320px] break-all rounded-full bg-neo-sunken px-2 py-0.5 font-mono text-[10px] text-ink shadow-neo-inset-sm">
+                      <span className="inline-flex max-w-[320px] break-all rounded bg-neo-sunken px-2 py-0.5 font-mono text-[11px] text-ink">
                         {entry.action}
                       </span>
                     </td>
                     <td className="max-w-[320px] break-all py-3 text-ink-muted">
                       {entry.entity}
                       {entry.entityId ? (
-                        <span className="ml-1 font-mono text-[10px] text-ink-muted">
+                        <span className="ml-1 font-mono text-[11px] text-ink-muted">
                           {entry.entityId.slice(0, 8)}
                         </span>
                       ) : null}

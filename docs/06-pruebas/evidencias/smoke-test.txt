@@ -1,3 +1,5 @@
+# 2026-12-06T14:15:58-06:00 · pnpm smoke
+
 
 > ciberlab-vital@0.1.0 smoke /home/void/Documents/ULSA/IV/TI/projects/final
 > node scripts/smoke.mjs
@@ -8,14 +10,18 @@ API: http://localhost:3001
   OK  API y base de datos responden
   OK  login con clave incorrecta devuelve 401
   OK  login de coordinador
+  OK  historico agregado con 97 puntos
+  OK  monitoreo en vivo con 9 flujos y 9 lecturas/min
   OK  lectura fuera de rango fisico rechazada
+  OK  variable incompatible con el tipo de ubicacion rechazada
   OK  ingesta de 3 lecturas (insertadas: 3)
   OK  idempotencia: 3 lecturas duplicadas no se insertaron
-  OK  alerta OCC_CAPACITY agregada en LAB (valor 25, cmxb2rtr...)
+  OK  alerta OCC_CAPACITY agregada en LAB (valor 25, cmxca7be...)
   OK  alerta reconocida por el coordinador
+  OK  reintento de un lote no reevalúa ni reabre la alerta
   OK  auto-resolucion tras 3 lecturas normales
-  OK  export CSV con 4653 filas
-  OK  summary con 7 ubicaciones y 11 puntos en 26 ms
+  OK  export CSV con 4033 filas
+  OK  summary con 7 ubicaciones y 97 puntos en 18 ms
   OK  RBAC bloquea a viewer al editar umbrales
   OK  RBAC bloquea a viewer al exportar CSV
 

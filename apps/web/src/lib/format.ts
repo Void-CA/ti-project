@@ -22,6 +22,10 @@ export function formatTime(value: string | Date): string {
   return format(new Date(value), 'HH:mm');
 }
 
+export function formatClock(value: string | Date): string {
+  return format(new Date(value), 'HH:mm:ss');
+}
+
 export function formatShortDate(value: string | Date): string {
   return format(new Date(value), 'd MMM', { locale: es });
 }
@@ -200,6 +204,27 @@ export function trendLabel(trend: number | null): string {
 
 export function chartTime(value: string): string {
   return format(new Date(value), 'HH:mm');
+}
+
+export function chartClock(value: string): string {
+  return format(new Date(value), 'HH:mm:ss');
+}
+
+/** Segundos transcurridos desde un timestamp; nunca negativos por skew de reloj. */
+export function ageSeconds(value: string | Date, now: Date = new Date()): number {
+  return Math.max(0, Math.round((now.getTime() - new Date(value).getTime()) / 1000));
+}
+
+/** Edad compacta para la vista en vivo ("ahora", "hace 12 s", "hace 3 min"). */
+export function formatAge(value: string | Date, now: Date = new Date()): string {
+  const seconds = ageSeconds(value, now);
+  if (seconds < 5) return 'ahora';
+  if (seconds < 60) return `hace ${seconds} s`;
+
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `hace ${minutes} min`;
+
+  return `hace ${Math.floor(minutes / 60)} h`;
 }
 
 export function chartDayTime(value: string): string {

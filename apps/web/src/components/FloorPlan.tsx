@@ -10,10 +10,10 @@ const STATUS_COLOR: Record<Status, string> = {
 };
 
 const BORDER_COLOR: Record<Status, string> = {
-  NORMAL: '#CFDDE7',
+  NORMAL: '#C6D5E0',
   INFO: '#B6D3EA',
-  WARNING: '#F2D69B',
-  CRITICAL: '#F3BFBF',
+  WARNING: '#E8C987',
+  CRITICAL: '#EAB3B3',
 };
 
 const BRAND = '#3D97BC';
@@ -109,7 +109,7 @@ function SensorCard({
         y={y}
         width={width}
         height={height}
-        rx="7"
+        rx="5"
         fill="#FFFFFF"
         stroke={selected ? BRAND : BORDER_COLOR[location.status]}
         strokeWidth={selected ? 2 : 1}
@@ -120,7 +120,7 @@ function SensorCard({
         y={y}
         width={width}
         height={height}
-        rx="7"
+        rx="5"
         fill={BRAND}
         className="pointer-events-none opacity-0 transition-opacity duration-300 ease-soft group-hover:opacity-[0.07]"
       />
@@ -138,8 +138,8 @@ function SensorCard({
       <text
         x={x + 12}
         y={titleY}
-        fill="#4B6876"
-        fontSize="10.5"
+        fill="#3F5A68"
+        fontSize="11.5"
         fontFamily="Chillax, 'Inter Variable', system-ui, sans-serif"
       >
         {values.title}
@@ -147,8 +147,8 @@ function SensorCard({
       <text
         x={x + 12}
         y={primaryY}
-        fill="#17303D"
-        fontSize="14"
+        fill="#0E2430"
+        fontSize="15"
         fontFamily="Toreno, ui-monospace, monospace"
       >
         {values.primary}
@@ -156,8 +156,8 @@ function SensorCard({
       <text
         x={x + 12}
         y={secondaryY}
-        fill="#7C93A0"
-        fontSize="9.5"
+        fill="#566A77"
+        fontSize="10.5"
         fontFamily="Chillax, 'Inter Variable', system-ui, sans-serif"
       >
         {abnormal ? statusLabel(location.status) : values.secondary}
@@ -235,17 +235,17 @@ export function FloorPlan({
       <line x1="50" y1="310" x2="950" y2="310" stroke="#CFDDE7" strokeWidth="1.5" />
 
       {/* Zona 01 */}
-      <rect x="70" y="70" width="410" height="220" rx="10" fill="#F1F8FC" stroke="#C9E0EE" />
+      <rect x="70" y="70" width="410" height="220" rx="8" fill="#F1F8FC" stroke="#C9E0EE" />
       <text
         x="88"
         y="96"
-        fill="#17303D"
-        fontSize="13"
+        fill="#0E2430"
+        fontSize="13.5"
         fontFamily="Robox Std, Chillax, system-ui, sans-serif"
       >
         Zona 01 · Electrónica
       </text>
-      <text x="88" y="113" fill="#7C93A0" fontSize="10">
+      <text x="88" y="113" fill="#566A77" fontSize="11">
         Instrumentación y bancos de trabajo
       </text>
       {(byCode.get('Z01') ? [byCode.get('Z01')] : zones.slice(0, 1)).map((location) =>
@@ -264,17 +264,17 @@ export function FloorPlan({
       )}
 
       {/* Zona 02 */}
-      <rect x="520" y="70" width="410" height="220" rx="10" fill="#F1F8FC" stroke="#C9E0EE" />
+      <rect x="520" y="70" width="410" height="220" rx="8" fill="#F1F8FC" stroke="#C9E0EE" />
       <text
         x="538"
         y="96"
-        fill="#17303D"
-        fontSize="13"
+        fill="#0E2430"
+        fontSize="13.5"
         fontFamily="Robox Std, Chillax, system-ui, sans-serif"
       >
         Zona 02 · Cómputo
       </text>
-      <text x="538" y="113" fill="#7C93A0" fontSize="10">
+      <text x="538" y="113" fill="#566A77" fontSize="11">
         Servidores, red y equipos de cómputo
       </text>
       {(byCode.get('Z02') ? [byCode.get('Z02')] : zones.slice(1, 2)).map((location) =>
@@ -308,22 +308,22 @@ export function FloorPlan({
           <circle cx="896" cy={106 + index * 28} r="1.8" fill="#1B7F4B" />
         </g>
       ))}
-      <text x="882" y="230" textAnchor="middle" fill="#7C93A0" fontSize="9">
+      <text x="882" y="230" textAnchor="middle" fill="#566A77" fontSize="10">
         Rack
       </text>
 
       {/* Puestos de trabajo */}
-      <rect x="70" y="330" width="860" height="200" rx="10" fill="#F1F8FC" stroke="#C9E0EE" />
+      <rect x="70" y="330" width="860" height="200" rx="8" fill="#F1F8FC" stroke="#C9E0EE" />
       <text
         x="88"
         y="356"
-        fill="#17303D"
-        fontSize="13"
+        fill="#0E2430"
+        fontSize="13.5"
         fontFamily="Robox Std, Chillax, system-ui, sans-serif"
       >
         Puestos de trabajo
       </text>
-      <text x="88" y="373" fill="#7C93A0" fontSize="10">
+      <text x="88" y="373" fill="#566A77" fontSize="11">
         P01 a P04 · capacidad autorizada: 20 personas
       </text>
 
@@ -334,7 +334,7 @@ export function FloorPlan({
             y={location.y - 4}
             width="124"
             height="36"
-            rx="7"
+            rx="5"
             fill="#FFFFFF"
             stroke={selectedCode === location.code ? BRAND : '#CFDDE7'}
             strokeWidth={selectedCode === location.code ? 2 : 1}
@@ -429,19 +429,13 @@ export function FloorPlan({
             <rect x={lab.x + 74} y={lab.y - 38} width="4" height="38" fill={CREAM} />
           ) : null}
           {lab.status === 'CRITICAL' ? (
-            <circle
-              cx={lab.x + 66}
-              cy={lab.y - 28}
-              r="3"
-              fill="#C03A3A"
-              className="animate-pulse"
-            />
+            <circle cx={lab.x + 66} cy={lab.y - 28} r="3" fill="#C03A3A" />
           ) : null}
           <text
             x={lab.x - 66}
             y={lab.y - 23}
-            fill="#4B6876"
-            fontSize="10"
+            fill="#3F5A68"
+            fontSize="11"
             fontFamily="Chillax, 'Inter Variable', system-ui, sans-serif"
           >
             Medidor general
@@ -449,8 +443,8 @@ export function FloorPlan({
           <text
             x={lab.x - 66}
             y={lab.y - 10}
-            fill="#17303D"
-            fontSize="11"
+            fill="#0E2430"
+            fontSize="12"
             fontFamily="Toreno, ui-monospace, monospace"
           >
             {lab.values.POWER !== undefined ? `${formatNumber(lab.values.POWER, 0)} W` : '—'}
@@ -466,12 +460,12 @@ export function FloorPlan({
         stroke="#B7C9D4"
         strokeDasharray="4 4"
       />
-      <text x="480" y="580" textAnchor="middle" fill="#7C93A0" fontSize="10">
+      <text x="480" y="580" textAnchor="middle" fill="#566A77" fontSize="11">
         Acceso
       </text>
 
       {/* Nota de escala */}
-      <text x="938" y="540" textAnchor="end" fill="#7C93A0" fontSize="9">
+      <text x="938" y="540" textAnchor="end" fill="#566A77" fontSize="10">
         Esquema sin escala
       </text>
     </svg>

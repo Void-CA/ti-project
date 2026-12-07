@@ -49,20 +49,5 @@ services:
     ports:
       - '8080:80'
 
-  simulator:
-    build:
-      context: .
-      dockerfile: simulator/Dockerfile
-    profiles: ['demo']
-    environment:
-      API_URL: http://api:3001
-      INGEST_API_KEY: ${INGEST_API_KEY:-dev-ingest-key-change-me}
-      SIM_SCENARIO: ${SIM_SCENARIO:-normal}
-      SIM_INTERVAL: ${SIM_INTERVAL:-5}
-      TZ: ${TZ:-America/Mexico_City}
-    depends_on:
-      api:
-        condition: service_healthy
-
 volumes:
   ciberlab_pg:

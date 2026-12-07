@@ -89,7 +89,7 @@ export default function HistoryPage() {
               <a
                 href={downloadUrl}
                 download
-                className="focus-ring press inline-flex h-8 items-center gap-1.5 rounded-lg bg-gradient-to-br from-brand to-brand-dark px-3 font-sans text-[11px] tracking-wide text-white shadow-brand-glow transition-all duration-200 ease-soft hover:-translate-y-0.5 hover:shadow-brand-glow-lg"
+                className="focus-ring press inline-flex h-8 items-center gap-1.5 rounded-lg bg-gradient-to-br from-brand-dark to-brand-deeper px-3 font-sans text-[12px] tracking-wide text-white shadow-neo-sm transition-colors duration-150 ease-soft hover:shadow-neo-md"
               >
                 <Download className="h-3.5 w-3.5" />
                 Exportar CSV
@@ -159,7 +159,7 @@ export default function HistoryPage() {
             </div>
           </div>
         </div>
-        <div className="mx-4 mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg bg-neo-sunken/70 px-3 py-2 font-sans text-[11px] text-ink-muted shadow-neo-inset-sm">
+        <div className="mx-4 mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg border border-line/50 bg-neo-sunken/70 px-3 py-2 font-sans text-[12px] text-ink-muted shadow-neo-inset-sm">
           <span className="tabular-nums">
             {formatDateTime(from)} — {formatDateTime(to)}
           </span>
@@ -174,7 +174,7 @@ export default function HistoryPage() {
         {statItems.map((item) => (
           <Card key={item.label} className="panel-interactive p-4">
             <p className="label">{item.label}</p>
-            <p className="num animate-pop mt-2 text-[20px] text-ink-strong">{item.value}</p>
+            <p className="num mt-2 text-[22px] text-ink-strong">{item.value}</p>
           </Card>
         ))}
       </div>

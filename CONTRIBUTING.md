@@ -30,7 +30,7 @@
 ## Reglas para evitar conflictos
 
 - `schema.prisma` y las migraciones las revisa la persona duena de datos.
-- `packages/contracts` lo revisan backend y simulación.
+- `packages/contracts` lo revisan backend y datos.
 - No editar `pnpm-lock.yaml` a mano.
 - No commitear `.env`, dumps, videos ni `node_modules`.
 - En la semana de entrega: **feature freeze** antes de la fase de informe/video.
@@ -44,8 +44,8 @@
 
 ## Roles sugeridos
 
-| Persona | Foco                                          |
-| ------- | --------------------------------------------- |
-| A       | Backend, Prisma, reglas, seguridad, backups   |
-| B       | Frontend, UX, plano, visualizaciones          |
-| C       | Simulación, QA, documentación, video y slides |
+| Persona | Foco                                        |
+| ------- | ------------------------------------------- |
+| A       | Backend, Prisma, reglas, seguridad, backups |
+| B       | Frontend, UX, plano, visualizaciones        |
+| C       | Datos, QA, documentación, video y slides    |

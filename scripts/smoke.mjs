@@ -113,10 +113,28 @@ async function main() {
   }
   ok(`historico agregado con ${readingsBody.points.length} puntos`);
 
+  const liveResponse = await fetch(`${API_URL}/api/live`, { headers: { cookie } });
+  const liveBody = await liveResponse.json().catch(() => ({}));
+  if (
+    !liveResponse.ok ||
+    !Array.isArray(liveBody.streams) ||
+    liveBody.streams.length !== 9 ||
+    !Array.isArray(liveBody.recent) ||
+    liveBody.recent.length === 0 ||
+    !Array.isArray(liveBody.series?.TEMPERATURE)
+  ) {
+    fail(
+      `monitoreo en vivo invalido: ${liveResponse.status} ${JSON.stringify(liveBody).slice(0, 200)}`,
+    );
+  }
+  ok(
+    `monitoreo en vivo con ${liveBody.streams.length} flujos y ${liveBody.readingsPerMinute} lecturas/min`,
+  );
+
   const now = Date.now();
 
   // Ventana futura corta: el motor evalua hasta el timestamp del lote, asi
-  // que no necesita esperar al siguiente tick del simulador MQTT.
+  // que no necesita esperar al siguiente tick del emisor MQTT.
   const highBase = now + 30_000;
 
   const rejected = await ingestRaw([

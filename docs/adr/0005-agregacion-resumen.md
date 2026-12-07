@@ -3,6 +3,7 @@
 - **Estado:** aceptado
 - **Fecha:** 2026-12-01
 - **Contexto:** `GET /api/summary` tardaba 2,8 s con el volumen real del simulador.
+- **Nota (2026-12-06):** el emisor que produce ese volumen vive ahora en `../ciberlab-simulator`; la medición sigue siendo válida para el mismo volumen. Ver [ADR-0008](0008-desacoplar-emisor.md).
 
 ## Problema
 

@@ -3,6 +3,7 @@
 - **Estado:** aceptado
 - **Fecha:** 2026-11-30
 - **Contexto:** el documento permite HTTP/REST, MQTT, WebSocket o CSV; la entrega es de una semana.
+- **Nota (2026-12-06):** el emisor MQTT/panel y el generador viven ahora en `../ciberlab-simulator`; el seed del repo usa el dataset versionado. Ver [ADR-0008](0008-desacoplar-emisor.md).
 
 ## Decisión
 

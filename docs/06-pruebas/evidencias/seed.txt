@@ -1,26 +1,30 @@
+# 2026-12-06T14:15:55-06:00 · pnpm db:seed
 
-> ciberlab-vital@0.1.0 db:seed .
+
+> ciberlab-vital@0.1.0 db:seed /home/void/Documents/ULSA/IV/TI/projects/final
 > pnpm --filter @ciberlab/api prisma:seed
 
 
-> @ciberlab/api@0.1.0 prisma:seed ./apps/api
+> @ciberlab/api@0.1.0 prisma:seed /home/void/Documents/ULSA/IV/TI/projects/final/apps/api
 > dotenv -e ../../.env -- tsx prisma/seed.ts
 
 Limpiando datos previos...
 Creando ubicaciones y usuarios...
 Creando umbrales y horarios...
-Generando 7 dias de lecturas sinteticas...
-  lecturas insertadas: 2000  lecturas insertadas: 4000  lecturas insertadas: 6000  lecturas insertadas: 8000  lecturas insertadas: 10000  lecturas insertadas: 12000  lecturas insertadas: 14000  lecturas insertadas: 16000  lecturas insertadas: 18000  lecturas insertadas: 20000  lecturas insertadas: 20187
+Cargando dataset historico versionado...
+  lecturas insertadas: 2000  lecturas insertadas: 4000  lecturas insertadas: 6000  lecturas insertadas: 8000  lecturas insertadas: 10000  lecturas insertadas: 12000  lecturas insertadas: 14000  lecturas insertadas: 16000  lecturas insertadas: 18000  lecturas insertadas: 20000  lecturas insertadas: 20736
+Reconstruyendo rollup de 15 minutos...
+  buckets escritos    : 6921
 Reconstruyendo alertas historicas...
 
 Seed completado:
   ubicaciones : 7
   usuarios    : 3
-  lecturas    : 20187
-  alertas     : 8
+  lecturas    : 20736
+  alertas     : 16
 
 Credenciales de demo:
   ADMIN        admin@ciberlab.local / Admin123!
   COORDINATOR  coordinador@ciberlab.local / Coord123!
   VIEWER       viewer@ciberlab.local / Viewer123!
-duracion_ms=2776
+duracion_ms=2927

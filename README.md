@@ -21,6 +21,12 @@ Dashboard operativo de temperatura, humedad, ocupación y consumo eléctrico, co
 | --------------------------------------------------------- | ----------------------------------------------------- |
 | ![Histórico](docs/06-pruebas/evidencias/04-historico.png) | ![Alertas](docs/06-pruebas/evidencias/05-alertas.png) |
 
+| Monitoreo en vivo                                         |
+| --------------------------------------------------------- |
+| ![Monitoreo](docs/06-pruebas/evidencias/06-monitoreo.png) |
+
+> Las capturas con ocupación son del modelo anterior; la nota de regeneración está en [`docs/06-pruebas.md`](docs/06-pruebas.md).
+
 ---
 
 ## Que resuelve
@@ -28,18 +34,19 @@ Dashboard operativo de temperatura, humedad, ocupación y consumo eléctrico, co
 El laboratorio no cuenta con un registro histórico de sus condiciones ambientales y su consumo eléctrico. **CiberLab Vital** convierte esa necesidad en un flujo completo:
 
 ```text
-Simulador TS  ->  API Fastify  ->  PostgreSQL  ->  Dashboard React
-                       |                              |
-                       +--> motor de alertas ---------+
+Dataset 7 días  ->  API Fastify  ->  PostgreSQL  ->  Dashboard React
+Emisor externo  ->       |                              |
+                         +--> motor de alertas ---------+
 ```
 
-- **Captura:** simulador determinista con perfiles diarios y escenarios (`heatwave`, `humidity`, `power-spike`, `after-hours`).
+- **Captura:** dataset versionado de 7 días (`data/sample/history-7d.csv`) y emisor externo `../ciberlab-simulator` para la demo en vivo. El repo principal no incluye simulador.
 - **Validación:** Zod, unidades, rangos fisicos, timestamps y clave de dispositivo.
 - **Datos:** PostgreSQL + Prisma, 7+ días de histórico a intervalos de 5 minutos.
 - **Alertas:** temperatura, humedad, ocupación fuera de horario, aforo y consumo; con debounce de 3 lecturas y auto-resolución.
 - **Operación:** acknowledge, resolve, notas, runbook por regla y auditoría.
+- **Monitoreo continuo:** vista `/monitoreo` con latido de los 9 flujos, ventana cruda de 5 min y feed de llegada, actualizada cada 2 s.
 - **Seguridad:** sesión HttpOnly, Argon2id, RBAC de 3 roles, rate limit y backups.
-- **Reproducibilidad:** Docker Compose, seed automatico, smoke test y CI.
+- **Reproducibilidad:** Docker Compose, seed desde el dataset versionado, smoke test y CI.
 
 > Todos los datos son sinteticos. No se usan camaras, nombres de estudiantes ni datos personales.
 
@@ -53,11 +60,11 @@ Simulador TS  ->  API Fastify  ->  PostgreSQL  ->  Dashboard React
 | Backend       | Fastify 5 + TypeScript + Zod                           |
 | Base de datos | PostgreSQL 16 + Prisma ORM                             |
 | Autenticación | JWT en cookie HttpOnly + Argon2id + RBAC               |
-| Simulación    | TypeScript puro, contrato JSON compartido              |
+| Simulación    | Dataset versionado + emisor externo TypeScript         |
 | Infra         | Docker Compose + pnpm workspaces + GitHub Actions      |
 | Pruebas       | Vitest + smoke test E2E con Node `fetch`               |
 
-**Decisión de alcance:** el MVP usa HTTP/REST para la ingesta porque el documento permite explicitamente esa alternativa y reduce piezas moviles en una entrega de una semana. El core no depende de un broker; el adaptador MQTT externo opcional (`../ciberlab-simulator`) reutiliza el mismo contrato y la misma clave de ingesta. Ver `docs/adr/0003-http-vs-mqtt.md`.
+**Decisión de alcance:** el MVP usa HTTP/REST para la ingesta porque el documento permite explicitamente esa alternativa y reduce piezas moviles en una entrega de una semana. El core no depende de un broker ni de un simulador: el seed carga el dataset versionado. Para la demo en vivo, el emisor es el proyecto externo `../ciberlab-simulator` (simulador MQTT + panel + bridge HTTP), que usa el mismo contrato y la misma clave de ingesta. Ver `docs/adr/0003-http-vs-mqtt.md` y `docs/adr/0008-desacoplar-emisor.md`.
 
 ---
 
@@ -100,20 +107,37 @@ make dev
 - API: <http://localhost:3001>
 - Health: <http://localhost:3001/api/health>
 
-### 4. Iniciar el simulador en otra terminal
+### 4. Datos en vivo y panel (opcional)
+
+El repo principal funciona solo con el dataset versionado. Para la demo en vivo
+usa el proyecto externo `../ciberlab-simulator`, que incluye el simulador MQTT,
+el bridge HTTP y el panel de control:
 
 ```bash
-pnpm sim
+cd ../ciberlab-simulator
+docker compose up -d mosquitto
+cp .env.example .env
+cp .env.bridge.example .env.bridge
+npm ci
+npm run build
+
+# Terminal A: simulador MQTT
+node dist/simulator.js
+
+# Terminal B: bridge MQTT -> API
+node dist/bridge.js
+
+# Terminal C: panel de control
+node dist/panel/server.js
 ```
 
-O con un escenario:
+- Panel: <http://localhost:4100>
+- El bridge apunta a `http://localhost:3001` por defecto; la API debe estar arriba.
 
-```bash
-pnpm sim:heatwave
-pnpm sim:power
-pnpm sim:humidity
-pnpm sim:after-hours
-```
+En el panel puedes aplicar los presets (`heatwave`, `humidity`, `power-spike`,
+`after-hours`, `overcrowd`) y, en **Distribución de llegadas**, activar el
+modelo Poisson con intensidad y permanencia mediana. El panel publica la
+configuración por MQTT y el simulador la aplica en caliente.
 
 ### 5. Smoke test E2E
 
@@ -129,19 +153,18 @@ pnpm smoke
 docker compose up --build
 ```
 
-Abre <http://localhost:8080>. La API corre migraciones y, si la base esta vacia, ejecuta el seed automaticamente.
+Abre <http://localhost:8080>. La API corre migraciones y, si la base esta vacia, carga el dataset historico versionado.
 
-Para incluir el simulador en vivo:
-
-```bash
-docker compose --profile demo up --build
-```
-
-Para cambiar el escenario del simulador en Docker:
+El dashboard funciona sin simulador. Para la demo en vivo, el stack externo `../ciberlab-simulator` incluye el simulador MQTT, el bridge y el panel; levántalo con su compose combinado:
 
 ```bash
-SIM_SCENARIO=heatwave docker compose --profile demo up --build
+cd ../ciberlab-simulator
+cp .env.example .env
+cp .env.bridge.example .env.bridge
+docker compose up --build -d
 ```
+
+Panel: <http://localhost:4100>. La distribución de llegadas se aplica desde el panel.
 
 > En local se usa HTTP y `COOKIE_SECURE=false`. En un despliegue con HTTPS, cambia `COOKIE_SECURE=true`.
 
@@ -149,11 +172,11 @@ SIM_SCENARIO=heatwave docker compose --profile demo up --build
 
 ## Credenciales de demostración
 
-| Rol           | Correo                       | Contraseña   | Puede                                        |
-| ------------- | ---------------------------- | ------------ | -------------------------------------------- |
+| Rol           | Correo                       | Contraseña   | Puede                                                        |
+| ------------- | ---------------------------- | ------------ | ------------------------------------------------------------ |
 | Administrador | `admin@ciberlab.local`       | `Admin123!`  | Umbrales, consulta de usuarios/horarios, auditoría y alertas |
-| Coordinador   | `coordinador@ciberlab.local` | `Coord123!`  | Dashboard, acknowledge/resolve, exportar     |
-| Consulta      | `viewer@ciberlab.local`      | `Viewer123!` | Solo lectura                                 |
+| Coordinador   | `coordinador@ciberlab.local` | `Coord123!`  | Dashboard, acknowledge/resolve, exportar                     |
+| Consulta      | `viewer@ciberlab.local`      | `Viewer123!` | Solo lectura                                                 |
 
 Las contrasenas se almacenan con Argon2id. Estas cuentas son **solo para la demo academica**; no deben reutilizarse en produccion.
 
@@ -161,16 +184,17 @@ Las contrasenas se almacenan con Argon2id. Estas cuentas son **solo para la demo
 
 ## Guion de demo (5 minutos)
 
-| Tiempo | Acción                                                              |
-| ------ | ------------------------------------------------------------------- |
-| 0:00   | Login como coordinador y recorrido del resumen                      |
-| 0:45   | Abrir `Plano vivo`, seleccionar Z01 y explicar el contrato de datos |
-| 1:30   | `pnpm sim:heatwave`; esperar 3 lecturas; mostrar alerta TEMP_OUT    |
-| 2:30   | Reconocer la alerta con una nota; mostrar la auditoría              |
-| 3:00   | `pnpm sim:power`; mostrar alerta POWER_HIGH y runbook               |
-| 3:45   | Histórico de 7 días, mínimos/máximos, exportacion CSV               |
-| 4:30   | Cambiar a viewer: no puede editar umbrales; evidencia RBAC          |
-| 5:00   | Cierre: métricas, limitaciones y trabajo futuro                     |
+| Tiempo | Acción                                                                                          |
+| ------ | ----------------------------------------------------------------------------------------------- |
+| 0:00   | Login como coordinador y recorrido del resumen                                                  |
+| 0:45   | Abrir `Plano vivo`, seleccionar Z01 y explicar el contrato de datos                             |
+| 1:15   | Panel (`http://localhost:4100`) → **Distribución de llegadas** → Poisson ×0.85, 90 min; aplicar |
+| 1:30   | Panel → Escenarios → **Ola de calor**; esperar 3 lecturas; mostrar TEMP_OUT                     |
+| 2:30   | Reconocer la alerta con una nota; mostrar la auditoría                                          |
+| 3:00   | Panel → Escenarios → **Pico de consumo**; mostrar POWER_HIGH y runbook                          |
+| 3:45   | Histórico de 7 días, mínimos/máximos, exportacion CSV                                           |
+| 4:30   | Cambiar a viewer: no puede editar umbrales; evidencia RBAC                                      |
+| 5:00   | Cierre: métricas, limitaciones y trabajo futuro                                                 |
 
 Guion ampliado en [`docs/09-defensa/guion-demo.md`](docs/09-defensa/guion-demo.md).
 
@@ -183,18 +207,18 @@ Guion ampliado en [`docs/09-defensa/guion-demo.md`](docs/09-defensa/guion-demo.m
 ```text
 .
 ├── apps/
-│   ├── api/                 # Fastify + Prisma + motor de reglas
+│   ├── api/                 # Fastify + Prisma + motor de reglas + seed desde CSV
 │   └── web/                 # React + Vite + dashboard
 ├── packages/
-│   ├── contracts/           # Zod schemas, tipos y reglas de dominio compartidas
-│   └── simulation/          # perfiles, escenarios y generador histórico
-├── simulator/               # CLI que publica lecturas por HTTP
+│   └── contracts/           # Zod schemas, tipos y reglas de dominio compartidas
 ├── scripts/                 # smoke test, backup y restore
-├── data/                    # dataset card, muestra de 20 lecturas y etiquetas
+├── data/                    # dataset versionado de 7 días, muestra y etiquetas
 ├── docs/                    # problema, requisitos, arquitectura, pruebas, defensa
 ├── docker-compose.yml
 ├── Makefile
 └── .github/workflows/ci.yml
+
+../ciberlab-simulator/      # simulador MQTT + panel + generador (externo)
 ```
 
 ---
@@ -203,18 +227,17 @@ Guion ampliado en [`docs/09-defensa/guion-demo.md`](docs/09-defensa/guion-demo.m
 
 | Comando                             | Descripción                                              |
 | ----------------------------------- | -------------------------------------------------------- |
-| `make setup`                        | Instala, migra y siembra la base                         |
+| `make setup`                        | Instala, migra y siembra la base desde el CSV            |
 | `make dev`                          | API + frontend en modo desarrollo                        |
-| `pnpm sim`                          | Simulador en vivo                                        |
 | `pnpm smoke`                        | Prueba E2E de login, ingesta, alerta, ack, export y RBAC |
 | `pnpm benchmark`                    | Benchmark de `/api/summary`                              |
-| `pnpm perf:fixture`                 | Fixture denso de 24 h a 5 s (~155 mil lecturas)          |
+| `pnpm perf:fixture`                 | Fixture denso de 24 h a 5 s (~156 mil lecturas)          |
 | `pnpm perf:rollup-rebuild`          | Reconstruye el rollup de 15 min desde `Reading`          |
 | `pnpm perf:verify-rollup`           | Verifica el rollup contra SQL crudo                      |
 | `pnpm perf:rollup-write`            | Benchmark del mantenimiento del rollup en la ingesta     |
 | `pnpm perf:bench`                   | Benchmark de `/api/summary` con el fixture denso         |
 | `pnpm perf:bench-ingest`            | Benchmark de `POST /api/ingest`                          |
-| `pnpm test`                         | Pruebas unitarias de reglas y métricas                   |
+| `pnpm test`                         | Pruebas unitarias de la API y el frontend                |
 | `pnpm build`                        | Build de todos los paquetes                              |
 | `pnpm backup`                       | `pg_dump` comprimido + checksum                          |
 | `pnpm restore backups/archivo.dump` | Restauracion en una base de prueba                       |
@@ -242,25 +265,30 @@ Guion ampliado en [`docs/09-defensa/guion-demo.md`](docs/09-defensa/guion-demo.m
 
 ## Métricas que reporta el proyecto
 
-| Metrica               | Como se obtiene                                       |
-| --------------------- | ----------------------------------------------------- |
-| Latencia de ingesta   | `pnpm perf:bench-ingest`                              |
-| p95 de `/api/summary` | `pnpm perf:bench` con el fixture denso (24 h a 5 s)   |
-| Tiempo de seed        | salida de `pnpm db:seed`                              |
-| Arranque en frio      | `docker compose up --build` + healthcheck             |
-| Cobertura funcional   | pruebas unitarias + smoke + tabla de casos            |
-| Integridad del rollup | `pnpm perf:verify-rollup`                             |
+| Metrica               | Como se obtiene                                          |
+| --------------------- | -------------------------------------------------------- |
+| Latencia de ingesta   | `pnpm perf:bench-ingest`                                 |
+| p95 de `/api/summary` | `pnpm perf:bench` con el fixture denso (24 h a 5 s)      |
+| p95 de `/api/live`    | 100 peticiones autenticadas con el emisor externo activo |
+| Tiempo de seed        | salida de `pnpm db:seed`                                 |
+| Arranque en frio      | `docker compose up --build` + healthcheck                |
+| Cobertura funcional   | pruebas unitarias + smoke + tabla de casos               |
+| Integridad del rollup | `pnpm perf:verify-rollup`                                |
 
 ### Rendimiento del resumen
 
-`GET /api/summary` se sirve desde un rollup de 15 minutos que la ingesta mantiene de forma idempotente. Con el volumen real del simulador (24 h a cadencia de 5 segundos, ~159 mil lecturas en la ventana):
+`GET /api/summary` se sirve desde un rollup de 15 minutos que la ingesta mantiene de forma idempotente. Con el volumen de operación del emisor externo (24 h a cadencia de 5 segundos, ~159 mil lecturas en la ventana):
 
-| | p50 | p95 | Filas materializadas |
-| --- | --- | --- | --- |
-| Antes | 2.832 ms | 3.125 ms | 159.192 |
-| Despues | **6,8 ms** | **8,6 ms** | **997** |
+|         | p50        | p95        | Filas materializadas |
+| ------- | ---------- | ---------- | -------------------- |
+| Antes   | 2.832 ms   | 3.125 ms   | 159.192              |
+| Despues | **6,8 ms** | **8,6 ms** | **997**              |
 
 El costo se paga en la escritura: la ingesta pasa de 34,3 ms a 39,5 ms p50 (+15,2 %). El detalle, la metodologia y las alternativas descartadas estan en [docs/10-rendimiento.md](docs/10-rendimiento.md) y en [ADR-0005](docs/adr/0005-agregacion-resumen.md).
+
+### Monitoreo en vivo
+
+`GET /api/live` es la excepción deliberada al rollup: lee los últimos 5 minutos de lecturas crudas (~540 filas), el último `lastTs` por flujo y las 20 lecturas más recientes. La vista consulta cada 2 segundos y muestra frescura por flujo (15 s / 60 s). Medición de 100 peticiones: **p50 15,2 ms, p95 23,1 ms, ~40 kB**. Ver [ADR-0006](docs/adr/0006-monitoreo-en-vivo.md).
 
 Los resultados reales deben registrarse en [`docs/06-pruebas.md`](docs/06-pruebas.md) antes de la entrega.
 
@@ -275,11 +303,11 @@ Los resultados reales deben registrarse en [`docs/06-pruebas.md`](docs/06-prueba
 
 ## Equipo
 
-| Persona | Rol                             | Contacto    |
-| ------- | ------------------------------- | ----------- |
-| A       | Backend / datos / seguridad     | por definir |
-| B       | Frontend / UX / plano           | por definir |
-| C       | Simulación / QA / documentación | por definir |
+| Persona | Rol                         | Contacto    |
+| ------- | --------------------------- | ----------- |
+| A       | Backend / datos / seguridad | por definir |
+| B       | Frontend / UX / plano       | por definir |
+| C       | Datos / QA / documentación  | por definir |
 
 Actualiza esta tabla antes de publicar el repositorio.
 
@@ -294,4 +322,5 @@ Este proyecto puede apoyarse en herramientas de IA para ideacion, scaffolding, r
 ## Licencia
 
 Código bajo licencia MIT. Documentación y figuras bajo CC BY 4.0, salvo que se indique lo contrario.
+
 # ti-project

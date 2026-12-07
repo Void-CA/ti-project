@@ -1,7 +1,6 @@
 packages:
   - apps/*
   - packages/*
-  - simulator
 
 onlyBuiltDependencies:
   - '@prisma/client'

@@ -1,4 +1,4 @@
-.PHONY: setup install db-up db-deploy db-seed dev sim test build up down logs backup restore smoke format
+.PHONY: setup install db-up db-deploy db-seed dev test build up down logs backup restore smoke format
 
 setup: install db-up db-deploy db-seed
 	@echo "Listo. Ejecuten 'make dev' y abran http://localhost:5173"
@@ -18,9 +18,6 @@ db-seed:
 
 dev:
 	pnpm dev
-
-sim:
-	pnpm sim
 
 test:
 	pnpm test

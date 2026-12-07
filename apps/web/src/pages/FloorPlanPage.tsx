@@ -70,7 +70,7 @@ export default function FloorPlanPage() {
         subtitle="Ubicación de sensores y puestos de trabajo. El esquema no está a escala y los valores corresponden a la última lectura disponible."
         actions={
           <>
-            <span className="rounded-full bg-neo-sunken px-2.5 py-1 font-sans text-[11px] text-ink-muted shadow-neo-inset-sm">
+            <span className="rounded bg-neo-sunken px-2.5 py-1 font-sans text-[12px] text-ink-muted shadow-neo-inset-sm">
               <span className="tabular-nums">{data.locations.length}</span> ubicaciones ·{' '}
               <span className="tabular-nums">{outsideRange}</span> fuera de rango
             </span>
@@ -127,17 +127,17 @@ export default function FloorPlanPage() {
               />
             )}
           </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-white/60 px-4 py-2.5 font-sans text-[10px] text-ink-muted">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-line/50 px-4 py-2.5 font-sans text-[11px] text-ink-muted">
             <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-ok shadow-neo-xs" /> Normal
+              <span className="h-2 w-2 rounded-full bg-ok" /> Normal
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-warn shadow-neo-xs" /> Advertencia
+              <span className="h-2 w-2 rounded-full bg-warn" /> Advertencia
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-danger shadow-neo-xs" /> Crítica
+              <span className="h-2 w-2 rounded-full bg-danger" /> Crítica
             </span>
-            <span className="ml-auto text-ink-muted/80">
+            <span className="ml-auto text-ink-soft">
               Selecciona un elemento para ver su detalle
             </span>
           </div>
@@ -163,15 +163,15 @@ export default function FloorPlanPage() {
                     return (
                       <div
                         key={variable}
-                        className="flex items-center justify-between gap-3 rounded-lg bg-neo-sunken/60 px-3 py-2 shadow-neo-inset-sm"
+                        className="flex items-center justify-between gap-3 rounded-lg border border-line/40 bg-neo-sunken/60 px-3 py-2 shadow-neo-inset-sm"
                       >
-                        <span className="flex items-center gap-2 font-sans text-[12px] text-ink-muted">
+                        <span className="flex items-center gap-2 font-sans text-[13px] text-ink-muted">
                           <VariableIcon variable={variable} className="h-3.5 w-3.5 text-ink-soft" />
                           {VARIABLE_META[variable].label}
                         </span>
-                        <span className="font-sans text-[13px] tabular-nums text-ink-strong">
+                        <span className="font-sans text-[14px] tabular-nums text-ink-strong">
                           {formatNumber(value, VARIABLE_META[variable].decimals)}
-                          <span className="ml-1 font-sans text-[10px] text-ink-muted">
+                          <span className="ml-1 font-sans text-[11px] text-ink-muted">
                             {VARIABLE_META[variable].unit}
                           </span>
                         </span>
@@ -185,20 +185,20 @@ export default function FloorPlanPage() {
 
           <Card>
             <CardHeader title="Convenciones" subtitle="Código de color para interpretar el plano" />
-            <div className="space-y-2.5 px-4 py-3.5 font-sans text-[12px] leading-relaxed text-ink-muted">
+            <div className="space-y-2.5 px-4 py-3.5 font-sans text-[13px] leading-relaxed text-ink-muted">
               <p className="flex items-center gap-2.5">
-                <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-ok shadow-neo-xs" />
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-ok" />
                 Dentro del rango configurado (borde gris).
               </p>
               <p className="flex items-center gap-2.5">
-                <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-warn shadow-neo-xs" />
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-warn" />
                 Advertencia (borde ámbar): 3 lecturas fuera de rango.
               </p>
               <p className="flex items-center gap-2.5">
-                <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-danger shadow-neo-xs" />
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-danger" />
                 Crítica (borde rojo): desviación severa o aforo excedido.
               </p>
-              <p className="border-t border-line/60 pt-2.5 font-sans text-[11px] text-ink-muted">
+              <p className="border-t border-line/60 pt-2.5 font-sans text-[12px] text-ink-muted">
                 El plano es un esquema funcional, no un levantamiento arquitectónico. Los valores se
                 actualizan con cada lectura del simulador.
               </p>
@@ -214,7 +214,7 @@ export default function FloorPlanPage() {
           action={
             <Link
               to="/alertas"
-              className="focus-ring inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] text-brand-deeper transition hover:bg-brand-light/70 hover:shadow-neo-xs"
+              className="focus-ring inline-flex items-center gap-1 rounded px-2.5 py-1 text-[12px] text-brand-deeper transition-colors hover:bg-brand-light/70"
             >
               Ver alertas
               <ArrowRight className="h-3 w-3" />
@@ -246,13 +246,13 @@ export default function FloorPlanPage() {
                     )}
                     onClick={() => setSelectedCode(location.code)}
                   >
-                    <td className="font-mono text-[11px] font-medium text-ink">{location.code}</td>
+                    <td className="font-mono text-[12px] font-medium text-ink">{location.code}</td>
                     <td>{location.name}</td>
                     <td className="text-ink-muted">{typeLabel(location.type)}</td>
                     <td>
                       <div className="flex flex-wrap gap-x-3 gap-y-1">
                         {variables.map((variable) => (
-                          <span key={variable} className="font-sans text-[11px] text-ink-muted">
+                          <span key={variable} className="font-sans text-[12px] text-ink-muted">
                             {VARIABLE_META[variable].shortLabel}:{' '}
                             <span className="tabular-nums text-ink">
                               {formatNumber(
@@ -267,11 +267,11 @@ export default function FloorPlanPage() {
                     </td>
                     <td>
                       {location.status === 'NORMAL' ? (
-                        <span className="text-[11px] text-ink-muted">—</span>
+                        <span className="text-[12px] text-ink-muted">—</span>
                       ) : (
                         <span
                           className={cn(
-                            'inline-flex items-center gap-1.5 text-[11px] font-medium',
+                            'inline-flex items-center gap-1.5 text-[12px] font-medium',
                             statusTextClass(location.status),
                           )}
                         >
@@ -286,7 +286,7 @@ export default function FloorPlanPage() {
             </tbody>
           </table>
         </div>
-        <p className="border-t border-line px-3 py-2 font-sans text-[10px] text-ink-muted">
+        <p className="border-t border-line px-3 py-2 font-sans text-[11px] text-ink-muted">
           — = dentro del rango configurado. El estado se muestra solo cuando la ubicación está fuera
           de rango.
         </p>

@@ -32,7 +32,7 @@ function average(values: number[]): number {
   return values.reduce((sum, value) => sum + value, 0) / values.length;
 }
 
-function rounded(value: number, variable: Variable): number {
+export function rounded(value: number, variable: Variable): number {
   const decimals = VARIABLE_META[variable].decimals;
   return Number(value.toFixed(decimals));
 }

@@ -285,6 +285,50 @@ export interface SummaryResponse {
   thresholds: ThresholdDto[];
 }
 
+/** Ultima lectura de un flujo (ubicacion + variable) para la vista en vivo. */
+export interface LiveStreamDto {
+  locationId: string;
+  locationCode: string;
+  locationName: string;
+  locationType: LocationType;
+  variable: Variable;
+  unit: string;
+  value: number | null;
+  ts: string | null;
+  /** Lecturas crudas de la ventana corta, en orden ascendente. */
+  series: ReadingPoint[];
+}
+
+/** Lectura individual del feed en vivo. */
+export interface LiveReadingDto {
+  id: number;
+  locationCode: string;
+  locationName: string;
+  variable: Variable;
+  value: number;
+  unit: string;
+  ts: string;
+}
+
+/**
+ * Snapshot de monitoreo continuo.
+ *
+ * `series` trae la ventana corta agregada con la misma semantica que
+ * `SummaryResponse.variables[v].series` (temperatura/humedad promedio entre
+ * zonas, ocupacion suma de puestos, consumo promedio del laboratorio), pero a
+ * resolucion cruda. Los `streams` permiten detectar un flujo caido aunque la
+ * variable siga teniendo datos de otras ubicaciones.
+ */
+export interface LiveResponse {
+  generatedAt: string;
+  lastReadingAt: string | null;
+  streams: LiveStreamDto[];
+  series: Record<Variable, ReadingPoint[]>;
+  recent: LiveReadingDto[];
+  readingsPerMinute: number;
+  activeAlerts: number;
+}
+
 export interface AlertLocationDto {
   id: string;
   code: string;
@@ -434,7 +478,7 @@ export const RULE_META: Record<string, RuleMeta> = {
     variable: 'TEMPERATURE',
     runbook: [
       'Verificar alimentacion y conectividad del nodo.',
-      'Revisar el estado del simulador o gateway de captura.',
+      'Revisar el estado del emisor o gateway de captura.',
       'Confirmar que el topico o endpoint de ingesta sea correcto.',
       'Marcar el periodo como dato faltante en el informe de calidad.',
     ],

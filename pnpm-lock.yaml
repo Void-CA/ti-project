@@ -20,9 +20,6 @@ importers:
       '@ciberlab/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
-      '@ciberlab/simulation':
-        specifier: workspace:*
-        version: link:../../packages/simulation
       '@fastify/cookie':
         specifier: ^11.0.1
         version: 11.1.5
@@ -158,47 +155,6 @@ importers:
       tsup:
         specifier: ^8.3.5
         version: 8.5.1(jiti@2.7.0)(postcss@8.5.34)(tsx@4.23.15)(typescript@5.9.3)
-      typescript:
-        specifier: ^5.7.2
-        version: 5.9.3
-
-  packages/simulation:
-    dependencies:
-      '@ciberlab/contracts':
-        specifier: workspace:*
-        version: link:../contracts
-    devDependencies:
-      tsup:
-        specifier: ^8.3.5
-        version: 8.5.1(jiti@2.7.0)(postcss@8.5.34)(tsx@4.23.15)(typescript@5.9.3)
-      typescript:
-        specifier: ^5.7.2
-        version: 5.9.3
-      vitest:
-        specifier: ^2.1.8
-        version: 2.1.9(@types/node@22.20.7)
-
-  simulator:
-    dependencies:
-      '@ciberlab/contracts':
-        specifier: workspace:*
-        version: link:../packages/contracts
-      '@ciberlab/simulation':
-        specifier: workspace:*
-        version: link:../packages/simulation
-      dotenv:
-        specifier: ^16.4.7
-        version: 16.6.1
-    devDependencies:
-      '@types/node':
-        specifier: ^22.10.2
-        version: 22.20.7
-      tsup:
-        specifier: ^8.3.5
-        version: 8.5.1(jiti@2.7.0)(postcss@8.5.34)(tsx@4.23.15)(typescript@5.9.3)
-      tsx:
-        specifier: ^4.19.2
-        version: 4.23.15
       typescript:
         specifier: ^5.7.2
         version: 5.9.3

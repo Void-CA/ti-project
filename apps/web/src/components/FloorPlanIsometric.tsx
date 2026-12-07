@@ -222,7 +222,7 @@ function Label({
         y={py - height / 2}
         width={width}
         height={height}
-        rx="11"
+        rx="8"
         fill={selected ? '#FFFFFF' : '#F9FCFE'}
         stroke={selected ? BRAND : 'rgba(183,201,212,0.8)'}
         strokeWidth={selected ? 2 : 1}
@@ -231,8 +231,8 @@ function Label({
       <text
         x={left + 12}
         y={py - 6}
-        fill="#4B6876"
-        fontSize="8.5"
+        fill="#3F5A68"
+        fontSize="11"
         fontFamily="Chillax, system-ui, sans-serif"
       >
         {code} · {statusLabel(status)}
@@ -240,8 +240,8 @@ function Label({
       <text
         x={left + 12}
         y={py + 12}
-        fill="#17303D"
-        fontSize="13"
+        fill="#0E2430"
+        fontSize="14"
         fontFamily="Toreno, system-ui, sans-serif"
       >
         {value}
@@ -251,8 +251,8 @@ function Label({
           x={left + width - 12}
           y={py + 12}
           textAnchor="end"
-          fill="#4B6876"
-          fontSize="9.5"
+          fill="#3F5A68"
+          fontSize="10.5"
           fontFamily="Chillax, system-ui, sans-serif"
         >
           {secondary}
@@ -501,8 +501,8 @@ export function FloorPlanIsometric({
               x={tx}
               y={ty - 4}
               textAnchor="middle"
-              fill="#4B6876"
-              fontSize="8"
+              fill="#3F5A68"
+              fontSize="9.5"
               fontFamily="Chillax, system-ui, sans-serif"
             >
               {item.location.code}
@@ -511,8 +511,8 @@ export function FloorPlanIsometric({
               x={tx}
               y={ty + 8}
               textAnchor="middle"
-              fill="#17303D"
-              fontSize="11.5"
+              fill="#0E2430"
+              fontSize="12.5"
               fontFamily="Toreno, system-ui, sans-serif"
             >
               {primaryValue(item.location)}
@@ -552,8 +552,8 @@ export function FloorPlanIsometric({
           x={proj(W / 2, D + 120, 0)[0]}
           y={proj(W / 2, D + 120, 0)[1]}
           textAnchor="middle"
-          fill="#7C93A0"
-          fontSize="10"
+          fill="#566A77"
+          fontSize="11"
           fontFamily="Chillax, system-ui, sans-serif"
         >
           Acceso · esquema volumétrico sin escala

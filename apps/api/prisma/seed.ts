@@ -6,8 +6,8 @@ import {
   type Severity,
   type Variable as ContractVariable,
 } from '@ciberlab/contracts';
-import { generateHistoricalReadings, sevenDayWindow } from '@ciberlab/simulation';
 import { recomputeBuckets } from '../src/lib/rollup';
+import { readDataset, shiftDatasetToNow } from './dataset';
 import { buildHistoricalAlerts } from './historical-alerts';
 
 const prisma = new PrismaClient();
@@ -92,16 +92,10 @@ async function main() {
   }));
   await prisma.schedule.createMany({ data: schedules });
 
-  console.log('Generando 7 dias de lecturas sinteticas...');
-  const { start, end } = sevenDayWindow();
-  const generated = generateHistoricalReadings({
-    start,
-    end,
-    intervalMinutes: 5,
-    scenario: 'mixed',
-  });
+  console.log('Cargando dataset historico versionado...');
+  const { readings: seedReadings, start, end } = shiftDatasetToNow(readDataset());
 
-  const readingRows = generated.map((reading) => ({
+  const readingRows = seedReadings.map((reading) => ({
     locationId: locationByCode.get(reading.locationCode)!.id,
     variable: reading.variable as Variable,
     value: reading.value,
@@ -130,7 +124,7 @@ async function main() {
 
   console.log('Reconstruyendo alertas historicas...');
   const seedAlerts = buildHistoricalAlerts(
-    generated,
+    seedReadings,
     thresholds.map((threshold) => ({
       variable: threshold.variable as ContractVariable,
       min: threshold.min,

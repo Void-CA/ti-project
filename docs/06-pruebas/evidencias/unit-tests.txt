@@ -1,30 +1,25 @@
+# 2026-12-06T14:23:56-06:00 · pnpm -r test
 
-> ciberlab-vital@0.1.0 test /home/void/Documents/ULSA/IV/TI/projects/final
-> pnpm -r test
-
-Scope: 5 of 6 workspace projects
-apps/web test$ vitest run --passWithNoTests
-packages/simulation test$ vitest run
-packages/simulation test:  RUN  v2.1.9 /home/void/Documents/ULSA/IV/TI/projects/final/packages/simulation
-apps/web test:  RUN  v2.1.9 /home/void/Documents/ULSA/IV/TI/projects/final/apps/web
-apps/web test: include: **/*.{test,spec}.?(c|m)[jt]s?(x)
-apps/web test: exclude:  **/node_modules/**, **/dist/**, **/cypress/**, **/.{idea,git,cache,output,temp}/**, **/{karma,rollup,webpack,vite,vitest,jest,ava,babel,nyc,cypress,tsup,build,eslint,prettier}.config.*
-apps/web test: No test files found, exiting with code 0
-apps/web test: Done
-packages/simulation test:  ✓ src/simulation.test.ts (4 tests) 22ms
-packages/simulation test:  Test Files  1 passed (1)
-packages/simulation test:       Tests  4 passed (4)
-packages/simulation test:    Start at  18:13:18
-packages/simulation test:    Duration  595ms (transform 70ms, setup 0ms, collect 75ms, tests 22ms, environment 0ms, prepare 64ms)
-packages/simulation test: Done
+Scope: 3 of 4 workspace projects
 apps/api test$ vitest run
+apps/web test$ vitest run --passWithNoTests
 apps/api test:  RUN  v2.1.9 /home/void/Documents/ULSA/IV/TI/projects/final/apps/api
-apps/api test:  ✓ tests/occupancy.test.ts (8 tests) 8ms
-apps/api test:  ✓ tests/historical-alerts.test.ts (5 tests) 7ms
-apps/api test:  ✓ tests/rules.test.ts (7 tests) 7ms
-apps/api test:  ✓ tests/metrics.test.ts (10 tests) 8ms
-apps/api test:  Test Files  4 passed (4)
-apps/api test:       Tests  30 passed (30)
-apps/api test:    Start at  18:13:19
-apps/api test:    Duration  597ms (transform 166ms, setup 0ms, collect 246ms, tests 30ms, environment 1ms, prepare 330ms)
+apps/web test:  RUN  v2.1.9 /home/void/Documents/ULSA/IV/TI/projects/final/apps/web
+apps/api test:  ✓ tests/historical-alerts.test.ts (5 tests) 11ms
+apps/api test:  ✓ tests/rules.test.ts (7 tests) 11ms
+apps/api test:  ✓ tests/occupancy.test.ts (8 tests) 11ms
+apps/api test:  ✓ tests/metrics.test.ts (10 tests) 11ms
+apps/api test:  ✓ tests/live.test.ts (7 tests) 15ms
+apps/api test:  ✓ tests/dataset.test.ts (2 tests) 89ms
+apps/api test:  Test Files  6 passed (6)
+apps/api test:       Tests  39 passed (39)
+apps/api test:    Start at  14:23:56
+apps/api test:    Duration  1.01s (transform 300ms, setup 0ms, collect 487ms, tests 148ms, environment 2ms, prepare 1.30s)
 apps/api test: Done
+apps/web test:  ✓ src/lib/api.test.ts (3 tests) 9ms
+apps/web test:  ✓ src/lib/live.test.ts (6 tests) 4ms
+apps/web test:  Test Files  2 passed (2)
+apps/web test:       Tests  9 passed (9)
+apps/web test:    Start at  14:23:56
+apps/web test:    Duration  2.60s (transform 93ms, setup 0ms, collect 1.68s, tests 13ms, environment 1ms, prepare 452ms)
+apps/web test: Done

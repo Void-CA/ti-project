@@ -60,10 +60,6 @@
     @apply bg-canvas font-sans text-[14px] text-ink antialiased;
     font-synthesis-weight: none;
     text-rendering: optimizeLegibility;
-    background-image:
-      radial-gradient(1100px 620px at 88% -8%, rgba(255, 251, 213, 0.7), transparent 62%),
-      radial-gradient(900px 520px at -6% 104%, rgba(61, 151, 188, 0.14), transparent 64%);
-    background-attachment: fixed;
   }
 
   /* Los títulos usan la display face aunque el markup solo declare <h1>… */
@@ -104,17 +100,17 @@
     @apply rounded-full;
     border: 3px solid transparent;
     background-clip: padding-box;
-    background-color: rgba(183, 201, 212, 0.85);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+    background-color: rgba(163, 184, 197, 0.9);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background-color: rgba(163, 184, 197, 0.95);
+    background-color: rgba(143, 166, 181, 0.95);
   }
 
   /* Foco visible y consistente en todo el sitio */
   :focus-visible {
-    outline: 2px solid rgba(61, 151, 188, 0.6);
+    outline: 2px solid rgba(44, 123, 157, 0.7);
     outline-offset: 2px;
     border-radius: 8px;
   }
@@ -147,9 +143,9 @@
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
   }
 
-  /* Panel base: reemplaza la tarjeta plana por una losa con relieve. */
+  /* Panel base: losa con relieve suave y borde fino para definir el límite. */
   .panel {
-    @apply relative rounded-xl shadow-neo-md;
+    @apply relative rounded-xl border border-line/70 shadow-neo-md;
     background-color: #edf3f3;
     /* Deja que el panel encoja dentro de grid/flex para que las tablas
        anchas scrolleen dentro de su wrapper y no arrastren la página. */
@@ -158,13 +154,12 @@
 
   /* Sidebar del prototipo: azul de marca con degradado profundo. */
   .surface-sidebar {
-    background-image: linear-gradient(165deg, #3d97bc 0%, #236d8c 58%, #1d5871 100%);
+    background-image: linear-gradient(165deg, #2c7b9d 0%, #1b5e7d 58%, #164a5d 100%);
   }
 
   .panel-header {
     @apply relative flex flex-wrap items-start justify-between gap-3 px-4 py-3;
-    border-bottom: 1px solid rgba(183, 201, 212, 0.45);
-    box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.85);
+    border-bottom: 1px solid rgba(185, 204, 216, 0.55);
     border-top-left-radius: inherit;
     border-top-right-radius: inherit;
   }
@@ -175,7 +170,7 @@
   }
 
   .panel-interactive:hover {
-    @apply -translate-y-0.5 shadow-neo-hover;
+    @apply shadow-neo-hover;
   }
 
   /* ---------- Micro-tipografía ----------------------------------------- */
@@ -197,19 +192,19 @@
   }
 
   .focus-ring {
-    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/45 focus-visible:ring-offset-2;
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark/45 focus-visible:ring-offset-2;
     --tw-ring-offset-color: #e7eef3;
   }
 
   /* ---------- Tablas ---------------------------------------------------- */
   .table-base {
-    @apply w-full border-collapse text-left text-[12px];
+    @apply w-full border-collapse text-left text-[13px];
   }
 
   .table-base th {
     @apply px-3 py-2.5 font-sans text-2xs font-normal uppercase tracking-eyebrow text-ink-muted;
-    border-bottom: 1px solid rgba(183, 201, 212, 0.5);
-    box-shadow: inset 0 -1px 0 0 rgba(255, 255, 255, 0.65);
+    border-bottom: 1px solid rgba(185, 204, 216, 0.6);
+    box-shadow: inset 0 -1px 0 0 rgba(255, 255, 255, 0.55);
     white-space: nowrap;
   }
 
@@ -238,7 +233,7 @@
   /* Select nativo domesticado: misma altura, radio y flecha que el resto. */
   .select-field {
     @apply appearance-none bg-no-repeat pl-3 pr-9;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234B6876' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%233F5A68' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
     background-position: right 0.7rem center;
     background-size: 16px 16px;
   }
@@ -248,7 +243,7 @@
     color: #17303d;
   }
   .segmented-item {
-    @apply flex-1 rounded-md px-2 py-1.5 font-sans text-[11px] text-ink-muted transition-all duration-200 ease-soft;
+    @apply flex-1 rounded-md border border-transparent px-2 py-1.5 font-sans text-[12px] text-ink-muted transition-all duration-200 ease-soft;
   }
 
   .segmented-item:hover {
@@ -256,7 +251,7 @@
   }
 
   .segmented-item[data-active='true'] {
-    @apply bg-surface text-brand-deeper shadow-neo-sm;
+    @apply border border-line/70 bg-white text-brand-deeper shadow-neo-sm;
   }
 
   /* ---------- Aparición escalonada ------------------------------------- */
@@ -296,48 +291,15 @@
     animation-delay: 0.44s;
   }
 
-  /* ---------- Acentos / brillos ---------------------------------------- */
-  .glow-brand {
-    box-shadow: 0 12px 30px -8px rgba(61, 151, 188, 0.55);
-  }
-
-  .glow-cream {
-    box-shadow: 0 12px 30px -10px rgba(242, 233, 166, 0.9);
-  }
-
-  /* El crema como superficie real, no como acento decorativo. */
+  /* ---------- Acentos ------------------------------------------------ */
+  /* El crema se conserva como superficie plana, sin degradado luminoso. */
   .surface-cream {
-    background-image: linear-gradient(168deg, #fffef2 0%, #fffbd5 46%, #f7f1bd 100%);
+    background-color: #fffbd5;
   }
 
   /* Alias del crema plano del prototipo (pill activo y banda de estado). */
   .surface-cream-flat {
     background-color: #fffbd5;
-  }
-
-  /* Malla luminosa: usada en el escenario de acceso. Sin crema: ese color
-     queda reservado para las tarjetas de variables. */
-  .aurora {
-    background-image:
-      radial-gradient(42% 55% at 18% 26%, rgba(255, 255, 255, 0.28), transparent 70%),
-      radial-gradient(38% 45% at 82% 16%, rgba(217, 235, 243, 0.45), transparent 70%),
-      radial-gradient(55% 60% at 62% 88%, rgba(27, 94, 125, 0.55), transparent 72%);
-    background-size: 180% 180%;
-  }
-
-  .sheen {
-    @apply pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit];
-  }
-
-  .sheen::after {
-    content: '';
-    @apply absolute inset-y-0 w-1/3 bg-sheen opacity-0;
-    transition: opacity 0.3s ease;
-  }
-
-  .sheen-host:hover .sheen::after {
-    @apply opacity-100;
-    animation: sheen-sweep 1.1s var(--ease-soft);
   }
 
   /* ---------- Gráficos -------------------------------------------------- */
@@ -347,15 +309,15 @@
   }
 
   .recharts-cartesian-axis-tick-value {
-    fill: #7c93a0;
+    fill: #566a77;
     font-family: 'Chillax', system-ui, sans-serif;
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .recharts-legend-item-text {
-    color: #4b6876 !important;
+    color: #3f5a68 !important;
     font-family: 'Chillax', system-ui, sans-serif;
-    font-size: 12px;
+    font-size: 12.5px;
   }
 
   .recharts-tooltip-wrapper:focus {
